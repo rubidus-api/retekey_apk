@@ -3215,6 +3215,16 @@ editor without a composing region.
   pause and at once on close, hide and destroy. The draw signature no longer reads preferences per
   frame.
 
+### 15.83 Several flags for one fact
+
+**Symptom.** A Hanja key that converted nothing emptied the phonetic search that was open.
+**Cause.** The search is drawn in the Hanja list's view, and one flag said "candidates are shown" for
+both. Closing the list cleared that flag and the candidates, while the search's own field still said
+it was open. Every opener also had to clear the other panels' flags by hand.
+**Rule.** What is open is one value (`ActivePanel`) with one transition (`showPanel`). A close method
+closes its own panel and nothing else. A test of panel moves looks at what is on screen, not at the
+flags, so the same test can run before and after the flags change.
+
 ## 15a. Remote-desktop editors: a wire with no editor behind it
 
 A remote-desktop client (Microsoft Remote Desktop, Chrome Remote Desktop) gives the IME an

@@ -110,7 +110,6 @@ public class ReteKeyImeService extends InputMethodService {
     /** The text the candidates were offered for, and the session they were offered in. */
     private String pendingSource;
     private long pendingGeneration;
-    private boolean hanjaCandidatesShown;
     /**
      * Where our own writes should have left the cursor in an editor that materialises composition,
      * so a report that matches none of them can be read as the user moving it (issue #7).
@@ -137,10 +136,12 @@ public class ReteKeyImeService extends InputMethodService {
     private FloatingKeyboardBounds floatingBounds;
     private FloatingKeyboardBounds unicodeBounds;
     private FloatingKeyboardBounds hanjaBounds;
-    /** True while the candidate list is the floating panel, in place of the keyboard. */
-    private boolean hanjaFloating;
-    /** The Hanja candidates docked above a docked keyboard (issue #14, {@link PanelPlacement}). */
-    private boolean hanjaDocked;
+    /**
+     * The panel that is open and where it is. Only {@link #showPanel} and
+     * {@link #closePanelsQuietly} write it (RFC-0015); the notepad, the clipboard list, the search
+     * and the code point in their own fields are what the open panel holds.
+     */
+    private ActivePanel panel = ActivePanel.NONE;
     private ComposingStripView composingStrip;
     /** Modifier keys held on a physical keyboard, for action-bar keys pressed meanwhile. */
     private final HeldHardwareModifiers heldHardware = new HeldHardwareModifiers();
@@ -148,13 +149,10 @@ public class ReteKeyImeService extends InputMethodService {
     private InputDeviceWatcher deviceWatcher;
     /** Whether the focused editor requested a numeric keypad, preserved across view rebuilds. */
     private boolean numericField;
-    private enum ActivePanel { NONE, IPA, HANJA, UNICODE, CLIPBOARD, NOTEPAD }
     /** The modifiers the action-bar press under the finger was made with, or null between presses. */
     private java.util.Set<KeyModifier> pressModifiers;
     private boolean composingStripShown;
     private FloatingKeyboardFrame floatingFrame;
-    /** True while the code-point pad is the floating panel, in place of the keyboard. */
-    private boolean unicodeFloating;
     /**
      * Rebuilds the input view when the action bar is turned on or off, or its slots change.
      *
@@ -252,7 +250,7 @@ public class ReteKeyImeService extends InputMethodService {
         hanjaView = null;
         // The code-point pad floats whatever the keyboard is doing: it is not a page of the
         // keyboard but a small panel of its own, and it replaces the keyboard while it is open.
-        floatingMode = unicodeFloating || hanjaFloating
+        floatingMode = panel.floats()
             || FloatingKeyboardSettings.isEnabled(viewPrefs(), builtFor);
         keyboardView = new ReteKeyboardView(this, this::dispatchSoftwareInput);
         keyboardView.setOnOpenSettings(this::openSettings);
@@ -271,69 +269,44 @@ public class ReteKeyImeService extends InputMethodService {
         keyboardView.setOnKanaModifier(this::applyKanaModifier);
         keyboardView.setOnLayoutChanged(this::announceLayout);
         keyboardView.setNumericField(numericField);
-        if (unicodeEntry != null && !unicodeFloating) {
+        if (panel == ActivePanel.UNICODE_DOCKED) {
             // The pad docked in place of the keys (issue #14): a rebuild must not drop it.
             keyboardView.setUnicodeEntry(true);
         }
         reloadHardwareBindings();
         HanjaDictionary.preload(this);
-        if (ipaPanel != null) {
+        if (panel == ActivePanel.IPA) {
             // Above the keyboard rather than over the document: a search is typed, so the keys
             // have to stay in reach. (The Hanja candidates float instead — nothing is typed into
             // them, and there the panel is all there is to see.)
             floatingFrame = null;
-            hanjaView = new HanjaCandidatesView(this);
-            hanjaView.setOnPick(value -> {
-                if (!pickFromIpaPanel(value)) {
-                    commitHanja(value);
-                }
-            });
-            hanjaView.setOnDismiss(this::endIpaPanel);
-            hanjaView.show(pendingReading, pendingCandidates);
+            buildCandidatesView(this::endIpaPanel);
             return new PanelFrame(this, hanjaView, withActionBar(keyboardView), true);
         }
-        if (hanjaDocked) {
+        if (panel == ActivePanel.HANJA_DOCKED) {
             // Following a docked keyboard: the list sits above it the way the phonetic search's
             // does, and the keyboard stays where it was, opaque, under the fingers (issue #14).
             floatingFrame = null;
-            hanjaView = new HanjaCandidatesView(this);
-            hanjaView.setOnPick(value -> {
-                if (!pickFromIpaPanel(value)) {
-                    commitHanja(value);
-                }
-            });
-            hanjaView.setOnDismiss(this::hideHanjaCandidates);
-            hanjaView.show(pendingReading, pendingCandidates);
+            buildCandidatesView(this::hideHanjaCandidates);
             return new PanelFrame(this, hanjaView, withActionBar(keyboardView), true);
         }
-        if (clipboardPanel != null) {
+        if (panel == ActivePanel.CLIPBOARD) {
             // The clipboard owns the window while it is open, the way the notepad does.
             floatingFrame = null;
             return new PanelFrame(this, buildClipboardPanel(), withActionBar(keyboardView), false);
         }
-        if (notepad != null) {
+        if (panel == ActivePanel.NOTEPAD) {
             // The notepad owns the window while it is open: the keyboard keeps its height at the
             // bottom and the panel takes the rest of the screen.
             floatingFrame = null;
-            NotepadView panel = buildNotepad();
-            return new PanelFrame(this, panel, withActionBar(keyboardView), false);
+            return new PanelFrame(this, buildNotepad(), withActionBar(keyboardView), false);
         }
         if (!floatingMode) {
             floatingFrame = null;
             return withActionBar(keyboardView);
         }
-        if (hanjaFloating) {
-            hanjaView = new HanjaCandidatesView(this);
-            hanjaView.setOnPick(value -> {
-                if (!pickFromIpaPanel(value)) {
-                    commitHanja(value);
-                }
-            });
-            hanjaView.setOnDismiss(() -> {
-                ipaPanel = null;
-                hideHanjaCandidates();
-            });
-            hanjaView.show(pendingReading, pendingCandidates);
+        if (panel == ActivePanel.HANJA_FLOATING) {
+            buildCandidatesView(this::hideHanjaCandidates);
             floatingFrame = new FloatingKeyboardFrame(this, hanjaView);
             floatingFrame.setOpacityPercent(
                 FloatingKeyboardSettings.opacityPercent(viewPrefs(), OrientedPrefs.current(this)));
@@ -360,7 +333,7 @@ public class ReteKeyImeService extends InputMethodService {
         // hovering over your document should be is a single preference, not one per panel.
         floatingFrame.setOpacityPercent(
             FloatingKeyboardSettings.opacityPercent(viewPrefs(), OrientedPrefs.current(this)));
-        if (unicodeFloating) {
+        if (panel == ActivePanel.UNICODE_FLOATING) {
             keyboardView.setUnicodeEntry(true);
             // The pad's ✕ is the way out of the entry, not a way to turn the floating keyboard off.
             floatingFrame.setOnClose(this::endUnicodeEntry);
@@ -387,6 +360,18 @@ public class ReteKeyImeService extends InputMethodService {
             floatingFrame.setBounds(floatingBounds);
         }
         return floatingFrame;
+    }
+
+    /** The candidate view of the panel on its way to the screen, Hanja or phonetic. */
+    private void buildCandidatesView(Runnable dismiss) {
+        hanjaView = new HanjaCandidatesView(this);
+        hanjaView.setOnPick(value -> {
+            if (!pickFromIpaPanel(value)) {
+                commitHanja(value);
+            }
+        });
+        hanjaView.setOnDismiss(dismiss::run);
+        hanjaView.show(pendingReading, pendingCandidates);
     }
 
     /** Where the Hanja list and the code-point pad go in this orientation (issue #14). */
@@ -776,7 +761,10 @@ public class ReteKeyImeService extends InputMethodService {
             return;
         }
         // One panel at a time: clear any other panel so the clipboard never hides behind it.
-        clearOtherPanels(ActivePanel.CLIPBOARD);
+        showPanel(ActivePanel.CLIPBOARD, this::fillClipboardPanel);
+    }
+
+    private void fillClipboardPanel() {
         clips = ClipStore.load(this);
         clipsLoaded = true;
         stash = StashStore.loadPruned(this);
@@ -784,14 +772,12 @@ public class ReteKeyImeService extends InputMethodService {
         // see, whether or not the keyboard was watching when it was copied.
         recordSystemClip(false);
         clipboardPanel = new ClipboardPanelView(this);
-        replaceInputViewIfCreated();
-        updateInputViewShown();
     }
 
     private void closeClipboardPanel() {
-        clipboardPanel = null;
-        replaceInputViewIfCreated();
-        updateInputViewShown();
+        if (panel == ActivePanel.CLIPBOARD) {
+            showPanel(ActivePanel.NONE);
+        }
     }
 
     private void putOnSystemClipboard(String text) {
@@ -1308,7 +1294,7 @@ public class ReteKeyImeService extends InputMethodService {
             execute(dispatcher.dispatch(
                 ProjectKeyEvent.softwareDown("remote.flush", SemanticInput.flush())));
         }
-        hideHanjaCandidatesIfShown();
+        hideHanjaCandidates();
         syncLatinComposer();
         int length = text.length();
         int typed = 0;
@@ -1408,14 +1394,14 @@ public class ReteKeyImeService extends InputMethodService {
                 return super.onKeyDown(keyCode, event);
             }
         }
-        if (hanjaCandidatesShown && handleHanjaSelectionKey(keyCode)) {
+        if ((panel.isHanja() || panel == ActivePanel.IPA) && handleHanjaSelectionKey(keyCode)) {
             consumedServiceKeys.add(keyCode);
             return true;
         }
         if (ipaPanel != null) {
             endIpaPanel();
         }
-        hideHanjaCandidatesIfShown();
+        hideHanjaCandidates();
         if (keyboardView != null) {
             // A physical key ends any 12-key run on screen, the same way an on-screen key that is
             // not part of the run does; otherwise the next tap would continue a run the user left.
@@ -1603,7 +1589,7 @@ public class ReteKeyImeService extends InputMethodService {
         if (unicodeEntry != null) {
             endUnicodeEntry();
         }
-        hideHanjaCandidatesIfShown();
+        hideHanjaCandidates();
         updateHardwareMapper(currentSubtype());
     }
 
@@ -1830,7 +1816,7 @@ public class ReteKeyImeService extends InputMethodService {
         }
         inputProcessor.reset();
         dispatcher.reset();
-        putNotepadAway();
+        closePanelsQuietly();
         mainHandler.removeCallbacksAndMessages(null);
         if (functionToast != null) {
             functionToast.cancel();
@@ -2042,70 +2028,62 @@ public class ReteKeyImeService extends InputMethodService {
      * dedicated panel.
      */
     private void closePanelsQuietly() {
-        boolean rebuiltWindow = notepad != null || clipboardPanel != null || ipaPanel != null
-            || hanjaDocked || hanjaFloating || unicodeFloating;
-        putNotepadAway();
-        clipboardPanel = null;
-        ipaPanel = null;
-        keysOwnedByIpaPanel.clear();
-        hanjaDocked = false;
-        hanjaFloating = false;
-        hanjaCandidatesShown = false;
-        hanjaView = null;
-        pendingSource = null;
-        pendingReading = null;
-        pendingCandidates = null;
-        unicodeEntry = null;
-        unicodeFloating = false;
-        if (keyboardView != null) {
-            keyboardView.setUnicodeEntry(false);
-        }
-        if (rebuiltWindow) {
+        if (panel.ownsWindow()) {
             pendingViewRebuild = true;
         }
+        dropPanel(ActivePanel.NONE);
+        keysOwnedByIpaPanel.clear();
+        panel = ActivePanel.NONE;
+    }
+
+    private void showPanel(ActivePanel next) {
+        showPanel(next, () -> { });
     }
 
     /**
-     * Clears every other panel so only one modal/panel state is live at once (M-15). Returns
-     * whether a panel that owned the window was closed, so the caller rebuilds the view even when
-     * the panel it opens needs no rebuild of its own (RFC-0014 F4).
+     * The one way from a panel to another, or to none (RFC-0015): what the old one held is put
+     * away, {@code fill} makes what the new one holds, and the view is rebuilt when either of the
+     * two is more than the keyboard itself — including the pad in place of the keys taking over
+     * from a panel that owned the window (RFC-0014 F4).
      */
-    private boolean clearOtherPanels(ActivePanel opening) {
-        boolean ownedWindow = (opening != ActivePanel.NOTEPAD && notepad != null)
-            || (opening != ActivePanel.CLIPBOARD && clipboardPanel != null)
-            || (opening != ActivePanel.IPA && ipaPanel != null)
-            || (opening != ActivePanel.HANJA && (hanjaDocked || hanjaFloating))
-            || (opening != ActivePanel.UNICODE && unicodeFloating);
-        if (opening != ActivePanel.NOTEPAD) {
-            putNotepadAway();
+    private void showPanel(ActivePanel next, Runnable fill) {
+        // Asked to open what is already open, a panel with a frame of its own is built afresh.
+        boolean rebuild = panel.needsRebuildTo(next) || (panel == next && next.ownsWindow());
+        dropPanel(next);
+        // No panel while the next one is made: a store that throws must not leave a panel open
+        // with nothing in it, which every later rebuild would fail on.
+        panel = ActivePanel.NONE;
+        fill.run();
+        panel = next;
+        if (rebuild) {
+            replaceInputViewIfCreated();
+        } else if (keyboardView != null) {
+            keyboardView.setUnicodeEntry(next.isUnicode());
         }
-        if (opening != ActivePanel.CLIPBOARD) {
-            clipboardPanel = null;
-        }
-        if (opening != ActivePanel.IPA) {
-            ipaPanel = null;
+        updateInputViewShown();
+    }
+
+    /** Puts away what the open panel holds, saving a note. Nothing is redrawn here. */
+    private void dropPanel(ActivePanel next) {
+        putNotepadAway();
+        clipboardPanel = null;
+        ipaPanel = null;
+        if (panel == ActivePanel.IPA || next != ActivePanel.NONE) {
             keysOwnedByIpaPanel.clear();
         }
-        // The phonetic search shows itself in the candidate view, but it is not the Hanja list:
-        // left docked or floating, the list came back empty after the search and its ✕ closed the
-        // list instead of the search (RFC-0014 F5).
-        if (opening != ActivePanel.HANJA) {
+        // Both candidate panels show themselves in this view; left behind, it was updated unseen
+        // (issue #13), and the Hanja list came back empty after a search (RFC-0014 F5).
+        hanjaView = null;
+        if (!next.isHanja()) {
+            // The caller has just set these for the list about to open.
             pendingSource = null;
-            pendingReading = null;
-            pendingCandidates = null;
-            hanjaCandidatesShown = false;
-            hanjaDocked = false;
-            hanjaFloating = false;
-            hanjaView = null;
         }
-        if (opening != ActivePanel.UNICODE) {
-            unicodeEntry = null;
-            unicodeFloating = false;
-            if (keyboardView != null) {
-                keyboardView.setUnicodeEntry(false);
-            }
+        pendingReading = null;
+        pendingCandidates = null;
+        unicodeEntry = null;
+        if (keyboardView != null) {
+            keyboardView.setUnicodeEntry(false);
         }
-        return ownedWindow;
     }
 
     @Override
@@ -2218,18 +2196,10 @@ public class ReteKeyImeService extends InputMethodService {
     @Override
     public boolean onEvaluateInputViewShown() {
         super.onEvaluateInputViewShown();
-        if (hanjaFloating || hanjaDocked) {
-            // The candidates are a panel of this IME's own now, so they need the window shown even
-            // when a hardware keyboard would otherwise keep the keyboard hidden.
-            return true;
-        }
-        if (unicodeFloating || unicodeEntry != null) {
-            // A hardware keyboard normally hides the on-screen keyboard, and it can go on typing
-            // the digits — but then nothing would show the code being built. The pad is the
-            // feedback, so it comes up regardless of what is typing into it.
-            return true;
-        }
-        if (ipaPanel != null || notepad != null || clipboardPanel != null) {
+        if (panel != ActivePanel.NONE) {
+            // A panel is this IME's own and needs the window even when a physical keyboard hides
+            // the keys: the candidates are picked from it, and the code-point pad is the only
+            // thing that shows the code being built.
             return true;
         }
         // Hide the on-screen keyboard when a hardware keyboard is usable; input still passes
@@ -2279,7 +2249,7 @@ public class ReteKeyImeService extends InputMethodService {
         if (splitTextForRemoteDesktop(event)) {
             return;
         }
-        hideHanjaCandidatesIfShown();
+        hideHanjaCandidates();
         syncLatinComposer();
         sendToEditor(event);
     }
@@ -2624,25 +2594,10 @@ public class ReteKeyImeService extends InputMethodService {
     private void startUnicodeEntry() {
         finishComposingInEditor();
         inputProcessor.reset();
-        boolean closedAPanel = clearOtherPanels(ActivePanel.UNICODE);
-        unicodeEntry = UnicodeEntry.empty();
-        if (panelPlacement() == PanelPlacement.DOCKED && keyboardView != null) {
-            // Following a docked keyboard: the pad takes the keys' place and nothing moves —
-            // unless a panel that owned the window was just closed, which only a rebuild takes
-            // off the screen (RFC-0014 F4). The rebuild keeps the pad (buildInputView).
-            unicodeFloating = false;
-            if (closedAPanel) {
-                replaceInputViewIfCreated();
-            } else {
-                keyboardView.setUnicodeEntry(true);
-            }
-            updateInputViewShown();
-            showUnicodeEntry();
-            return;
-        }
-        unicodeFloating = true;
-        replaceInputViewIfCreated();
-        updateInputViewShown();
+        // With no keyboard built yet there are no keys for the pad to take the place of.
+        showPanel(panelPlacement() == PanelPlacement.DOCKED && keyboardView != null
+                ? ActivePanel.UNICODE_DOCKED : ActivePanel.UNICODE_FLOATING,
+            () -> unicodeEntry = UnicodeEntry.empty());
         showUnicodeEntry();
     }
 
@@ -2702,13 +2657,19 @@ public class ReteKeyImeService extends InputMethodService {
         openIpaPanel(IpaPanel.families());
     }
 
-    private void openIpaPanel(IpaPanel panel) {
+    private void openIpaPanel(IpaPanel opened) {
         finishComposingInEditor();
         inputProcessor.reset();
-        clearOtherPanels(ActivePanel.IPA);
-        ipaPanel = panel;
-        showIpaPanel();
-        if (panel.mode() == IpaPanel.Mode.FIND && keyboardView != null) {
+        if (panel == ActivePanel.IPA) {
+            ipaPanel = opened;
+            showIpaPanel();
+        } else {
+            showPanel(ActivePanel.IPA, () -> {
+                ipaPanel = opened;
+                offerIpaChoices();
+            });
+        }
+        if (opened.mode() == IpaPanel.Mode.FIND && keyboardView != null) {
             // A search is typed in letters, and the phonetic page's letters are its Shift face:
             // turning it over is what "type a name" means. After the panel is up, not before —
             // building the input view makes a new keyboard, and a lock set on the old one is gone.
@@ -2716,35 +2677,34 @@ public class ReteKeyImeService extends InputMethodService {
         }
     }
 
-    /** Puts what the panel is offering in front of the user, and says what was asked. */
+    /** Puts what the open search is offering in front of the user, and says what was asked. */
     private void showIpaPanel() {
         if (ipaPanel == null) {
             return;
         }
+        offerIpaChoices();
+        if (hanjaView != null) {
+            // New contents, not a new panel: rebuilding it would take the keyboard out from under
+            // the fingers between one letter of the query and the next.
+            hanjaView.show(pendingReading, pendingCandidates);
+        } else {
+            replaceInputViewIfCreated();
+        }
+    }
+
+    private void offerIpaChoices() {
         List<HanjaCandidatesView.Item> items = new ArrayList<>();
         for (String[] choice : ipaPanel.choices()) {
             items.add(new HanjaCandidatesView.Item(choice[0], choice[1]));
         }
         pendingReading = ipaPanel.label();
         pendingCandidates = items;
-        hanjaCandidatesShown = true;
-        if (hanjaView != null && !hanjaFloating) {
-            // Already up: new contents, not a new panel — rebuilding it would take the keyboard
-            // out from under the fingers between one letter of the query and the next.
-            hanjaView.show(pendingReading, pendingCandidates);
-            return;
-        }
-        replaceInputViewIfCreated();
-        updateInputViewShown();
     }
 
     private void endIpaPanel() {
-        ipaPanel = null;
-        keysOwnedByIpaPanel.clear();
-        hanjaCandidatesShown = false;
-        pendingCandidates = java.util.Collections.emptyList();
-        replaceInputViewIfCreated();
-        updateInputViewShown();
+        if (panel == ActivePanel.IPA) {
+            showPanel(ActivePanel.NONE);
+        }
     }
 
     /**
@@ -2901,19 +2861,11 @@ public class ReteKeyImeService extends InputMethodService {
     }
 
     private void endUnicodeEntry() {
-        unicodeEntry = null;
-        hideHanjaCandidatesIfShown();
-        if (!unicodeFloating) {
-            if (keyboardView != null) {
-                keyboardView.setUnicodeEntry(false);
-            }
-            return;
+        // The docked pad gives the keys back; the floating one gives way to whatever was there
+        // before, on the layout it was left on.
+        if (panel.isUnicode()) {
+            showPanel(ActivePanel.NONE);
         }
-        // Rebuilding puts back whatever was there before: the docked keyboard, or the user's own
-        // floating one, on the layout it was left on.
-        unicodeFloating = false;
-        replaceInputViewIfCreated();
-        updateInputViewShown();
     }
 
     /** The menu's Memo key: opens the notepad over the app, or closes it again. */
@@ -2923,16 +2875,14 @@ public class ReteKeyImeService extends InputMethodService {
             return;
         }
         // One panel at a time: clear any other panel so the notepad never sits invisible behind it.
-        clearOtherPanels(ActivePanel.NOTEPAD);
-        notepad = new NotepadView(this, NoteStore.load(this));
-        replaceInputViewIfCreated();
-        updateInputViewShown();
+        showPanel(ActivePanel.NOTEPAD,
+            () -> notepad = new NotepadView(this, NoteStore.load(this)));
     }
 
     private void closeNotepad() {
-        putNotepadAway();
-        replaceInputViewIfCreated();
-        updateInputViewShown();
+        if (panel == ActivePanel.NOTEPAD) {
+            showPanel(ActivePanel.NONE);
+        }
     }
 
     /** Saves and forgets the notepad without rebuilding, for whoever rebuilds next. */
@@ -3145,7 +3095,7 @@ public class ReteKeyImeService extends InputMethodService {
             if (convertFromSelection(dictionary, selection.toString())) {
                 return;
             }
-            hideHanjaCandidatesIfShown();
+            hideHanjaCandidates();
             return;
         }
         // Otherwise convert what is before the cursor. Finish any composing first so the syllable is
@@ -3159,7 +3109,7 @@ public class ReteKeyImeService extends InputMethodService {
             // Some editors refuse surrounding-text reads; treat as empty instead of crashing.
         }
         if (before == null || before.length() == 0) {
-            hideHanjaCandidatesIfShown();
+            hideHanjaCandidates();
             return;
         }
         String text = before.toString();
@@ -3176,7 +3126,7 @@ public class ReteKeyImeService extends InputMethodService {
         } else if (HanjaTable.isHangul(lastCodePoint)) {
             HanjaTable.Match match = dictionary.longestSuffixMatch(text, HANJA_LOOKBEHIND);
             if (match == null) {
-                hideHanjaCandidatesIfShown();
+                hideHanjaCandidates();
                 return;
             }
             pendingFromSelection = false;
@@ -3186,7 +3136,7 @@ public class ReteKeyImeService extends InputMethodService {
         } else if (HanjaTable.isHanja(lastCodePoint)) {
             HanjaTable.Match match = dictionary.longestSuffixReverseMatch(text, HANJA_LOOKBEHIND);
             if (match == null) {
-                hideHanjaCandidatesIfShown();
+                hideHanjaCandidates();
                 return;
             }
             pendingFromSelection = false;
@@ -3194,7 +3144,7 @@ public class ReteKeyImeService extends InputMethodService {
             pendingSource = text.substring(text.length() - match.length);
             showHanjaCandidates(match.reading, reverseItems(match.candidates));
         } else {
-            hideHanjaCandidatesIfShown();
+            hideHanjaCandidates();
         }
     }
 
@@ -3299,26 +3249,23 @@ public class ReteKeyImeService extends InputMethodService {
     }
 
     private void showHanjaCandidates(String reading, List<HanjaCandidatesView.Item> candidates) {
-        clearOtherPanels(ActivePanel.HANJA);
         pendingGeneration = sessionController.generation();
-        pendingReading = reading;
-        pendingCandidates = candidates;
-        hanjaCandidatesShown = true;
-        if ((hanjaFloating || hanjaDocked) && hanjaView != null) {
+        if (panel.isHanja() && hanjaView != null) {
             // Already up: a new reading is new contents, not a new panel — rebuilding would make
             // it jump and lose the place the user dragged it to.
+            pendingReading = reading;
+            pendingCandidates = candidates;
             hanjaView.show(reading, candidates);
             return;
         }
-        if (panelPlacement() == PanelPlacement.DOCKED) {
-            hanjaDocked = true;
-        } else {
-            // The candidates are a floating panel like the code-point pad: they belong over the
-            // document rather than in a popup pinned to a keyboard that may not even be on screen.
-            hanjaFloating = true;
-        }
-        replaceInputViewIfCreated();
-        updateInputViewShown();
+        // Following a docked keyboard the list sits above it; otherwise it floats like the
+        // code-point pad, over the document rather than pinned to a keyboard that may be hidden.
+        showPanel(panelPlacement() == PanelPlacement.DOCKED
+                ? ActivePanel.HANJA_DOCKED : ActivePanel.HANJA_FLOATING,
+            () -> {
+                pendingReading = reading;
+                pendingCandidates = candidates;
+            });
     }
 
     /**
@@ -3349,31 +3296,11 @@ public class ReteKeyImeService extends InputMethodService {
         return true;
     }
 
-    private void hideHanjaCandidatesIfShown() {
-        if (hanjaCandidatesShown) {
-            hideHanjaCandidates();
-        }
-    }
-
+    /** Closes the Hanja list and nothing else: the phonetic search shares its view, not its end. */
     private void hideHanjaCandidates() {
-        pendingSource = null;
-        pendingReading = null;
-        pendingCandidates = null;
-        hanjaCandidatesShown = false;
-        if (hanjaDocked) {
-            hanjaDocked = false;
-            replaceInputViewIfCreated();
-            updateInputViewShown();
-            return;
+        if (panel.isHanja()) {
+            showPanel(ActivePanel.NONE);
         }
-        if (!hanjaFloating) {
-            return;
-        }
-        hanjaFloating = false;
-        hanjaView = null;
-        // Back to whatever was there before, on the layout it was left on.
-        replaceInputViewIfCreated();
-        updateInputViewShown();
     }
 
     /**
@@ -3678,9 +3605,8 @@ public class ReteKeyImeService extends InputMethodService {
         return ipaPanel;
     }
 
-    void setIpaPanelForTest(IpaPanel panel) {
-        ipaPanel = panel;
-        showIpaPanel();
+    void setIpaPanelForTest(IpaPanel opened) {
+        openIpaPanel(opened);
     }
 
     boolean pickFromIpaPanelForTest(String value) {
