@@ -56,7 +56,7 @@ public final class SettingsOutline {
         BAR_HEIGHT,
         /** Whether the action bar sits above or below the keys. On an orientation's settings page. */
         BAR_POSITION,
-        /** How much of a cell lies between two keys, which no key owns. On an orientation page. */
+        /** How much of a cell lies between two keys, as drawn. On an orientation page. */
         KEY_GAP,
         /** The floating panel and its opacity. On an orientation's settings page. */
         FLOATING,

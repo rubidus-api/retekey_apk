@@ -10,8 +10,8 @@ package com.retekey;
  * key, on all four sides alike.
  *
  * <p>Until the setting is touched the gap is the 4 dp a side the keyboard has always drawn, so
- * nobody's keyboard looks different for this existing. The gap is not part of any key: a touch
- * that lands between two faces presses nothing ({@link TouchTargets}). Android-free.
+ * nobody's keyboard looks different for this existing. The gap is only drawn: a touch between two
+ * faces presses the nearer key ({@link TouchTargets}). Android-free.
  */
 final class KeyGapSettings {
     static final String KEY_CELL_PERCENT = "key_gap_cell_percent";
@@ -61,9 +61,7 @@ final class KeyGapSettings {
 
     /**
      * The gap one key can afford. It takes at most a quarter of the key's smaller side from each
-     * edge, so the face keeps half the key: never turned inside out on a short row, and always
-     * something left to touch. Drawing and hit testing both go through here, so what is drawn is
-     * what answers.
+     * edge, so the face keeps half the key and is never turned inside out on a short row.
      */
     static int fit(int gapPx, int keyWidthPx, int keyHeightPx) {
         return Math.max(0, Math.min(gapPx, Math.min(keyWidthPx, keyHeightPx) / 4));

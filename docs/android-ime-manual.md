@@ -884,9 +884,8 @@ gap belongs to the picture, not to the target — inset hit boxes leave a dead b
 pair of keys, and on a 240dpi phone that band is a third of the keyboard's area answering nothing
 (§15.16). Hit test against the whole grid cell, with the same edges the drawing uses.
 
-*Since 0.2.3 this project does the opposite, by its owner's decision (2026-10-12): the gap between
-two faces presses nothing. The measurement above still stands; §15.16 has what changed and what
-did not.* The cell arithmetic is the same either way:
+*Releases 0.2.3 to 0.2.14 did the opposite, and 0.2.15 came back to this; §15.16 has what it cost.*
+The cell arithmetic:
 
 ```java
 private int rowAt(KeyboardLayout layout, float y) {
@@ -1685,6 +1684,13 @@ lift is never hit-tested again, so only a finger that *comes down* in a gap is l
 is now the user's to set: 0% gives back a target with no holes. The inset used for the hit test is
 the one used for the drawing, cut the same way (`KeyGapSettings.fit`), so what is drawn is what
 answers.
+
+**Restored in 0.2.15 (owner's decision, 2026-11-30).** Typing felt error-prone, and simulated taps
+on the hit test said why. At the usual gap on a 1080 px phone with the action bar shown, a Gaussian
+scatter of 1.6 mm gave 85.0 % right, 1.5 % wrong and 13.4 % *nothing*; with each half of the gap given
+to the key on its side, 94.2 %, 5.1 % and 0.7 %. Choosing the key a round contact covers most came within
+1.2 points of that on phone sizes, so it was not worth its own path. The figures come from simulated
+fingers, not a device. `TouchTargets.resolve` no longer takes a gap, and is null only off the keyboard.
 
 ### 15.17 A syllable committed before the letter was finished
 

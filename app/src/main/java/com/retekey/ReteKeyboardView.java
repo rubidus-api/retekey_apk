@@ -1340,7 +1340,7 @@ public final class ReteKeyboardView extends View {
         settlePendingTaps();
         KeyboardLayout layout = layout();
         int[] target = TouchTargets.resolve(
-            layout, getWidth(), getHeight(), x, y, expectedJamo, keyGapPx());
+            layout, getWidth(), getHeight(), x, y, expectedJamo);
         if (target == null) {
             return;
         }
@@ -1351,9 +1351,6 @@ public final class ReteKeyboardView extends View {
             // Vacated / disabled cells do not accept presses or fire click feedback.
             return;
         }
-        // The gap between two faces is not a key: a finger that comes down there starts nothing
-        // (resolve returned null above). A finger already on a key keeps it while it crosses a
-        // gap, and takes the next key only once it is on that key's face.
         Touch touch = new Touch(pointerId, rowIndex, keyIndex, gridSignature(), x, y);
         touches.put(pointerId, touch);
         armModifierOnPress(touch, hitKey);
@@ -1469,7 +1466,7 @@ public final class ReteKeyboardView extends View {
                 continue;
             }
             int[] target = TouchTargets.resolve(
-                layout, getWidth(), getHeight(), x, y, JamoExpectation.Kind.NONE, keyGapPx());
+                layout, getWidth(), getHeight(), x, y, JamoExpectation.Kind.NONE);
             if (target == null || (target[0] == touch.row && target[1] == touch.key)) {
                 continue;
             }

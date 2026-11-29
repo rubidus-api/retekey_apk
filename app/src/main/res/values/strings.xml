@@ -32,7 +32,7 @@
     <string name="settings_bar_position_above">Above the keys</string>
     <string name="settings_bar_position_below">Below the keys</string>
     <string name="settings_key_gap_label">Gap between keys</string>
-    <string name="settings_key_gap_hint">How much space lies between two keys on this screen, as a share of the width of one key cell: a key one column wide. Wider keys get the same gap. The gap is not part of any key: a touch between two keys presses nothing, so a wider gap leaves less of each key to hit. A gap never takes more than half of a key.</string>
+    <string name="settings_key_gap_hint">How much space lies between two keys on this screen, as a share of the width of one key cell: a key one column wide. Wider keys get the same gap. The gap changes only how the keys are drawn: a touch between two keys presses the nearer one. A gap never takes more than half of a key.</string>
     <string name="settings_key_gap_value">%1$d%% of one key cell</string>
     <string name="settings_key_gap_usual">Not set: the usual gap, about %1$d%% of a cell on a ten-column page</string>
     <string name="settings_reset_usual">Back to usual</string>
