@@ -1,7 +1,7 @@
-[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.15** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15-legacy.apk)<br>
+[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.16** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16-legacy.apk)<br>
 Is your phone's web browser too old to download files from GitHub? Try [ReteGet](https://github.com/rubidus-api/reteget_apk), a file and APK downloader for old Android phones.
 
-# ReteKey IME
+# <img src="fastlane/metadata/android/en-US/images/icon.png" alt="" width="32" height="32" align="absmiddle"> ReteKey IME
 
 **An Android Hangul keyboard for developers and power users** — for anyone who needs Esc, Tab, Ctrl
 chords, function and arrow keys on a phone, and a keyboard that behaves itself in a terminal.
@@ -52,13 +52,13 @@ published here before shipping it, so what you install is what this repository b
 
 Or take an APK directly:
 
-**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15.apk)**
+**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk)**
 &nbsp;·&nbsp;
-**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15-legacy.apk)**
+**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16-legacy.apk)**
 &nbsp;·&nbsp; [all releases](https://github.com/rubidus-api/retekey_apk/releases)
 
-Current release: **v0.2.15** —
-[retekey-0.2.15.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15.apk) (749 KB; the Android 4.0 build is 588 KB)
+Current release: **v0.2.16** —
+[retekey-0.2.16.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk) (749 KB; the Android 4.0 build is 588 KB)
 
 Take the first link unless your phone is older than Android 9; the two are the same app and one
 replaces the other. [More about the two builds](#android-version-support). F-Droid carries the

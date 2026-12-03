@@ -1,7 +1,7 @@
-**한국어** | [English](README.md) — **ReteKey IME v0.2.15** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15-legacy.apk)<br>
+**한국어** | [English](README.md) — **ReteKey IME v0.2.16** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16-legacy.apk)<br>
 웹 브라우저가 오래되어 GitHub 에서 파일을 받을 수 없나요? 옛 안드로이드 폰용 파일·APK 다운로더 [ReteGet](https://github.com/rubidus-api/reteget_apk/blob/main/README.ko.md) 을 이용해 보세요!
 
-# ReteKey IME
+# <img src="fastlane/metadata/android/en-US/images/icon.png" alt="" width="32" height="32" align="absmiddle"> ReteKey IME
 
 **개발자와 전문 사용자를 위한 안드로이드 한글 키보드입니다.** 폰에서도 Esc와 Tab, Ctrl 조합, 함수키와
 방향키가 필요하고, 터미널에서 얌전히 동작하는 키보드가 필요한 분들을 위해 만들었습니다.
@@ -52,13 +52,13 @@ F-Droid는 이 저장소의 소스를 자기 서버에서 직접 빌드한 뒤 �
 
 APK를 바로 받으실 수도 있습니다.
 
-**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15.apk)**
+**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk)**
 &nbsp;·&nbsp;
-**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15-legacy.apk)**
+**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16-legacy.apk)**
 &nbsp;·&nbsp; [모든 릴리즈](https://github.com/rubidus-api/retekey_apk/releases)
 
-현재 릴리즈: **v0.2.15** —
-[retekey-0.2.15.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.15/retekey-0.2.15.apk) (749 KB; 안드로이드 4.0 빌드는 588 KB)
+현재 릴리즈: **v0.2.16** —
+[retekey-0.2.16.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk) (749 KB; 안드로이드 4.0 빌드는 588 KB)
 
 폰이 안드로이드 9보다 오래되지 않았다면 첫 번째 링크를 받으시면 됩니다. 두 파일은 같은 앱이고 하나가
 다른 하나를 대체합니다. [두 빌드에 대한 설명](#안드로이드-버전-지원-범위)도 아래에 있습니다. F-Droid에는

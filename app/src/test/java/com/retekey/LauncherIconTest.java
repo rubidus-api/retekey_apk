@@ -279,6 +279,38 @@ public final class LauncherIconTest {
         assertEquals(2, paintedColours(read(LEGACY)).size());
     }
 
+    /** The Rubra plate the Rete apps share with rubrabox and rubraview (owner, 2026-12-03). */
+    private static final String PLATE = "#9B1B30";
+    private static final String CAPS = "#FFFFFF";
+
+    @Test
+    public void thePlateIsTheRubraRedAndTheCutsInTheCapsFollowIt() {
+        // The lettering is drawn as strokes in the plate's colour, so a plate recoloured alone
+        // would leave dark lines on red. The plate, the adaptive background and every stroke of
+        // both drawings must be the same red; the caps are white. The themed layer carries no
+        // colour of ours and is not checked here.
+        Matcher background = Pattern.compile(
+            "name=\"ic_retekey_background\">(#[0-9A-Fa-f]+)<").matcher(read(COLORS));
+        assertTrue("no ic_retekey_background colour", background.find());
+        assertEquals(PLATE, background.group(1).toUpperCase());
+
+        Set<String> expected = new LinkedHashSet<>();
+        expected.add(PLATE);
+        expected.add(CAPS);
+        assertEquals(expected, paintedColours(read(LEGACY)));
+
+        for (String layer : new String[]{LEGACY, FOREGROUND}) {
+            Matcher stroke = Pattern.compile("strokeColor=\"(#[0-9A-Fa-f]+)\"").matcher(read(layer));
+            int strokes = 0;
+            while (stroke.find()) {
+                strokes++;
+                assertEquals(layer + " has a cut that is not the plate colour",
+                    PLATE, stroke.group(1).toUpperCase());
+            }
+            assertEquals(layer + " should letter all seven caps", 7, strokes);
+        }
+    }
+
     @Test
     public void bothLayersDrawInsideTheSafeZone() {
         // The themed layer is a bitmap now; its margin is checked pixel by pixel above. The
