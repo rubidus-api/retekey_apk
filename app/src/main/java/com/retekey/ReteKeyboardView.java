@@ -2337,9 +2337,10 @@ public final class ReteKeyboardView extends View {
                 }
                 break;
             case "fiverow":
-                // A five-row page — a digit row over QWERTY — at the same keyboard height, for the
-                // picture that proves the geometry divides by the row count rather than assuming
-                // four. Nothing ships it yet; the row height simply comes out one fifth.
+                // A five-row page — QWERTY with the digits row prepended via prependNumberRow —
+                // at the same keyboard height, for the picture showing the geometry divides by
+                // the row count rather than assuming four. The per-orientation numbers row option
+                // ships this for letter layouts (making five-row letter layouts six rows).
                 previewLayout = KeyboardLayouts.fiveRowDemo();
                 break;
             case "echo": {
