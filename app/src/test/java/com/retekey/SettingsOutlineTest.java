@@ -29,7 +29,7 @@ public final class SettingsOutlineTest {
         // The sizes together — the keyboard, the bar inside it, the bar's place, the gap round
         // its keys — and then the floating panel.
         assertEquals(Arrays.asList(Section.HEIGHT, Section.BAR_HEIGHT, Section.BAR_POSITION,
-                Section.KEY_GAP, Section.FLOATING),
+                Section.KEY_GAP, Section.NUMBER_ROW, Section.FLOATING),
             SettingsOutline.ORIENTATION_PAGE);
         for (Section section : SettingsOutline.ORIENTATION_PAGE) {
             assertTrue(section + " is stored per orientation", section.isPerOrientation());
@@ -45,6 +45,17 @@ public final class SettingsOutlineTest {
         assertEquals(
             SettingsOutline.ORIENTATION_PAGE.indexOf(Section.BAR_HEIGHT) + 1,
             SettingsOutline.ORIENTATION_PAGE.indexOf(Section.BAR_POSITION));
+    }
+
+    @Test
+    public void numberRowSitsOnEachOrientationsSettingsPageBesideKeyGap() {
+        assertTrue(Section.NUMBER_ROW.isPerOrientation());
+        assertTrue(SettingsOutline.ORIENTATION_PAGE.contains(Section.NUMBER_ROW));
+        assertFalse(SettingsOutline.MAIN.contains(Section.NUMBER_ROW));
+        assertFalse(SettingsOutline.LAYOUT_PAGE.contains(Section.NUMBER_ROW));
+        assertEquals(
+            SettingsOutline.ORIENTATION_PAGE.indexOf(Section.KEY_GAP) + 1,
+            SettingsOutline.ORIENTATION_PAGE.indexOf(Section.NUMBER_ROW));
     }
 
     @Test

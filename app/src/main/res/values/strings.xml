@@ -36,6 +36,9 @@
     <string name="settings_key_gap_value">%1$d%% of one key cell</string>
     <string name="settings_key_gap_usual">Not set: the usual gap, about %1$d%% of a cell on a ten-column page</string>
     <string name="settings_reset_usual">Back to usual</string>
+    <string name="settings_number_row_label">Numbers row</string>
+    <string name="settings_number_row_hint">Show a row of digits (1–0) above the letter keys on this screen. Applies to the ten-column letter layouts (not the 12-key pads, symbols, numpad, menu, Unicode entry, or remote-desktop mode). On built-in layouts, redundant single ASCII digit holds (0–9) are hidden while the row is shown. The keyboard keeps its height, so each row becomes slightly shorter.</string>
+    <string name="settings_number_row_enabled">Show the numbers row on this screen</string>
     <string name="settings_height_value">%1$d%% of the screen height</string>
     <string name="settings_bar_enabled">Show the action bar</string>
     <string name="settings_bar_reset">Default order</string>
@@ -71,8 +74,8 @@
     <string name="settings_hwlayout_label">Physical keyboard layouts</string>
     <string name="settings_hwlayout_hint">Which layout a plugged-in or Bluetooth keyboard follows while a layout is on the screen. They need not match: you can type Dvorak on the screen and Colemak on the keys. Only layouts with more than one physical form are listed — Korean has one, 2벌식, which 천지인 and 나랏글 already use.</string>
     <string name="settings_hwlayout_row">On screen: %1$s — physical keyboard:</string>
-    <string name="settings_portrait_hint">The keyboard\'s height, the action bar\'s height and position, the gap between keys and the floating panel, as they are for a screen held upright. The layouts for this screen have a page of their own.</string>
-    <string name="settings_landscape_hint">The keyboard\'s height, the action bar\'s height and position, the gap between keys and the floating panel, as they are for a screen held sideways. The layouts for this screen have a page of their own.</string>
+    <string name="settings_portrait_hint">The keyboard\'s height, the action bar\'s height and position, the gap between keys, the numbers row and the floating panel, as they are for a screen held upright. The layouts for this screen have a page of their own.</string>
+    <string name="settings_landscape_hint">The keyboard\'s height, the action bar\'s height and position, the gap between keys, the numbers row and the floating panel, as they are for a screen held sideways. The layouts for this screen have a page of their own.</string>
     <string name="settings_layouts_group_shut">▸ %1$s  (%2$d)</string>
     <string name="settings_layouts_group_open">▾ %1$s  (%2$d)</string>
     <string name="settings_layout_portrait_title">Layout (portrait)</string>

@@ -229,6 +229,24 @@ public final class SoftwareKeySpec {
         );
     }
 
+    /** Returns a copy without any long-press text alternates, keeping flicks and controls intact. */
+    public SoftwareKeySpec withoutLongPress() {
+        if (longPressTexts.isEmpty()) {
+            return this;
+        }
+        return new SoftwareKeySpec(
+            stableKeyId,
+            label,
+            semanticInput,
+            control,
+            columnSpan,
+            Collections.emptyList(),
+            longPressControl,
+            longPressHint,
+            flickTexts
+        );
+    }
+
     public List<String> longPressTexts() {
         return longPressTexts;
     }

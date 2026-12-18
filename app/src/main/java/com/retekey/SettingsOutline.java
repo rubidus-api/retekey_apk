@@ -58,6 +58,8 @@ public final class SettingsOutline {
         BAR_POSITION,
         /** How much of a cell lies between two keys, as drawn. On an orientation page. */
         KEY_GAP,
+        /** Whether a digit row (1–0) sits above the letter keys. On an orientation page. */
+        NUMBER_ROW,
         /** The floating panel and its opacity. On an orientation's settings page. */
         FLOATING,
         /** Which layouts are enabled, and their order. The whole of a layout page. */
@@ -66,7 +68,7 @@ public final class SettingsOutline {
         /** Whether this section's value is stored separately for each screen orientation. */
         public boolean isPerOrientation() {
             return this == HEIGHT || this == BAR_HEIGHT || this == BAR_POSITION || this == KEY_GAP
-                || this == FLOATING || this == LAYOUTS
+                || this == NUMBER_ROW || this == FLOATING || this == LAYOUTS
                 || this == HARDWARE_LAYOUTS || this == REMOTE_DESKTOP;
         }
     }
@@ -86,10 +88,10 @@ public final class SettingsOutline {
         Section.CLIPBOARD,
         Section.USER_LAYOUT));
 
-    /** One orientation's settings page: the sizes kept per screen, then the floating panel. */
+    /** One orientation's settings page: the sizes kept per screen, number row, then floating. */
     public static final List<Section> ORIENTATION_PAGE = Collections.unmodifiableList(
         Arrays.asList(Section.HEIGHT, Section.BAR_HEIGHT, Section.BAR_POSITION,
-            Section.KEY_GAP, Section.FLOATING));
+            Section.KEY_GAP, Section.NUMBER_ROW, Section.FLOATING));
 
     /**
      * One orientation's layout page: which layouts this screen walks through, and — for the ones

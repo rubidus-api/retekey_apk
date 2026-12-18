@@ -62,4 +62,25 @@ public final class EchoLabelTest {
         assertNull(ReteKeyboardView.echoLabel(rd.findById("touch.rd.backspace"), null));
         assertNull(ReteKeyboardView.echoLabel(rd.findById("touch.rd.space"), null));
     }
+
+    @Test
+    public void numberRowDigitsEchoOneThroughZero() {
+        String[] digits = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"};
+        KeyboardLayout[] layouts = {
+            KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, false, true),
+            KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, true, true),
+            KeyboardLayouts.of(KeyboardLayoutId.TH_KEDMANEE, false, true),
+            KeyboardLayouts.of(KeyboardLayoutId.RU_JCUKEN, false, true)
+        };
+        for (KeyboardLayout layout : layouts) {
+            assertEquals(10, layout.rows().get(0).size());
+            for (int i = 0; i < digits.length; i++) {
+                SoftwareKeySpec key = layout.rows().get(0).get(i);
+                assertEquals("touch.sym.row." + digits[i], key.stableKeyId());
+                assertEquals(digits[i], ReteKeyboardView.echoLabel(key, null));
+            }
+        }
+        KeyboardLayout shifted = KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, true, true);
+        assertEquals("Q", ReteKeyboardView.echoLabel(shifted.rows().get(1).get(0), null));
+    }
 }

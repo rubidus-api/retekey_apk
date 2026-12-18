@@ -514,4 +514,208 @@ public final class KeyboardLayoutTest {
         assertEquals("1", five.rows().get(0).get(0).label());
         assertEquals("q", five.rows().get(1).get(0).label());
     }
+
+    @Test
+    public void numberRowPrependsDigitsToEveryTenColumnLetterLayoutAndKeepsHeight() {
+        List<String> expectedDigits =
+            java.util.Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "0");
+        for (KeyboardLayoutId id : KeyboardLayoutId.values()) {
+            KeyboardLayout without = KeyboardLayouts.of(id, false);
+            KeyboardLayout with = KeyboardLayouts.of(id, false, true);
+            if (!KeyboardLayouts.supportsNumberRow(id)) {
+                assertEquals(id + " must not gain a numbers row",
+                    without.rows().size(), with.rows().size());
+                continue;
+            }
+            assertEquals(id + " gains one row",
+                without.rows().size() + 1, with.rows().size());
+            assertEquals(id + " top row is digits", expectedDigits, labels(with, 0));
+            for (int i = 0; i < without.rows().size(); i++) {
+                assertEquals(id + " preserves row " + i,
+                    labels(without, i), labels(with, i + 1));
+                List<SoftwareKeySpec> oldRow = without.rows().get(i);
+                List<SoftwareKeySpec> newRow = with.rows().get(i + 1);
+                for (int k = 0; k < oldRow.size(); k++) {
+                    SoftwareKeySpec oldKey = oldRow.get(k);
+                    SoftwareKeySpec newKey = newRow.get(k);
+                    boolean hadAsciiDigit = oldKey.longPressTexts().size() == 1
+                        && oldKey.longPressTexts().get(0).length() == 1
+                        && oldKey.longPressTexts().get(0).charAt(0) >= '0'
+                        && oldKey.longPressTexts().get(0).charAt(0) <= '9';
+                    if (with.id() != KeyboardLayoutId.ETC_USER && hadAsciiDigit) {
+                        assertTrue(id + " strips ASCII digit hold on " + oldKey.label(),
+                            newKey.longPressTexts().isEmpty());
+                    } else {
+                        assertEquals(id + " preserves holds on " + oldKey.label(),
+                            oldKey.longPressTexts(), newKey.longPressTexts());
+                    }
+                    assertEquals(id + " preserves flicks on " + oldKey.label(),
+                        oldKey.hasFlicks(), newKey.hasFlicks());
+                }
+            }
+            for (SoftwareKeySpec digit : with.rows().get(0)) {
+                assertEquals(com.retekey.core.SemanticInput.Kind.TEXT,
+                    digit.semanticInput().kind());
+                assertEquals(digit.label(), digit.semanticInput().text());
+            }
+            int height = 600;
+            assertEquals(id + " keeps total height",
+                height, with.rowEdge(with.rows().size(), height));
+        }
+        // Shift leaves the digit row as 1–0 while shifting the letter rows underneath.
+        KeyboardLayout shifted = KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, true, true);
+        assertEquals(expectedDigits, labels(shifted, 0));
+        assertEquals("Q", shifted.rows().get(1).get(0).label());
+
+        // Custom user layouts also gain the digits row above their three letter rows.
+        UserLayout example = UserLayout.parse(UserLayout.EXAMPLE);
+        KeyboardLayout userBase = KeyboardLayouts.user(example, false);
+        KeyboardLayout userWithDigits = KeyboardLayouts.prependNumberRow(userBase);
+        assertEquals(userBase.rows().size() + 1, userWithDigits.rows().size());
+        assertEquals(expectedDigits, labels(userWithDigits, 0));
+        for (int i = 0; i < userBase.rows().size(); i++) {
+            assertEquals(labels(userBase, i), labels(userWithDigits, i + 1));
+        }
+    }
+
+    @Test
+    public void numberRowAppliesToUserFallbackWhenNoCustomLayoutIsInstalled() {
+        KeyboardLayout fallback = KeyboardLayouts.of(KeyboardLayoutId.ETC_USER, false, true);
+        assertEquals(5, fallback.rows().size());
+        assertEquals(
+            Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
+            labels(fallback, 0));
+        assertEquals("q", fallback.rows().get(1).get(0).label());
+        assertFalse(fallback.rows().get(1).get(0).hasLongPress());
+    }
+
+    @Test
+    public void numberRowStripsOnlyRedundantAsciiDigitHolds() {
+        // QWERTY: top letter row loses 1–0 holds; middle row keeps !@#$%^&*;.
+        KeyboardLayout qwerty = KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, false, true);
+        for (SoftwareKeySpec key : qwerty.rows().get(1)) {
+            assertFalse("QWERTY top letter row drops digit hold on " + key.label(),
+                key.hasLongPress());
+        }
+        assertEquals("!", qwerty.rows().get(2).get(0).longPressTexts().get(0));
+
+        // Dvorak & Colemak: digits sit on the middle row; top-row marks/symbols stay.
+        KeyboardLayout dvorak = KeyboardLayouts.of(KeyboardLayoutId.EN_DVORAK, false, true);
+        assertEquals("_", dvorak.rows().get(1).get(3).longPressTexts().get(0));
+        for (SoftwareKeySpec key : dvorak.rows().get(2)) {
+            if (!key.label().equals("⌫")) {
+                assertFalse("Dvorak middle row drops digit hold on " + key.label(),
+                    key.hasLongPress());
+            }
+        }
+        KeyboardLayout colemak = KeyboardLayouts.of(KeyboardLayoutId.EN_COLEMAK, false, true);
+        assertEquals("!", colemak.rows().get(1).get(0).longPressTexts().get(0));
+        for (SoftwareKeySpec key : colemak.rows().get(2)) {
+            if (!key.label().equals("⌫")) {
+                assertFalse("Colemak middle row drops digit hold on " + key.label(),
+                    key.hasLongPress());
+            }
+        }
+
+        // Greek: 2–0 holds drop cleanly.
+        KeyboardLayout greek = KeyboardLayouts.of(KeyboardLayoutId.EL_QWERTY, false, true);
+        for (SoftwareKeySpec key : greek.rows().get(1)) {
+            assertFalse("Greek top letter row drops digit hold on " + key.label(),
+                key.hasLongPress());
+        }
+
+        // Thai: native ๑–๐ holds are not redundant with ASCII 1–0 and stay intact.
+        for (KeyboardLayoutId thaiId : Arrays.asList(
+                KeyboardLayoutId.TH_KEDMANEE, KeyboardLayoutId.TH_PATTACHOTE)) {
+            KeyboardLayout thaiWithout = KeyboardLayouts.of(thaiId, false);
+            KeyboardLayout thaiWith = KeyboardLayouts.of(thaiId, false, true);
+            assertEquals("๑", thaiWithout.rows().get(0).get(0).longPressTexts().get(0));
+            assertEquals("๑", thaiWith.rows().get(1).get(0).longPressTexts().get(0));
+        }
+
+        // User-defined .rkl holds stay untouched even when they hold an ASCII digit.
+        UserLayout custom = UserLayout.parse(
+            UserLayout.HEADER + "\n"
+            + "name: Digit hold\n"
+            + "row: q|1 w|2\n"
+            + "row: a s\n"
+            + "row: z x");
+        KeyboardLayout customWith = KeyboardLayouts.prependNumberRow(
+            KeyboardLayouts.user(custom, false));
+        assertEquals(Arrays.asList("1"), customWith.rows().get(1).get(0).longPressTexts());
+    }
+
+    @Test
+    public void numberRowKeyIdsAreUniqueAcrossEveryLayoutAndShiftedVariant() {
+        List<String> expectedIds = Arrays.asList(
+            "touch.sym.row.1", "touch.sym.row.2", "touch.sym.row.3", "touch.sym.row.4",
+            "touch.sym.row.5", "touch.sym.row.6", "touch.sym.row.7", "touch.sym.row.8",
+            "touch.sym.row.9", "touch.sym.row.0");
+        Set<KeyboardLayoutId> covered = new HashSet<>();
+        for (KeyboardLayoutId id : KeyboardLayoutId.values()) {
+            covered.add(id);
+            for (boolean shifted : new boolean[] {false, true}) {
+                KeyboardLayout layout = KeyboardLayouts.of(id, shifted, true);
+                assertUniqueIds(id + " shifted=" + shifted, layout);
+                if (KeyboardLayouts.supportsNumberRow(id)) {
+                    assertEquals(id + " shifted=" + shifted + " digit row ids",
+                        expectedIds, keyIds(layout, 0));
+                    for (int r = 1; r < layout.rows().size(); r++) {
+                        for (SoftwareKeySpec key : layout.rows().get(r)) {
+                            assertFalse(id + " shifted=" + shifted + " collided with number row: "
+                                + key.stableKeyId(),
+                                key.stableKeyId().startsWith("touch.sym.row."));
+                        }
+                    }
+                } else {
+                    for (List<SoftwareKeySpec> row : layout.rows()) {
+                        for (SoftwareKeySpec key : row) {
+                            assertFalse(id + " shifted=" + shifted + " unexpected number row id: "
+                                + key.stableKeyId(),
+                                key.stableKeyId().startsWith("touch.sym.row."));
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("LetterLayouts.ALL must be covered by KeyboardLayoutId.values()",
+            covered.containsAll(LetterLayouts.ALL));
+
+        UserLayout example = UserLayout.parse(UserLayout.EXAMPLE);
+        assertNotNull(example);
+        UserLayout digitUser = UserLayout.parse(String.join("\n",
+            "retekey-layout 1",
+            "name: Digits",
+            "row: 1 2 3 4 5 6 7 8 9 0",
+            "row: a b c d e f g h i",
+            "row: j k l m n o p q"));
+        assertNotNull(digitUser);
+        for (UserLayout userLayout : Arrays.asList(example, digitUser)) {
+            for (boolean shifted : new boolean[] {false, true}) {
+                KeyboardLayout withDigits =
+                    KeyboardLayouts.prependNumberRow(KeyboardLayouts.user(userLayout, shifted));
+                assertUniqueIds("ETC_USER(" + userLayout.name() + ") shifted=" + shifted,
+                    withDigits);
+                assertEquals(expectedIds, keyIds(withDigits, 0));
+            }
+        }
+    }
+
+    private static void assertUniqueIds(String context, KeyboardLayout layout) {
+        Set<String> ids = new HashSet<>();
+        for (List<SoftwareKeySpec> row : layout.rows()) {
+            for (SoftwareKeySpec key : row) {
+                assertTrue(context + " duplicate key id " + key.stableKeyId(),
+                    ids.add(key.stableKeyId()));
+            }
+        }
+    }
+
+    private static List<String> keyIds(KeyboardLayout layout, int rowIndex) {
+        List<String> ids = new ArrayList<>();
+        for (SoftwareKeySpec key : layout.rows().get(rowIndex)) {
+            ids.add(key.stableKeyId());
+        }
+        return ids;
+    }
 }

@@ -80,6 +80,11 @@ public final class KeyboardLayouts {
         new java.util.EnumMap<>(KeyboardLayoutId.class);
     private static final java.util.Map<KeyboardLayoutId, KeyboardLayout> SHIFTED_CACHE =
         new java.util.EnumMap<>(KeyboardLayoutId.class);
+    private static final java.util.Map<KeyboardLayoutId, KeyboardLayout> BASE_NUMBER_ROW_CACHE =
+        new java.util.EnumMap<>(KeyboardLayoutId.class);
+    private static final java.util.Map<KeyboardLayoutId, KeyboardLayout> SHIFTED_NUMBER_ROW_CACHE =
+        new java.util.EnumMap<>(KeyboardLayoutId.class);
+    private static final List<SoftwareKeySpec> NUMBER_ROW = buildNumberRow();
     private static final java.util.Map<NumpadMode, KeyboardLayout> SPECIAL_KEYS_CACHE =
         new java.util.EnumMap<>(NumpadMode.class);
     private static final java.util.Map<PhoneOverlay, KeyboardLayout[]> CHEONJIIN_CACHE =
@@ -96,12 +101,22 @@ public final class KeyboardLayouts {
     }
 
     public static KeyboardLayout of(KeyboardLayoutId id, boolean shifted) {
+        return of(id, shifted, false);
+    }
+
+    /**
+     * Returns {@code id} in the requested shift state, with an optional row of digits (1–0) above
+     * the letter rows on layouts that support it ({@link #supportsNumberRow(KeyboardLayoutId)}).
+     * Built-in layouts drop redundant single ASCII digit holds (0–9) when the row is shown.
+     */
+    public static KeyboardLayout of(KeyboardLayoutId id, boolean shifted, boolean numberRow) {
         if (id == null) {
             throw new IllegalArgumentException("layout id must not be null");
         }
+        boolean effectiveNumberRow = numberRow && supportsNumberRow(id);
         switch (id) {
             case ETC_USER:
-                return userPage(shifted);
+                return userPage(shifted, effectiveNumberRow);
             case SPECIAL_CHARS:
                 return specialChars();
             case MENU:
@@ -115,18 +130,94 @@ public final class KeyboardLayouts {
             case JA_FLICK:
                 return phone(KeyboardLayoutId.JA_FLICK, PhoneOverlay.NONE, false);
             default:
-                return cached(id, shifted);
+                return cached(id, shifted, effectiveNumberRow);
         }
     }
 
-    private static KeyboardLayout cached(KeyboardLayoutId id, boolean shifted) {
+    /** Whether {@code id} is a ten-column letter page that can display a numbers row above it. */
+    static boolean supportsNumberRow(KeyboardLayoutId id) {
+        if (id == null) {
+            return false;
+        }
+        switch (id) {
+            case SPECIAL_CHARS:
+            case SPECIAL_KEYS:
+            case MENU:
+            case PAD_ARROWS:
+            case PAD_KEYPAD:
+            case KO_CHEONJIIN:
+            case KO_NARATGEUL:
+            case JA_FLICK:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    private static List<SoftwareKeySpec> buildNumberRow() {
+        SoftwareKeySpec[] keys = new SoftwareKeySpec[HOLD_DIGITS.length()];
+        for (int i = 0; i < HOLD_DIGITS.length(); i++) {
+            String value = String.valueOf(HOLD_DIGITS.charAt(i));
+            keys[i] = digit("row." + value, value);
+        }
+        return KeyboardLayout.row(keys);
+    }
+
+    static KeyboardLayout prependNumberRow(KeyboardLayout base) {
+        boolean stripAsciiDigitHolds = base.id() != KeyboardLayoutId.ETC_USER;
+        List<List<SoftwareKeySpec>> rows = new ArrayList<>(base.rows().size() + 1);
+        rows.add(NUMBER_ROW);
+        for (List<SoftwareKeySpec> row : base.rows()) {
+            rows.add(stripAsciiDigitHolds ? withoutAsciiDigitHolds(row) : row);
+        }
+        return KeyboardLayout.of(base.id(), base.shifted(), base.columns(), rows);
+    }
+
+    private static List<SoftwareKeySpec> withoutAsciiDigitHolds(List<SoftwareKeySpec> row) {
+        List<SoftwareKeySpec> updated = null;
+        for (int i = 0; i < row.size(); i++) {
+            SoftwareKeySpec key = row.get(i);
+            if (holdsSingleAsciiDigit(key)) {
+                if (updated == null) {
+                    updated = new ArrayList<>(row);
+                }
+                updated.set(i, key.withoutLongPress());
+            }
+        }
+        return updated == null ? row : KeyboardLayout.row(updated.toArray(new SoftwareKeySpec[0]));
+    }
+
+    private static boolean holdsSingleAsciiDigit(SoftwareKeySpec key) {
+        List<String> texts = key.longPressTexts();
+        if (texts.size() != 1) {
+            return false;
+        }
+        String text = texts.get(0);
+        return text.length() == 1 && text.charAt(0) >= '0' && text.charAt(0) <= '9';
+    }
+
+    private static KeyboardLayout cached(
+        KeyboardLayoutId id, boolean shifted, boolean numberRow
+    ) {
         boolean effectiveShift = shifted && hasShiftedVariant(id);
-        java.util.Map<KeyboardLayoutId, KeyboardLayout> cache =
-            effectiveShift ? SHIFTED_CACHE : BASE_CACHE;
+        java.util.Map<KeyboardLayoutId, KeyboardLayout> cache = numberRow
+            ? (effectiveShift ? SHIFTED_NUMBER_ROW_CACHE : BASE_NUMBER_ROW_CACHE)
+            : (effectiveShift ? SHIFTED_CACHE : BASE_CACHE);
         synchronized (BASE_CACHE) {
             KeyboardLayout existing = cache.get(id);
             if (existing == null) {
-                existing = build(id, effectiveShift);
+                if (numberRow) {
+                    java.util.Map<KeyboardLayoutId, KeyboardLayout> baseCache =
+                        effectiveShift ? SHIFTED_CACHE : BASE_CACHE;
+                    KeyboardLayout base = baseCache.get(id);
+                    if (base == null) {
+                        base = build(id, effectiveShift);
+                        baseCache.put(id, base);
+                    }
+                    existing = prependNumberRow(base);
+                } else {
+                    existing = build(id, effectiveShift);
+                }
                 cache.put(id, existing);
             }
             return existing;
@@ -845,24 +936,13 @@ public final class KeyboardLayouts {
     }
 
     /**
-     * A five-row page for pictures and tests: the digits as a fourth letter row over QWERTY, the
-     * usual bottom row under them. Not reachable from settings — it exists to prove the geometry
-     * is row-count-agnostic (RFC-0011 G1: Thai, Devanagari and a number-row option all want a
-     * fourth letter row), with the keyboard's height unchanged and each row one fifth of it.
+     * A five-row page for pictures and tests: delegates to {@link #prependNumberRow} over
+     * unshifted QWERTY so the demo and test geometry match the shipping per-orientation numbers row
+     * option (keyboard height unchanged, each row one fifth of it; five-row letter layouts become
+     * six rows when that option is enabled).
      */
     static KeyboardLayout fiveRowDemo() {
-        List<List<SoftwareKeySpec>> rows = new ArrayList<>(5);
-        List<SoftwareKeySpec> digits = new ArrayList<>(10);
-        for (char c : "1234567890".toCharArray()) {
-            digits.add(letter(String.valueOf(c), false));
-        }
-        rows.add(KeyboardLayout.row(digits.toArray(new SoftwareKeySpec[0])));
-        KeyboardLayout qwerty = of(KeyboardLayoutId.EN_QWERTY, false);
-        rows.add(qwerty.rows().get(0));
-        rows.add(qwerty.rows().get(1));
-        rows.add(qwerty.rows().get(2));
-        rows.add(qwerty.rows().get(3));
-        return KeyboardLayout.of(KeyboardLayoutId.EN_QWERTY, false, COLUMNS, rows);
+        return prependNumberRow(of(KeyboardLayoutId.EN_QWERTY, false));
     }
 
     // ---- Letter pages ----
@@ -1176,20 +1256,27 @@ public final class KeyboardLayouts {
     private static int cachedUserRevision = -1;
     private static KeyboardLayout cachedUserBase;
     private static KeyboardLayout cachedUserShifted;
+    private static KeyboardLayout cachedUserBaseNumberRow;
+    private static KeyboardLayout cachedUserShiftedNumberRow;
 
-    private static synchronized KeyboardLayout userPage(boolean shifted) {
+    private static synchronized KeyboardLayout userPage(boolean shifted, boolean numberRow) {
         UserLayout installed = UserLayouts.current();
         // Nothing installed: the globe has to have somewhere to go, so the page falls back
         // to QWERTY rather than to an empty grid.
         if (installed == null) {
-            return of(KeyboardLayoutId.EN_QWERTY, shifted);
+            return of(KeyboardLayoutId.EN_QWERTY, shifted, numberRow);
         }
         int rev = UserLayouts.revision();
         if (cachedUserSource != installed || cachedUserRevision != rev) {
             cachedUserBase = user(installed, false);
             cachedUserShifted = user(installed, true);
+            cachedUserBaseNumberRow = prependNumberRow(cachedUserBase);
+            cachedUserShiftedNumberRow = prependNumberRow(cachedUserShifted);
             cachedUserSource = installed;
             cachedUserRevision = rev;
+        }
+        if (numberRow) {
+            return shifted ? cachedUserShiftedNumberRow : cachedUserBaseNumberRow;
         }
         return shifted ? cachedUserShifted : cachedUserBase;
     }
