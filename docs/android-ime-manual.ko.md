@@ -1189,6 +1189,19 @@ private final SharedPreferences.OnSharedPreferenceChangeListener prefsListener =
   저장하는 덕분에, 나중 판이 옛 파일을 저장 당시의 판보다 더 잘 읽을 수 있다. 형식과 "일부러 말하지 않는
   것"은 별도 문서다: `docs/user-layouts.ko.md`(§15.47).
 
+**숫자 줄(`NumberRowSettings`, `KeyboardLayouts.of(id, shifted, numberRow)`).** `OrientedPrefs`를
+통해 화면 방향별 키 `number_row.<orientation>`으로 저장하며(`SettingsOutline.Section.NUMBER_ROW`,
+각 방향 설정 페이지의 `KEY_GAP` 바로 뒤, 기본값은 꺼짐), 켜면 `KeyboardLayouts.prependNumberRow`가
+`supportsNumberRow(id)`가 참인 모든 열 칸짜리 글자 자판(`ETC_USER`와 그 QWERTY 폴백, `ETC_IPA`
+포함) 맨 위에 정적 숫자 줄(`1–0`, ID `touch.sym.row.1`–`0`, Shift와 무관)을 붙인다. 키보드 전체
+높이는 바꾸지 않으므로 글자 세 줄 자판은 5줄, 네 줄 자판은 6줄이 된다. `supportsNumberRow(id)`는
+`SPECIAL_CHARS`, `SPECIAL_KEYS`, `MENU`, `PAD_ARROWS`, `PAD_KEYPAD`, `KO_CHEONJIIN`,
+`KO_NARATGEUL`, `JA_FLICK`을 제외하며, `ReteKeyboardView.layout()`은 `unicodeEntry`,
+`remoteDesktopMode`, `phoneOverlay != PhoneOverlay.NONE`일 때도 숫자 줄을 건너뛴다.
+`ReteKeyboardView.reloadPreferences()`가 변경을 즉시 읽어 값이 바뀌면 `cancelAllTouches()`를
+호출하고 `invalidate()`로 `layoutSignature()`·`gridSignature()`를 갱신하므로 입력 뷰 전체를 다시
+만들지 않아도 된다(`AppPrefs.requiresInputViewRebuild`에서 제외).
+
 ### 13.1 버전 관리 저장소, 직접 부팅, 민감 정보 차단
 
 상용 IME는 단순 스위치 외에 동작 바 슬롯, 보관 텍스트, 클립보드 이력, 메모, 방향별 기하, 사용자

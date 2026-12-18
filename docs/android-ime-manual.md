@@ -1230,6 +1230,20 @@ rather than by the screen that writes them:
   later version read an old file better than the version that stored it. The format, and what it
   deliberately does not say, is a document of its own: `docs/user-layouts.md` (§15.47).
 
+**Numbers row (`NumberRowSettings`, `KeyboardLayouts.of(id, shifted, numberRow)`).** Stored per
+orientation under `number_row.<orientation>` via `OrientedPrefs` (`SettingsOutline.Section.NUMBER_ROW`,
+right after `KEY_GAP` on each orientation's page; off by default). When enabled,
+`KeyboardLayouts.prependNumberRow` adds a static digit row (`1–0`, IDs `touch.sym.row.1`–`0`,
+unchanged by Shift) above every ten-column letter layout where `supportsNumberRow(id)` is true —
+including `ETC_USER` (and its QWERTY fallback) and `ETC_IPA` — giving 5 rows on three-letter-row
+layouts and 6 rows on four-letter-row layouts while keeping the total keyboard height unchanged.
+`supportsNumberRow(id)` excludes `SPECIAL_CHARS`, `SPECIAL_KEYS`, `MENU`, `PAD_ARROWS`,
+`PAD_KEYPAD`, `KO_CHEONJIIN`, `KO_NARATGEUL`, and `JA_FLICK`; `ReteKeyboardView.layout()` also
+bypasses it during `unicodeEntry`, `remoteDesktopMode`, and `phoneOverlay != PhoneOverlay.NONE`.
+`ReteKeyboardView.reloadPreferences()` reads the change live, calls `cancelAllTouches()` when the
+flag flips, and invalidates so `layoutSignature()` and `gridSignature()` pick up the new row — no
+full input-view rebuild is required (`AppPrefs.requiresInputViewRebuild` omits it).
+
 ### 13.1 Versioned storage, Direct Boot, and sensitive data
 
 Production IMEs persist more than boolean switches — custom toolbar slots, kept text, clipboard
