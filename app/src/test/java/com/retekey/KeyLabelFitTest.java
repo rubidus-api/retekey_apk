@@ -40,4 +40,13 @@ public final class KeyLabelFitTest {
         float size = KeyLabelFit.fitSize(0.0f, 40.0f, 80.0f, 12.0f);
         Assert.assertEquals(40.0f, size, EPS);
     }
+
+    @Test
+    public void capsLegibilityFloorWhenCellHeightCapIsSmaller() {
+        // On very short rows (e.g., 6 rows at 30% landscape height), cap (7.2) < floor (8.5).
+        float fitting = KeyLabelFit.fitSize(6.0f, 7.2f, 50.0f, 8.5f);
+        Assert.assertEquals(7.2f, fitting, EPS);
+        float wide = KeyLabelFit.fitSize(200.0f, 7.2f, 20.0f, 8.5f);
+        Assert.assertEquals(7.2f, wide, EPS);
+    }
 }
