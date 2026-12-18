@@ -644,4 +644,78 @@ public final class KeyboardLayoutTest {
             KeyboardLayouts.user(custom, false));
         assertEquals(Arrays.asList("1"), customWith.rows().get(1).get(0).longPressTexts());
     }
+
+    @Test
+    public void numberRowKeyIdsAreUniqueAcrossEveryLayoutAndShiftedVariant() {
+        List<String> expectedIds = Arrays.asList(
+            "touch.sym.row.1", "touch.sym.row.2", "touch.sym.row.3", "touch.sym.row.4",
+            "touch.sym.row.5", "touch.sym.row.6", "touch.sym.row.7", "touch.sym.row.8",
+            "touch.sym.row.9", "touch.sym.row.0");
+        Set<KeyboardLayoutId> covered = new HashSet<>();
+        for (KeyboardLayoutId id : KeyboardLayoutId.values()) {
+            covered.add(id);
+            for (boolean shifted : new boolean[] {false, true}) {
+                KeyboardLayout layout = KeyboardLayouts.of(id, shifted, true);
+                assertUniqueIds(id + " shifted=" + shifted, layout);
+                if (KeyboardLayouts.supportsNumberRow(id)) {
+                    assertEquals(id + " shifted=" + shifted + " digit row ids",
+                        expectedIds, keyIds(layout, 0));
+                    for (int r = 1; r < layout.rows().size(); r++) {
+                        for (SoftwareKeySpec key : layout.rows().get(r)) {
+                            assertFalse(id + " shifted=" + shifted + " collided with number row: "
+                                + key.stableKeyId(),
+                                key.stableKeyId().startsWith("touch.sym.row."));
+                        }
+                    }
+                } else {
+                    for (List<SoftwareKeySpec> row : layout.rows()) {
+                        for (SoftwareKeySpec key : row) {
+                            assertFalse(id + " shifted=" + shifted + " unexpected number row id: "
+                                + key.stableKeyId(),
+                                key.stableKeyId().startsWith("touch.sym.row."));
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("LetterLayouts.ALL must be covered by KeyboardLayoutId.values()",
+            covered.containsAll(LetterLayouts.ALL));
+
+        UserLayout example = UserLayout.parse(UserLayout.EXAMPLE);
+        assertNotNull(example);
+        UserLayout digitUser = UserLayout.parse(String.join("\n",
+            "retekey-layout 1",
+            "name: Digits",
+            "row: 1 2 3 4 5 6 7 8 9 0",
+            "row: a b c d e f g h i",
+            "row: j k l m n o p q"));
+        assertNotNull(digitUser);
+        for (UserLayout userLayout : Arrays.asList(example, digitUser)) {
+            for (boolean shifted : new boolean[] {false, true}) {
+                KeyboardLayout withDigits =
+                    KeyboardLayouts.prependNumberRow(KeyboardLayouts.user(userLayout, shifted));
+                assertUniqueIds("ETC_USER(" + userLayout.name() + ") shifted=" + shifted,
+                    withDigits);
+                assertEquals(expectedIds, keyIds(withDigits, 0));
+            }
+        }
+    }
+
+    private static void assertUniqueIds(String context, KeyboardLayout layout) {
+        Set<String> ids = new HashSet<>();
+        for (List<SoftwareKeySpec> row : layout.rows()) {
+            for (SoftwareKeySpec key : row) {
+                assertTrue(context + " duplicate key id " + key.stableKeyId(),
+                    ids.add(key.stableKeyId()));
+            }
+        }
+    }
+
+    private static List<String> keyIds(KeyboardLayout layout, int rowIndex) {
+        List<String> ids = new ArrayList<>();
+        for (SoftwareKeySpec key : layout.rows().get(rowIndex)) {
+            ids.add(key.stableKeyId());
+        }
+        return ids;
+    }
 }
