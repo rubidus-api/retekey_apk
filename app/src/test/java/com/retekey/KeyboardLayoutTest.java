@@ -514,4 +514,58 @@ public final class KeyboardLayoutTest {
         assertEquals("1", five.rows().get(0).get(0).label());
         assertEquals("q", five.rows().get(1).get(0).label());
     }
+
+    @Test
+    public void numberRowPrependsDigitsToEveryTenColumnLetterLayoutAndKeepsHeight() {
+        List<String> expectedDigits =
+            java.util.Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "0");
+        for (KeyboardLayoutId id : KeyboardLayoutId.values()) {
+            KeyboardLayout without = KeyboardLayouts.of(id, false);
+            KeyboardLayout with = KeyboardLayouts.of(id, false, true);
+            if (!KeyboardLayouts.supportsNumberRow(id)) {
+                assertEquals(id + " must not gain a numbers row",
+                    without.rows().size(), with.rows().size());
+                continue;
+            }
+            assertEquals(id + " gains one row",
+                without.rows().size() + 1, with.rows().size());
+            assertEquals(id + " top row is digits", expectedDigits, labels(with, 0));
+            for (int i = 0; i < without.rows().size(); i++) {
+                assertEquals(id + " preserves row " + i,
+                    labels(without, i), labels(with, i + 1));
+            }
+            for (SoftwareKeySpec digit : with.rows().get(0)) {
+                assertEquals(com.retekey.core.SemanticInput.Kind.TEXT,
+                    digit.semanticInput().kind());
+                assertEquals(digit.label(), digit.semanticInput().text());
+            }
+            int height = 600;
+            assertEquals(id + " keeps total height",
+                height, with.rowEdge(with.rows().size(), height));
+        }
+        // Shift leaves the digit row as 1–0 while shifting the letter rows underneath.
+        KeyboardLayout shifted = KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, true, true);
+        assertEquals(expectedDigits, labels(shifted, 0));
+        assertEquals("Q", shifted.rows().get(1).get(0).label());
+
+        // Custom user layouts also gain the digits row above their three letter rows.
+        UserLayout example = UserLayout.parse(UserLayout.EXAMPLE);
+        KeyboardLayout userBase = KeyboardLayouts.user(example, false);
+        KeyboardLayout userWithDigits = KeyboardLayouts.prependNumberRow(userBase);
+        assertEquals(userBase.rows().size() + 1, userWithDigits.rows().size());
+        assertEquals(expectedDigits, labels(userWithDigits, 0));
+        for (int i = 0; i < userBase.rows().size(); i++) {
+            assertEquals(labels(userBase, i), labels(userWithDigits, i + 1));
+        }
+    }
+
+    @Test
+    public void numberRowAppliesToUserFallbackWhenNoCustomLayoutIsInstalled() {
+        KeyboardLayout fallback = KeyboardLayouts.of(KeyboardLayoutId.ETC_USER, false, true);
+        assertEquals(5, fallback.rows().size());
+        assertEquals(
+            java.util.Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
+            labels(fallback, 0));
+        assertEquals("q", fallback.rows().get(1).get(0).label());
+    }
 }

@@ -196,6 +196,8 @@ public final class ReteKeyboardView extends View {
     private int usualKeyGapPx;
     /** The gap this orientation is set to, in percent of one cell, or {@code UNSET}. */
     private int keyGapPercent = KeyGapSettings.UNSET;
+    /** Whether a digit row (1–0) sits above the letter rows in this orientation. */
+    private boolean numberRowEnabled = NumberRowSettings.DEFAULT_ENABLED;
     /** How far a finger may wander before it is judged to have left its key. */
     private final int touchSlopPx;
     private final int flickDistancePx;
@@ -279,6 +281,7 @@ public final class ReteKeyboardView extends View {
         float density = context.getResources().getDisplayMetrics().density;
         this.baseKeyGapPx = KeyGapSettings.usualPx(KeyGapSettings.LEGACY_DEFAULT_PERCENT, density);
         loadKeyGap();
+        numberRowEnabled = readNumberRow();
         this.touchSlopPx = ViewConfiguration.get(context).getScaledTouchSlop();
         this.flickDistancePx = Math.max(touchSlopPx, Math.round(FLICK_DP * density));
         this.retargetPx = Math.max(touchSlopPx, Math.round(RETARGET_DP * density));
@@ -540,7 +543,8 @@ public final class ReteKeyboardView extends View {
                     return KeyboardLayouts.phone(
                         letterLayoutId, phoneOverlay, modifiers.shiftActive());
                 }
-                return KeyboardLayouts.of(letterLayoutId, modifiers.shiftActive());
+                return KeyboardLayouts.of(
+                    letterLayoutId, modifiers.shiftActive(), numberRowEnabled);
         }
     }
 
@@ -587,6 +591,11 @@ public final class ReteKeyboardView extends View {
         repeatIntervalMs = KeyRepeatSettings.clampInterval(prefs().getInt(
             KeyRepeatSettings.KEY_INTERVAL_MS, KeyRepeatSettings.DEFAULT_INTERVAL_MS));
         loadKeyGap();
+        boolean nextNumberRow = readNumberRow();
+        if (nextNumberRow != numberRowEnabled) {
+            cancelAllTouches();
+        }
+        numberRowEnabled = nextNumberRow;
         boolean nextRemoteMode = prefs().getBoolean(RemoteDesktopLayouts.PREF_MODE, false);
         KeyboardLayoutId nextRemoteLayout = remoteDesktopLayout;
         if (!remoteDesktopPreview) {
@@ -1002,7 +1011,7 @@ public final class ReteKeyboardView extends View {
             + "|" + UserLayouts.revision() + "|" + (previewLayout != null)
             + "|" + modifiers.signature() + "|" + tabHeld + "|" + capsLocked + "|"
             + KeyboardPalette.isNight(getContext()) + "|" + themeSignature
-            + "|" + keyGapPercent + "|" + usualKeyGapPx;
+            + "|" + keyGapPercent + "|" + usualKeyGapPx + "|" + numberRowEnabled;
     }
 
     /**
@@ -1087,6 +1096,11 @@ public final class ReteKeyboardView extends View {
             return usualKeyGapPx;
         }
         return KeyGapSettings.sidePx(keyGapPercent, layout().columnEdge(1, getWidth()));
+    }
+
+    private boolean readNumberRow() {
+        return OrientedPrefs.getBoolean(
+            prefs(), NumberRowSettings.PREF_KEY, orientation(), NumberRowSettings.DEFAULT_ENABLED);
     }
 
     /** Reads the gap set for the orientation the keyboard is in, in whichever unit it was set. */
@@ -1685,7 +1699,8 @@ public final class ReteKeyboardView extends View {
     /** What the grid of cells depends on: the same keys in the same places means the same value. */
     private String gridSignature() {
         return page + "|" + letterLayoutId + "|" + numpadMode + "|" + phoneOverlay
-            + "|" + unicodeEntry + "|" + remoteDesktopMode + "|" + UserLayouts.revision();
+            + "|" + unicodeEntry + "|" + remoteDesktopMode + "|" + UserLayouts.revision()
+            + "|" + numberRowEnabled;
     }
 
     /** Returns the live key for {@code touch} if the grid and coordinates are still valid. */
