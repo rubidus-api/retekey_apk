@@ -107,6 +107,7 @@ public final class KeyboardLayouts {
     /**
      * Returns {@code id} in the requested shift state, with an optional row of digits (1–0) above
      * the letter rows on layouts that support it ({@link #supportsNumberRow(KeyboardLayoutId)}).
+     * Built-in layouts drop redundant single ASCII digit holds (0–9) when the row is shown.
      */
     public static KeyboardLayout of(KeyboardLayoutId id, boolean shifted, boolean numberRow) {
         if (id == null) {
@@ -163,10 +164,36 @@ public final class KeyboardLayouts {
     }
 
     static KeyboardLayout prependNumberRow(KeyboardLayout base) {
+        boolean stripAsciiDigitHolds = base.id() != KeyboardLayoutId.ETC_USER;
         List<List<SoftwareKeySpec>> rows = new ArrayList<>(base.rows().size() + 1);
         rows.add(NUMBER_ROW);
-        rows.addAll(base.rows());
+        for (List<SoftwareKeySpec> row : base.rows()) {
+            rows.add(stripAsciiDigitHolds ? withoutAsciiDigitHolds(row) : row);
+        }
         return KeyboardLayout.of(base.id(), base.shifted(), base.columns(), rows);
+    }
+
+    private static List<SoftwareKeySpec> withoutAsciiDigitHolds(List<SoftwareKeySpec> row) {
+        List<SoftwareKeySpec> updated = null;
+        for (int i = 0; i < row.size(); i++) {
+            SoftwareKeySpec key = row.get(i);
+            if (holdsSingleAsciiDigit(key)) {
+                if (updated == null) {
+                    updated = new ArrayList<>(row);
+                }
+                updated.set(i, key.withoutLongPress());
+            }
+        }
+        return updated == null ? row : KeyboardLayout.row(updated.toArray(new SoftwareKeySpec[0]));
+    }
+
+    private static boolean holdsSingleAsciiDigit(SoftwareKeySpec key) {
+        List<String> texts = key.longPressTexts();
+        if (texts.size() != 1) {
+            return false;
+        }
+        String text = texts.get(0);
+        return text.length() == 1 && text.charAt(0) >= '0' && text.charAt(0) <= '9';
     }
 
     private static KeyboardLayout cached(

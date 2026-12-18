@@ -533,6 +533,25 @@ public final class KeyboardLayoutTest {
             for (int i = 0; i < without.rows().size(); i++) {
                 assertEquals(id + " preserves row " + i,
                     labels(without, i), labels(with, i + 1));
+                List<SoftwareKeySpec> oldRow = without.rows().get(i);
+                List<SoftwareKeySpec> newRow = with.rows().get(i + 1);
+                for (int k = 0; k < oldRow.size(); k++) {
+                    SoftwareKeySpec oldKey = oldRow.get(k);
+                    SoftwareKeySpec newKey = newRow.get(k);
+                    boolean hadAsciiDigit = oldKey.longPressTexts().size() == 1
+                        && oldKey.longPressTexts().get(0).length() == 1
+                        && oldKey.longPressTexts().get(0).charAt(0) >= '0'
+                        && oldKey.longPressTexts().get(0).charAt(0) <= '9';
+                    if (with.id() != KeyboardLayoutId.ETC_USER && hadAsciiDigit) {
+                        assertTrue(id + " strips ASCII digit hold on " + oldKey.label(),
+                            newKey.longPressTexts().isEmpty());
+                    } else {
+                        assertEquals(id + " preserves holds on " + oldKey.label(),
+                            oldKey.longPressTexts(), newKey.longPressTexts());
+                    }
+                    assertEquals(id + " preserves flicks on " + oldKey.label(),
+                        oldKey.hasFlicks(), newKey.hasFlicks());
+                }
             }
             for (SoftwareKeySpec digit : with.rows().get(0)) {
                 assertEquals(com.retekey.core.SemanticInput.Kind.TEXT,
@@ -564,8 +583,65 @@ public final class KeyboardLayoutTest {
         KeyboardLayout fallback = KeyboardLayouts.of(KeyboardLayoutId.ETC_USER, false, true);
         assertEquals(5, fallback.rows().size());
         assertEquals(
-            java.util.Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
+            Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
             labels(fallback, 0));
         assertEquals("q", fallback.rows().get(1).get(0).label());
+        assertFalse(fallback.rows().get(1).get(0).hasLongPress());
+    }
+
+    @Test
+    public void numberRowStripsOnlyRedundantAsciiDigitHolds() {
+        // QWERTY: top letter row loses 1–0 holds; middle row keeps !@#$%^&*;.
+        KeyboardLayout qwerty = KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, false, true);
+        for (SoftwareKeySpec key : qwerty.rows().get(1)) {
+            assertFalse("QWERTY top letter row drops digit hold on " + key.label(),
+                key.hasLongPress());
+        }
+        assertEquals("!", qwerty.rows().get(2).get(0).longPressTexts().get(0));
+
+        // Dvorak & Colemak: digits sit on the middle row; top-row marks/symbols stay.
+        KeyboardLayout dvorak = KeyboardLayouts.of(KeyboardLayoutId.EN_DVORAK, false, true);
+        assertEquals("_", dvorak.rows().get(1).get(3).longPressTexts().get(0));
+        for (SoftwareKeySpec key : dvorak.rows().get(2)) {
+            if (!key.label().equals("⌫")) {
+                assertFalse("Dvorak middle row drops digit hold on " + key.label(),
+                    key.hasLongPress());
+            }
+        }
+        KeyboardLayout colemak = KeyboardLayouts.of(KeyboardLayoutId.EN_COLEMAK, false, true);
+        assertEquals("!", colemak.rows().get(1).get(0).longPressTexts().get(0));
+        for (SoftwareKeySpec key : colemak.rows().get(2)) {
+            if (!key.label().equals("⌫")) {
+                assertFalse("Colemak middle row drops digit hold on " + key.label(),
+                    key.hasLongPress());
+            }
+        }
+
+        // Greek: 2–0 holds drop cleanly.
+        KeyboardLayout greek = KeyboardLayouts.of(KeyboardLayoutId.EL_QWERTY, false, true);
+        for (SoftwareKeySpec key : greek.rows().get(1)) {
+            assertFalse("Greek top letter row drops digit hold on " + key.label(),
+                key.hasLongPress());
+        }
+
+        // Thai: native ๑–๐ holds are not redundant with ASCII 1–0 and stay intact.
+        for (KeyboardLayoutId thaiId : Arrays.asList(
+                KeyboardLayoutId.TH_KEDMANEE, KeyboardLayoutId.TH_PATTACHOTE)) {
+            KeyboardLayout thaiWithout = KeyboardLayouts.of(thaiId, false);
+            KeyboardLayout thaiWith = KeyboardLayouts.of(thaiId, false, true);
+            assertEquals("๑", thaiWithout.rows().get(0).get(0).longPressTexts().get(0));
+            assertEquals("๑", thaiWith.rows().get(1).get(0).longPressTexts().get(0));
+        }
+
+        // User-defined .rkl holds stay untouched even when they hold an ASCII digit.
+        UserLayout custom = UserLayout.parse(
+            UserLayout.HEADER + "\n"
+            + "name: Digit hold\n"
+            + "row: q|1 w|2\n"
+            + "row: a s\n"
+            + "row: z x");
+        KeyboardLayout customWith = KeyboardLayouts.prependNumberRow(
+            KeyboardLayouts.user(custom, false));
+        assertEquals(Arrays.asList("1"), customWith.rows().get(1).get(0).longPressTexts());
     }
 }
