@@ -1198,6 +1198,9 @@ private final SharedPreferences.OnSharedPreferenceChangeListener prefsListener =
 `SPECIAL_CHARS`, `SPECIAL_KEYS`, `MENU`, `PAD_ARROWS`, `PAD_KEYPAD`, `KO_CHEONJIIN`,
 `KO_NARATGEUL`, `JA_FLICK`을 제외하며, `ReteKeyboardView.layout()`은 `unicodeEntry`,
 `remoteDesktopMode`, `phoneOverlay != PhoneOverlay.NONE`일 때도 숫자 줄을 건너뛴다.
+기본 내장 자판(`base.id() != KeyboardLayoutId.ETC_USER`, 사용자 자판이 없을 때의 QWERTY 폴백 포함)에서는
+`prependNumberRow`가 `SoftwareKeySpec.withoutLongPress()`로 중복되는 단일 아스키 숫자 홀드(`'0'–'9'`)만
+제거하며, 태국어 `๑–๐` 같은 비아스키 고유 숫자 홀드·다른 홀드·플릭·제어 동작·사용자 `.rkl` 홀드는 보존한다.
 `ReteKeyboardView.reloadPreferences()`가 변경을 즉시 읽어 값이 바뀌면 `cancelAllTouches()`를
 호출하고 `invalidate()`로 `layoutSignature()`·`gridSignature()`를 갱신하므로 입력 뷰 전체를 다시
 만들지 않아도 된다(`AppPrefs.requiresInputViewRebuild`에서 제외).

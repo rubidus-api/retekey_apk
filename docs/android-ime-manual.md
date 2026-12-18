@@ -1240,6 +1240,10 @@ layouts and 6 rows on four-letter-row layouts while keeping the total keyboard h
 `supportsNumberRow(id)` excludes `SPECIAL_CHARS`, `SPECIAL_KEYS`, `MENU`, `PAD_ARROWS`,
 `PAD_KEYPAD`, `KO_CHEONJIIN`, `KO_NARATGEUL`, and `JA_FLICK`; `ReteKeyboardView.layout()` also
 bypasses it during `unicodeEntry`, `remoteDesktopMode`, and `phoneOverlay != PhoneOverlay.NONE`.
+For built-in layouts (`base.id() != KeyboardLayoutId.ETC_USER`, including the QWERTY fallback when
+no custom layout is installed), `prependNumberRow` calls `SoftwareKeySpec.withoutLongPress()` to
+drop redundant single ASCII digit holds (`'0'–'9'`) while preserving non-ASCII native digit holds
+(such as Thai `๑–๐`), other holds, flicks, controls, and user `.rkl` holds.
 `ReteKeyboardView.reloadPreferences()` reads the change live, calls `cancelAllTouches()` when the
 flag flips, and invalidates so `layoutSignature()` and `gridSignature()` pick up the new row — no
 full input-view rebuild is required (`AppPrefs.requiresInputViewRebuild` omits it).
