@@ -525,7 +525,9 @@ public final class ReteKeyboardView extends View {
         }
         switch (page) {
             case SPECIAL_CHARS:
-                return KeyboardLayouts.specialChars();
+                // Remote desktop has a frame of its own and no numbers row on any of its pages.
+                return KeyboardLayouts.of(KeyboardLayoutId.SPECIAL_CHARS, false,
+                    numberRowEnabled && !remoteDesktopMode);
             case SPECIAL_KEYS:
                 return KeyboardLayouts.specialKeys(numpadMode);
             case MENU:
@@ -879,7 +881,7 @@ public final class ReteKeyboardView extends View {
                 height - step - box * 0.5f);
 
             drawGuideCell(canvas, centreX, centreY, box,
-                key.hasLongPress() ? key.longPressTexts().get(0) : null,
+                KeyHoldPolicy.guideCentre(key),
                 touch.guideDirection == null);
             drawGuideCell(canvas, centreX - step, centreY, box,
                 guideLabel(key, phoneKey, kanaKey, CheonjiinInterpreter.Flick.LEFT),
@@ -1777,7 +1779,9 @@ public final class ReteKeyboardView extends View {
             SoftwareKeySpec held = layout().rows().get(touch.row).get(touch.key);
             CheonjiinInterpreter.Flick aimed =
                 FlickDirection.of(x - touch.downX, y - touch.downY, flickDistancePx);
-            if (aimed == null) {
+            if (aimed == null && KeyHoldPolicy.guideRestTypesTap(held)) {
+                typeTapped(held);
+            } else if (aimed == null) {
                 typeLongPress(held);
             } else if (held.hasFlicks()) {
                 typeSpecFlick(held, aimed);
@@ -1969,7 +1973,7 @@ public final class ReteKeyboardView extends View {
         RawKey rawKey = input.kind() == SemanticInput.Kind.JAMO
             // A Korean key chords as the letter in its place (ChordLetters): Ctrl+ㅊ is Ctrl+C.
             ? ChordLetters.forKeyId(key.stableKeyId())
-            : latinLetterKey(input);
+            : ChordLetters.forText(input);
         if (rawKey == null) {
             return false;
         }
@@ -1978,25 +1982,6 @@ public final class ReteKeyboardView extends View {
         consumeRawKeyModifiers();
         invalidate();
         return true;
-    }
-
-    private static RawKey latinLetterKey(SemanticInput input) {
-        if (input.kind() != SemanticInput.Kind.TEXT) {
-            return null;
-        }
-        String text = input.text();
-        if (text == null || text.length() != 1) {
-            return null;
-        }
-        char letter = Character.toUpperCase(text.charAt(0));
-        if (letter < 'A' || letter > 'Z') {
-            return null;
-        }
-        try {
-            return RawKey.valueOf(String.valueOf(letter));
-        } catch (IllegalArgumentException notALetterKey) {
-            return null;
-        }
     }
 
     /**

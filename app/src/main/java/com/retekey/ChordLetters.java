@@ -3,6 +3,7 @@ package com.retekey;
 import java.util.HashMap;
 import java.util.Map;
 import com.retekey.core.RawKey;
+import com.retekey.core.SemanticInput;
 
 /**
  * The Latin letter a key stands for when a soft Ctrl, Alt or Meta is armed. A chord is named by
@@ -34,5 +35,21 @@ public final class ChordLetters {
     /** The letter key for a Korean two-set key id, or null for any other key. */
     public static RawKey forKeyId(String stableKeyId) {
         return stableKeyId == null ? null : KOREAN.get(stableKeyId);
+    }
+
+    /**
+     * The key for a key that types one Latin letter or one digit, or null for anything else. The
+     * digits are here so Ctrl+1 and Alt+1 are chords and not a "1" with the modifier left armed.
+     */
+    static RawKey forText(SemanticInput input) {
+        if (input == null || input.kind() != SemanticInput.Kind.TEXT || input.text().length() != 1) {
+            return null;
+        }
+        char typed = input.text().charAt(0);
+        if (typed >= '0' && typed <= '9') {
+            return RawKey.valueOf("DIGIT_" + typed);
+        }
+        char letter = Character.toUpperCase(typed);
+        return letter >= 'A' && letter <= 'Z' ? RawKey.valueOf(String.valueOf(letter)) : null;
     }
 }

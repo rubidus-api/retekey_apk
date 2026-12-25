@@ -1,12 +1,12 @@
-[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.16** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16-legacy.apk)<br>
+[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.17** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17-legacy.apk)<br>
 Is your phone's web browser too old to download files from GitHub? Try [ReteGet](https://github.com/rubidus-api/reteget_apk), a file and APK downloader for old Android phones.
 
-# <img src="fastlane/metadata/android/en-US/images/icon.png" alt="" width="32" height="32" align="absmiddle"> ReteKey IME
+# ReteKey IME
 
 **An Android Hangul keyboard for developers and power users** — for anyone who needs Esc, Tab, Ctrl
 chords, function and arrow keys on a phone, and a keyboard that behaves itself in a terminal.
 
-It is small and asks for almost nothing. The release APK is about 749 KB, most of that the Hanja
+It is small and asks for almost nothing. The release APK is about 752 KB, most of that the Hanja
 tables; it is plain Java with no third-party runtime dependencies, and the Hanja tables are read
 straight out of the APK rather than loaded into memory. It declares **one permission, `VIBRATE`** —
 an ordinary permission that is never requested at runtime and does nothing but the buzz under your
@@ -16,6 +16,10 @@ And nothing is missing for it: Cheonjiin(천지인), Naratgeul(나랏글) and 2b
 and the special keys most keyboards leave out.
 
 > This English README is the canonical version; the Korean one is its translation.
+
+## Background
+
+**An Android Hangul keyboard for developers and power users** — for anyone who needs Esc, Tab, Ctrl chords, function and arrow keys on a phone, and a keyboard that behaves itself in a terminal. It stays small (~752 KB APK, plain Java, no network/account/analytics, only `VIBRATE`).
 
 ## Table of contents
 
@@ -52,13 +56,13 @@ published here before shipping it, so what you install is what this repository b
 
 Or take an APK directly:
 
-**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk)**
+**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17.apk)**
 &nbsp;·&nbsp;
-**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16-legacy.apk)**
+**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17-legacy.apk)**
 &nbsp;·&nbsp; [all releases](https://github.com/rubidus-api/retekey_apk/releases)
 
-Current release: **v0.2.16** —
-[retekey-0.2.16.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.16/retekey-0.2.16.apk) (749 KB; the Android 4.0 build is 588 KB)
+Current release: **v0.2.17** —
+[retekey-0.2.17.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17.apk) (752 KB; the Android 4.0 build is 589 KB)
 
 Take the first link unless your phone is older than Android 9; the two are the same app and one
 replaces the other. [More about the two builds](#android-version-support). F-Droid carries the
@@ -169,10 +173,9 @@ never open the keypad page you will never see the parts you do not need.
 - **Hold a key to type its alternate** straight away: no popup, no drag — half a second, a little
   longer than the system's own long press, so an unhurried letter is still a letter. The letter pages hold
   `1234567890` on the top row, `!@#$%^&*;` on the middle one, and `_-:='"?` on the bottom one.
-- **An optional numbers row**, set separately for portrait and landscape — a row of digits (`1–0`)
-  above the letter keys on the ten-column letter layouts (off by default). The keyboard keeps its
-  height, so each row becomes slightly shorter, and built-in layouts drop redundant single ASCII
-  digit holds (`0–9`).
+- **A five-row keyboard, if you want one** — an option, set separately for portrait and landscape,
+  that makes `1–0` the first row of the letter and symbols pages (off by default). The keyboard keeps
+  its height and each key gets shorter. A digit holds its symbol, and Ctrl+1 is a real chord.
 - **Light, dark, or the system's own** — your choice, with the Material You palette on Android 12+.
 - **For E-Ink**: a monochrome drawing, outlined black-and-white keys, and a no-motion switch that
   drops the press shade, the flash, the echo box and the layout-name pop-up (which can also be
@@ -633,7 +636,7 @@ The settings screen uses stock controls only and follows the system theme:
   - **Action bar height** — the bar's own height on this screen, from 2% to 25% of the screen's height: the same unit as the keyboard height. The bar is part of the keyboard's height, not added to it, so a keyboard at 30% with a bar at 8% leaves the keys 22%, and the bar never takes more than half the keyboard. Until you set it, it is the height it always was.
   - **Action bar position** — whether the action bar sits above or below the keys on this screen (docked and floating alike). Putting it below the keys lifts the bottom row away from the bottom edge of the keyboard.
   - **Gap between keys** — how much space lies between two keys on this screen, from none to 40% of the width of one key cell (a key one column wide; wider keys get the same gap). The gap changes only how the keys are drawn: a touch between two keys presses the nearer one. Until you set it, it is the gap it always was. **Back to usual** forgets either setting.
-  - **Numbers row** — whether to show a row of digits (`1–0`) above the letter keys on this screen (*Show the numbers row on this screen*; off by default). Applies to the ten-column letter layouts — including custom user layouts (and QWERTY when none is installed) and IPA — giving five rows on three-letter-row layouts and six rows on layouts that already have four letter rows. It is omitted on the 12-key pads (Cheonjiin, Naratgeul, Japanese Flick and their overlays, plus Arrows and Keypad), the symbols, numpad, and menu pages, Unicode code-point entry, and remote-desktop mode. Shift leaves the digit row as `1–0`. When shown, built-in layouts (including the QWERTY fallback when no custom layout is installed) drop redundant single ASCII digit holds (`0–9`) while keeping non-ASCII native digit holds (such as Thai `๑–๐`), other holds and flicks, and user `.rkl` holds. The keyboard keeps its height, so each row becomes slightly shorter.
+  - **Five-row keyboard (numbers row)** — adds `1–0` as the first row of the keyboard on this screen (*Add a numbers row on this screen*; off by default). It is a row of the keyboard, not a strip like the action bar: the height you set stays as it is and is shared by five rows instead of four, so each key gets shorter; raise the height if they feel small. A layout that already has five rows gets six. It is there on every ten-column letter layout, your own included, and on the symbols page, so on a four-row layout the rows stay where they are when you change page. Holding a digit types its symbol (`1` → `!`, `0` → `)`), Shift leaves the digits alone, and with Ctrl, Alt or Meta a digit is a chord. While the row is shown, the built-in letters no longer hold a digit; Thai digits, accents and what your own layout file holds stay. The 12-key pads, the keypad and menu pages, code-point entry and remote-desktop mode do not have the row.
   - **Floating keyboard** — whether to use it on this screen, and how solid it is (1–100%).
 - **Layout (portrait)** and **Layout (landscape)** — which layouts the layout key walks through, and their order, kept separately for each screen. They have pages of their own rather than sharing the settings above: the list is one row per layout, and there are many. The layouts you have not enabled are grouped by language and each group starts shut, so the page opens as a list of languages rather than of layouts. Each of these pages also carries **which layout a plugged-in or Bluetooth keyboard follows** while one of them is on the screen — **the two need not match**: type Dvorak on the screen and Colemak on the keys, or leave the keys as their caps are printed. **Each layout answers to itself unless you say otherwise** — Colemak on the screen means Colemak on the keys — and a layout with no physical form of its own, like 천지인, answers to the one its language has. A layout's three-letter abbreviation says which side it is on: **capitals for the screen**, as the layout key paints them, **lower case for the keys**. Only layouts with more than one physical form are offered: English's three, Turkish's two, Bulgarian's two and Thai's two; Korean has one, 2벌식. The pairing is kept per screen too, like the list it sits under.
 - **Key-press feedback** — visual, vibration, and sound strengths, each 0–100% (30, 10 and 10 by default).
@@ -968,7 +971,7 @@ If you would rather say it the way English usually treats this word, that is fin
 borrowed *rete* as an anatomical term and pronounces it **REE-tee**, so "REE-tee-key" is a
 perfectly good reading. Say it however you like; the keyboard does not mind.
 
-## License
+## Copyright and license
 
 MIT — see [LICENSE](LICENSE). Bundled third-party data and ported code are credited in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

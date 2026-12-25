@@ -25,6 +25,11 @@ public final class SoftwareKeySpec {
      * outside the constructors so the dozen existing call chains stay untouched.
      */
     private final String[] flickTexts;
+    /**
+     * Whether this key's hold was taken off it because the numbers row shows the same digit. Such
+     * a key is still a letter somebody may rest on: its hold does nothing, rather than repeating.
+     */
+    private final boolean holdTaken;
 
     private SoftwareKeySpec(
         String stableKeyId,
@@ -50,6 +55,23 @@ public final class SoftwareKeySpec {
         String longPressHint,
         String[] flickTexts
     ) {
+        this(stableKeyId, label, semanticInput, control, columnSpan, longPressTexts,
+            longPressControl, longPressHint, flickTexts, false);
+    }
+
+    private SoftwareKeySpec(
+        String stableKeyId,
+        String label,
+        SemanticInput semanticInput,
+        ControlKey control,
+        int columnSpan,
+        List<String> longPressTexts,
+        ControlKey longPressControl,
+        String longPressHint,
+        String[] flickTexts,
+        boolean holdTaken
+    ) {
+        this.holdTaken = holdTaken;
         this.longPressHint = longPressHint;
         this.flickTexts = flickTexts;
         if (stableKeyId == null || stableKeyId.isEmpty()) {
@@ -142,7 +164,8 @@ public final class SoftwareKeySpec {
             longPressTexts,
             longPressControl,
             longPressHint,
-            new String[] {left, up, right, down}
+            new String[] {left, up, right, down},
+            holdTaken
         );
     }
 
@@ -174,7 +197,8 @@ public final class SoftwareKeySpec {
             longPressTexts,
             longPressControl,
             longPressHint,
-            flickTexts
+            flickTexts,
+            holdTaken
         );
     }
 
@@ -243,8 +267,14 @@ public final class SoftwareKeySpec {
             Collections.emptyList(),
             longPressControl,
             longPressHint,
-            flickTexts
+            flickTexts,
+            true
         );
+    }
+
+    /** Whether {@link #withoutLongPress} took this key's hold away. */
+    boolean holdTaken() {
+        return holdTaken;
     }
 
     public List<String> longPressTexts() {

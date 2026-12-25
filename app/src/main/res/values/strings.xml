@@ -36,9 +36,9 @@
     <string name="settings_key_gap_value">%1$d%% of one key cell</string>
     <string name="settings_key_gap_usual">Not set: the usual gap, about %1$d%% of a cell on a ten-column page</string>
     <string name="settings_reset_usual">Back to usual</string>
-    <string name="settings_number_row_label">Numbers row</string>
-    <string name="settings_number_row_hint">Show a row of digits (1–0) above the letter keys on this screen. Applies to the ten-column letter layouts (not the 12-key pads, symbols, numpad, menu, Unicode entry, or remote-desktop mode). On built-in layouts, redundant single ASCII digit holds (0–9) are hidden while the row is shown. The keyboard keeps its height, so each row becomes slightly shorter.</string>
-    <string name="settings_number_row_enabled">Show the numbers row on this screen</string>
+    <string name="settings_number_row_label">Five-row keyboard (numbers row)</string>
+    <string name="settings_number_row_hint">Adds 1–0 as the first row of the keyboard: four rows become five, and a layout that already has five gets six. The keyboard keeps the height set above, so each key becomes shorter; raise the height if the keys feel small. Holding a digit types its symbol (1 → !). The letters stop holding digits while the row is shown. Not on the 12-key pads, the keypad and menu pages, or remote desktop.</string>
+    <string name="settings_number_row_enabled">Add a numbers row on this screen</string>
     <string name="settings_height_value">%1$d%% of the screen height</string>
     <string name="settings_bar_enabled">Show the action bar</string>
     <string name="settings_bar_reset">Default order</string>

@@ -188,7 +188,7 @@ public final class KeyboardAccessibilityModelTest {
                 assertEquals(digit, node.description);
                 assertTrue(node.clickable);
                 assertFalse(node.checkable);
-                assertFalse(node.longClickable);
+                assertTrue("a digit holds its symbol", node.longClickable);
             }
         }
     }

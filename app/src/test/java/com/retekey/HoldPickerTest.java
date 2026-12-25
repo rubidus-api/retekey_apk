@@ -109,7 +109,7 @@ public final class HoldPickerTest {
         assertEquals("p", en.rows().get(1).get(9).label());
         // With the numbers row shown, redundant ASCII digit holds on row 1 are stripped while
         // non-digit holds on row 2 (a -> "!") remain.
-        assertEquals(false, en.rows().get(0).get(0).hasLongPress());
+        assertEquals(java.util.Arrays.asList("!"), en.rows().get(0).get(0).longPressTexts());
         assertEquals(false, en.rows().get(1).get(0).hasLongPress());
         assertEquals(false, en.rows().get(1).get(9).hasLongPress());
         assertEquals(java.util.Arrays.asList("!"), en.rows().get(2).get(0).longPressTexts());
@@ -154,7 +154,7 @@ public final class HoldPickerTest {
         assertEquals("ช", th.rows().get(1).get(9).label());
         assertEquals("ผ", th.rows().get(4).get(0).label());
         // Native Thai digit holds (๑–๐) are preserved and land on row 0 above row 1.
-        assertEquals(false, th.rows().get(0).get(0).hasLongPress());
+        assertEquals(java.util.Arrays.asList("!"), th.rows().get(0).get(0).longPressTexts());
         assertEquals(java.util.Arrays.asList("๑"), th.rows().get(1).get(0).longPressTexts());
         assertEquals(java.util.Arrays.asList("๐"), th.rows().get(1).get(9).longPressTexts());
 
@@ -186,7 +186,7 @@ public final class HoldPickerTest {
         assertEquals(".", ru.rows().get(3).get(8).label());
         assertEquals("—", ru.rows().get(4).get(9).label());
         // Russian ASCII digit holds on row 1 are stripped; flicks and period comma remain.
-        assertEquals(false, ru.rows().get(0).get(0).hasLongPress());
+        assertEquals(java.util.Arrays.asList("!"), ru.rows().get(0).get(0).longPressTexts());
         assertEquals(false, ru.rows().get(1).get(0).hasLongPress());
         assertEquals(false, ru.rows().get(1).get(9).hasLongPress());
         assertEquals(true, ru.rows().get(1).get(4).hasFlicks());

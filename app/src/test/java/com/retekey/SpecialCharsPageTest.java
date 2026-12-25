@@ -141,4 +141,28 @@ public final class SpecialCharsPageTest {
         assertEquals(RawKey.ESCAPE,
             PAGE.rows().get(3).get(5).semanticInput().rawKey());
     }
+
+    @Test
+    public void withTheNumbersRowThePageKeepsTheRowsOfTheLettersItCameFrom() {
+        KeyboardLayout five = KeyboardLayouts.of(KeyboardLayoutId.SPECIAL_CHARS, false, true);
+        KeyboardLayout letters = KeyboardLayouts.of(KeyboardLayoutId.KO_DUBEOLSIK, false, true);
+        assertEquals(letters.rows().size(), five.rows().size());
+        assertEquals(labels(letters, 0), labels(five, 0));
+        assertEquals(labels(PAGE, 0), labels(five, 1));
+        assertTrue("! no longer holds the 1 above it", !five.findById("touch.sym.bang").hasLongPress());
+        for (String id : new String[] {"touch.edit.backspace", "touch.edit.enter", "touch.text.space"}) {
+            assertEquals(id, rowOf(letters, id), rowOf(five, id));
+        }
+    }
+
+    private static int rowOf(KeyboardLayout layout, String id) {
+        for (int row = 0; row < layout.rows().size(); row++) {
+            for (SoftwareKeySpec key : layout.rows().get(row)) {
+                if (id.equals(key.stableKeyId())) {
+                    return row;
+                }
+            }
+        }
+        return -1;
+    }
 }

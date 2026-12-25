@@ -61,6 +61,8 @@ public final class KeyboardLayouts {
      */
     private static final String HOLD_DIGITS = "1234567890";
     private static final String HOLD_SYMBOLS = "!@#$%^&*;";
+    /** What the numbers row holds, digit by digit: what Shift makes of it on a US keyboard. */
+    private static final String NUMBER_ROW_HOLDS = "!@#$%^&*()";
     private static final String HOLD_MARKS = "_-:='\"?";
 
     /** Ten letters, then nine, then seven: 2-beolsik and QWERTY. */
@@ -105,8 +107,9 @@ public final class KeyboardLayouts {
     }
 
     /**
-     * Returns {@code id} in the requested shift state, with an optional row of digits (1–0) above
-     * the letter rows on layouts that support it ({@link #supportsNumberRow(KeyboardLayoutId)}).
+     * Returns {@code id} in the requested shift state, with an optional row of digits (1–0) as its
+     * first row on pages that support it ({@link #supportsNumberRow(KeyboardLayoutId)}): a four-row
+     * page becomes a five-row one, inside the height the keyboard already has.
      * Built-in layouts drop redundant single ASCII digit holds (0–9) when the row is shown.
      */
     public static KeyboardLayout of(KeyboardLayoutId id, boolean shifted, boolean numberRow) {
@@ -118,7 +121,7 @@ public final class KeyboardLayouts {
             case ETC_USER:
                 return userPage(shifted, effectiveNumberRow);
             case SPECIAL_CHARS:
-                return specialChars();
+                return specialChars(effectiveNumberRow);
             case MENU:
                 return menu();
             case SPECIAL_KEYS:
@@ -134,13 +137,15 @@ public final class KeyboardLayouts {
         }
     }
 
-    /** Whether {@code id} is a ten-column letter page that can display a numbers row above it. */
+    /**
+     * Whether {@code id} is a ten-column typing page that can have the numbers row. The symbols page
+     * is one: going to it and back must not move the rows under the thumbs.
+     */
     static boolean supportsNumberRow(KeyboardLayoutId id) {
         if (id == null) {
             return false;
         }
         switch (id) {
-            case SPECIAL_CHARS:
             case SPECIAL_KEYS:
             case MENU:
             case PAD_ARROWS:
@@ -158,7 +163,9 @@ public final class KeyboardLayouts {
         SoftwareKeySpec[] keys = new SoftwareKeySpec[HOLD_DIGITS.length()];
         for (int i = 0; i < HOLD_DIGITS.length(); i++) {
             String value = String.valueOf(HOLD_DIGITS.charAt(i));
-            keys[i] = digit("row." + value, value);
+            // Held, a digit types its symbol: a press that rests a little must not type it twice.
+            keys[i] = digit("row." + value, value)
+                .withLongPress(String.valueOf(NUMBER_ROW_HOLDS.charAt(i)));
         }
         return KeyboardLayout.row(keys);
     }
@@ -488,6 +495,21 @@ public final class KeyboardLayouts {
             }
         }
         return cached;
+    }
+
+    /** The symbols page, five rows high when the numbers row is on, like the letters it came from. */
+    private static KeyboardLayout specialChars(boolean numberRow) {
+        if (!numberRow) {
+            return specialChars();
+        }
+        synchronized (BASE_CACHE) {
+            KeyboardLayout existing = BASE_NUMBER_ROW_CACHE.get(KeyboardLayoutId.SPECIAL_CHARS);
+            if (existing == null) {
+                existing = prependNumberRow(specialChars());
+                BASE_NUMBER_ROW_CACHE.put(KeyboardLayoutId.SPECIAL_CHARS, existing);
+            }
+            return existing;
+        }
     }
 
     /** The menu-and-functions page (reached by the ☰ menu key). */

@@ -32,7 +32,25 @@ final class KeyHoldPolicy {
             && !key.isControl()
             && !key.hasLongPress()
             && !key.hasLongPressControl()
+            && !key.holdTaken()
             && !showsFlickGuide(key);
+    }
+
+    /**
+     * Whether lifting off a flick guide without having moved types the key's own letter. The middle
+     * of the guide is the key's hold; where the key holds nothing, the finger only rested on the
+     * letter, and a letter that was pressed must not be lost (§15.84).
+     */
+    static boolean guideRestTypesTap(SoftwareKeySpec key) {
+        return !key.hasLongPress();
+    }
+
+    /** What the middle of the flick guide shows: what lifting there types, or null for a space. */
+    static String guideCentre(SoftwareKeySpec key) {
+        if (key.hasLongPress()) {
+            return key.longPressTexts().get(0);
+        }
+        return "touch.text.space".equals(key.stableKeyId()) ? null : key.label();
     }
 
     static Action actionFor(SoftwareKeySpec key, boolean repeatEnabled) {

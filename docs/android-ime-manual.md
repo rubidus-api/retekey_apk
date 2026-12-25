@@ -1230,23 +1230,18 @@ rather than by the screen that writes them:
   later version read an old file better than the version that stored it. The format, and what it
   deliberately does not say, is a document of its own: `docs/user-layouts.md` (§15.47).
 
-**Numbers row (`NumberRowSettings`, `KeyboardLayouts.of(id, shifted, numberRow)`).** Stored per
-orientation under `number_row.<orientation>` via `OrientedPrefs` (`SettingsOutline.Section.NUMBER_ROW`,
-right after `KEY_GAP` on each orientation's page; off by default). When enabled,
-`KeyboardLayouts.prependNumberRow` adds a static digit row (`1–0`, IDs `touch.sym.row.1`–`0`,
-unchanged by Shift) above every ten-column letter layout where `supportsNumberRow(id)` is true —
-including `ETC_USER` (and its QWERTY fallback) and `ETC_IPA` — giving 5 rows on three-letter-row
-layouts and 6 rows on four-letter-row layouts while keeping the total keyboard height unchanged.
-`supportsNumberRow(id)` excludes `SPECIAL_CHARS`, `SPECIAL_KEYS`, `MENU`, `PAD_ARROWS`,
-`PAD_KEYPAD`, `KO_CHEONJIIN`, `KO_NARATGEUL`, and `JA_FLICK`; `ReteKeyboardView.layout()` also
-bypasses it during `unicodeEntry`, `remoteDesktopMode`, and `phoneOverlay != PhoneOverlay.NONE`.
-For built-in layouts (`base.id() != KeyboardLayoutId.ETC_USER`, including the QWERTY fallback when
-no custom layout is installed), `prependNumberRow` calls `SoftwareKeySpec.withoutLongPress()` to
-drop redundant single ASCII digit holds (`'0'–'9'`) while preserving non-ASCII native digit holds
-(such as Thai `๑–๐`), other holds, flicks, controls, and user `.rkl` holds.
-`ReteKeyboardView.reloadPreferences()` reads the change live, calls `cancelAllTouches()` when the
-flag flips, and invalidates so `layoutSignature()` and `gridSignature()` pick up the new row — no
-full input-view rebuild is required (`AppPrefs.requiresInputViewRebuild` omits it).
+**Numbers row (`NumberRowSettings`, `KeyboardLayouts.of(id, shifted, numberRow)`).** A row of the
+keyboard, not a strip beside it: `prependNumberRow` puts `1–0` (`touch.sym.row.1`–`0`) in front of a
+page's rows, and since every row is an equal share of the height, four rows become five (five become
+six) with the height setting untouched. Stored per orientation under `number_row.<orientation>`, off
+by default. `supportsNumberRow(id)` is true for every ten-column letter page, `ETC_USER` and
+`ETC_IPA` included, and for `SPECIAL_CHARS`, so a four-row layout and its symbols page have the same
+rows. The 12-key pads, `SPECIAL_KEYS`, `MENU`, code-point entry and remote desktop have no row. A
+digit holds its US-keyboard symbol, ignores Shift, and chords with an armed Ctrl, Alt or Meta
+(`ChordLetters.forText`). On built-in pages `SoftwareKeySpec.withoutLongPress()` takes the ASCII
+digit off the letters that held one; other holds, native digits, flicks and `.rkl` holds stay. What a
+key does once its hold is gone is §15.84. A change is read live by `reloadPreferences()`, which
+cancels touches in progress; no input-view rebuild is needed.
 
 ### 13.1 Versioned storage, Direct Boot, and sensitive data
 
@@ -3248,6 +3243,18 @@ it was open. Every opener also had to clear the other panels' flags by hand.
 **Rule.** What is open is one value (`ActivePanel`) with one transition (`showPanel`). A close method
 closes its own panel and nothing else. A test of panel moves looks at what is on screen, not at the
 flags, so the same test can run before and after the flags change.
+
+### 15.84 Taking a hold away changes what the hold does
+
+**Symptom.** With the numbers row on, resting on Spanish `e` typed nothing, and resting on `q` typed
+`qq`. Found in review, before release.
+**Cause.** The row took the digit off the letters, and nothing asked what a hold without it does. A
+letter with flicks still opened its guide, whose middle was now empty, and lifting there typed
+neither. A plain letter fell through to key repeat, which starts at 400 ms, sooner than the 520 ms the
+digit had waited. Thai and Hindi letters with an empty middle had always lost a rested press.
+**Rule.** A pressed letter is typed at least once and, by a rest, only once. The empty middle of a guide types the key's own
+letter (`KeyHoldPolicy.guideRestTypesTap`), and a letter whose hold was taken does nothing until it is
+lifted (`holdTaken`). When a hold is removed, test what `KeyHoldPolicy` now answers for that key.
 
 ## 15a. Remote-desktop editors: a wire with no editor behind it
 

@@ -45,4 +45,15 @@ public final class ChordLettersTest {
         assertEquals("26 keys, 26 different letters", 26, letters);
         assertEquals(26, seen.size());
     }
+
+    @Test
+    public void aDigitIsAChordKeyLikeALetter() {
+        assertEquals(RawKey.DIGIT_1, ChordLetters.forText(com.retekey.core.SemanticInput.text("1")));
+        assertEquals(RawKey.DIGIT_0, ChordLetters.forText(com.retekey.core.SemanticInput.text("0")));
+        assertEquals(RawKey.C, ChordLetters.forText(com.retekey.core.SemanticInput.text("c")));
+        for (String other : new String[] {"!", "é", "ㅊ", "๑", "10"}) {
+            assertNull(other, ChordLetters.forText(com.retekey.core.SemanticInput.text(other)));
+        }
+        assertNull(ChordLetters.forText(com.retekey.core.SemanticInput.deleteBackward()));
+    }
 }

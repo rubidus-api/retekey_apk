@@ -553,6 +553,8 @@ public final class KeyboardLayoutTest {
                         oldKey.hasFlicks(), newKey.hasFlicks());
                 }
             }
+            assertEquals(id + " stays a five-row page, or six where it had five",
+                without.rows().size() == 4 ? 5 : 6, with.rows().size());
             for (SoftwareKeySpec digit : with.rows().get(0)) {
                 assertEquals(com.retekey.core.SemanticInput.Kind.TEXT,
                     digit.semanticInput().kind());

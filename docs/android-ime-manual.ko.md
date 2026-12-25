@@ -1189,21 +1189,16 @@ private final SharedPreferences.OnSharedPreferenceChangeListener prefsListener =
   저장하는 덕분에, 나중 판이 옛 파일을 저장 당시의 판보다 더 잘 읽을 수 있다. 형식과 "일부러 말하지 않는
   것"은 별도 문서다: `docs/user-layouts.ko.md`(§15.47).
 
-**숫자 줄(`NumberRowSettings`, `KeyboardLayouts.of(id, shifted, numberRow)`).** `OrientedPrefs`를
-통해 화면 방향별 키 `number_row.<orientation>`으로 저장하며(`SettingsOutline.Section.NUMBER_ROW`,
-각 방향 설정 페이지의 `KEY_GAP` 바로 뒤, 기본값은 꺼짐), 켜면 `KeyboardLayouts.prependNumberRow`가
-`supportsNumberRow(id)`가 참인 모든 열 칸짜리 글자 자판(`ETC_USER`와 그 QWERTY 폴백, `ETC_IPA`
-포함) 맨 위에 정적 숫자 줄(`1–0`, ID `touch.sym.row.1`–`0`, Shift와 무관)을 붙인다. 키보드 전체
-높이는 바꾸지 않으므로 글자 세 줄 자판은 5줄, 네 줄 자판은 6줄이 된다. `supportsNumberRow(id)`는
-`SPECIAL_CHARS`, `SPECIAL_KEYS`, `MENU`, `PAD_ARROWS`, `PAD_KEYPAD`, `KO_CHEONJIIN`,
-`KO_NARATGEUL`, `JA_FLICK`을 제외하며, `ReteKeyboardView.layout()`은 `unicodeEntry`,
-`remoteDesktopMode`, `phoneOverlay != PhoneOverlay.NONE`일 때도 숫자 줄을 건너뛴다.
-기본 내장 자판(`base.id() != KeyboardLayoutId.ETC_USER`, 사용자 자판이 없을 때의 QWERTY 폴백 포함)에서는
-`prependNumberRow`가 `SoftwareKeySpec.withoutLongPress()`로 중복되는 단일 아스키 숫자 홀드(`'0'–'9'`)만
-제거하며, 태국어 `๑–๐` 같은 비아스키 고유 숫자 홀드·다른 홀드·플릭·제어 동작·사용자 `.rkl` 홀드는 보존한다.
-`ReteKeyboardView.reloadPreferences()`가 변경을 즉시 읽어 값이 바뀌면 `cancelAllTouches()`를
-호출하고 `invalidate()`로 `layoutSignature()`·`gridSignature()`를 갱신하므로 입력 뷰 전체를 다시
-만들지 않아도 된다(`AppPrefs.requiresInputViewRebuild`에서 제외).
+**숫자 줄(`NumberRowSettings`, `KeyboardLayouts.of(id, shifted, numberRow)`).** 자판 옆의 막대가 아니라 자판의
+한 줄이다. `prependNumberRow` 가 페이지의 줄들 앞에 `1–0`(`touch.sym.row.1`–`0`)을 붙이고, 모든 줄은 높이를
+똑같이 나누므로 높이 설정을 건드리지 않고 네 줄이 다섯 줄로(다섯 줄은 여섯 줄로) 된다. 방향별 키
+`number_row.<orientation>` 에 저장하고 기본은 꺼짐이다. `supportsNumberRow(id)` 는 `ETC_USER` 와 `ETC_IPA` 를
+포함한 열 칸짜리 글자 페이지 전부와 `SPECIAL_CHARS` 에서 참이라, 네 줄 자판과 그 특수문자 페이지의 줄이 같다.
+12키 패드, `SPECIAL_KEYS`, `MENU`, 코드포인트 입력, 원격 데스크톱에는 없다. 숫자는 길게 누르면 US 키보드의
+기호를 내고, Shift 를 무시하며, 켜 둔 Ctrl·Alt·Meta 와는 단축키가 된다(`ChordLetters.forText`). 내장 페이지에서는
+`SoftwareKeySpec.withoutLongPress()` 가 아스키 숫자를 갖고 있던 글자 키에서 그 숫자를 뺀다. 다른 길게 누르기,
+고유 숫자, 플릭, `.rkl` 의 길게 누르기는 남는다. 길게 누르기가 빠진 키가 어떻게 되는지는 §15.84 에 있다. 변경은
+`reloadPreferences()` 가 바로 읽고 진행 중인 터치를 취소한다. 입력 뷰를 다시 만들 필요는 없다.
 
 ### 13.1 버전 관리 저장소, 직접 부팅, 민감 정보 차단
 
@@ -2997,6 +2992,18 @@ legacy 빌드에서 원격 데스크톱 편집기로 입력하면 되돌리기�
 손으로 지워야 했다.
 **규칙.** 열린 패널은 값 하나(`ActivePanel`)이고 전환도 하나(`showPanel`)다. 닫는 메서드는 자기 패널만 닫는다.
 패널 전환 테스트는 플래그가 아니라 화면을 본다. 그래야 플래그를 바꾸기 전과 후에 같은 테스트를 돌릴 수 있다.
+
+### 15.84 길게 누르기를 빼면 길게 누를 때의 동작이 바뀐다
+
+**증상.** 숫자 줄을 켜면 스페인어 `e` 를 지긋이 눌렀을 때 아무것도 입력되지 않고, `q` 는 `qq` 가 되었다. 배포 전
+검토에서 찾았다.
+**원인.** 숫자 줄이 글자 키에서 숫자를 뺐는데, 그다음 길게 누르면 무엇이 되는지는 아무도 묻지 않았다. 플릭이 있는
+글자는 여전히 안내를 열었고, 가운데가 비어 있어 거기서 떼면 글자도 숫자도 나오지 않았다. 플릭이 없는 글자는 키
+반복으로 넘어갔는데, 반복은 숫자가 기다리던 520 ms 보다 이른 400 ms 에 시작한다. 가운데가 원래 비어 있던 태국어와
+힌디어 글자는 전부터 지긋이 누른 글자를 잃고 있었다.
+**규칙.** 누른 글자는 적어도 한 번, 지긋이 눌렀다고 해도 한 번만 입력된다. 안내의 빈 가운데는 그 키의 글자를 입력하고
+(`KeyHoldPolicy.guideRestTypesTap`), 길게 누르기가 빠진 글자는 뗄 때까지 아무 일도 하지 않는다(`holdTaken`).
+길게 누르기를 없앨 때는 `KeyHoldPolicy` 가 그 키에 뭐라고 답하는지 테스트한다.
 
 ## 15a. 원격 데스크톱 편집기: 뒤에 편집기가 없는 전선
 
