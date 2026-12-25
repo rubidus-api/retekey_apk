@@ -106,6 +106,11 @@ settings in the corner a thumb reaches without looking.
 | ![Hanja candidates](assets/keyboard-hanja-floating.png) | ![The floating keyboard](assets/keyboard-floating.png) |
 | the Hanja window: keyboard-wide, 훈음 beside each character, nine to a page | the floating keyboard, translucent and confined to its half of the screen |
 
+![The remote-desktop page wearing 2beolsik](assets/keyboard-remote-korean.png)
+
+The remote-desktop keyboard: every key sends a physical key, with 漢 and 한/영 beside space where a
+Korean keyboard has them, so the far computer's own input method composes the Korean.
+
 Every layout, page and panel is shown in [Layout](#layout) below, and the older-Android build has
 [screenshots of its own](#the-legacy-build-on-android-44).
 
@@ -165,6 +170,10 @@ never open the keypad page you will never see the parts you do not need.
   screen, draggable, resizable, and mirrored to the other half with one key.
 - **Physical keyboard support**: user-assignable KO/EN and Hanja keys, modifier chords, and
   2-beolsik mapping for Bluetooth or wired keyboards.
+- **Remote desktop keyboard**: over RDP or SPICE it sends physical keys rather than characters, so
+  you type Korean, or any other language, with the far computer's own input method. The 2-beolsik
+  page has the 한/영 and 한자 keys, and each screen orientation keeps its own list of layouts for the
+  globe key to walk. [How it works.](#remote-desktop-keyboard)
 - **Held-key auto-repeat** for space, enter, backspace and the arrows, with a configurable start
   delay and interval.
 - **Raised, rounded keys** with press feedback — the pressed key tints, the gaps between the keys
