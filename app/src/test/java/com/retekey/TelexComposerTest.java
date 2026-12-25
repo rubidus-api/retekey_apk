@@ -152,4 +152,23 @@ public final class TelexComposerTest {
         assertEquals("android", type("android"));
         assertEquals("window", type("wwindow"));
     }
+
+    /** RFC-0018 L5: a run with no space in it does not grow, or slow down, without end. */
+    @Test
+    public void aRunWithoutSpacesIsBoundedAndLosesNothing() {
+        TelexComposer composer = new TelexComposer();
+        StringBuilder wanted = new StringBuilder();
+        StringBuilder got = new StringBuilder();
+        int longest = 0;
+        for (int i = 0; i < 500; i++) {
+            String letter = i % 2 == 0 ? "b" : "k";
+            wanted.append(letter);
+            com.retekey.core.LatinComposer.Result result = composer.input(letter);
+            got.append(result.commit);
+            longest = Math.max(longest, result.preedit.length());
+        }
+        got.append(composer.flush());
+        assertEquals(wanted.toString(), got.toString());
+        assertEquals(true, longest <= 64);
+    }
 }

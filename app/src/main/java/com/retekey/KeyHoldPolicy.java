@@ -32,6 +32,7 @@ final class KeyHoldPolicy {
             && !key.isControl()
             && !key.hasLongPress()
             && !key.hasLongPressControl()
+            && !key.hasHoldAction()
             && !key.holdTaken()
             && !showsFlickGuide(key);
     }
@@ -59,6 +60,7 @@ final class KeyHoldPolicy {
         }
         if (key.hasLongPress()
                 || key.hasLongPressControl()
+                || key.hasHoldAction()
                 || showsFlickGuide(key)
                 || (key.isControl()
                     && (key.control() == ControlKey.SHIFT

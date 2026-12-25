@@ -12,7 +12,7 @@ import com.retekey.core.ControlKey;
 import com.retekey.core.RawKey;
 
 public final class MenuPageTest {
-    private static final KeyboardLayout menu = KeyboardLayouts.menu();
+    private static final KeyboardLayout menu = PageLayouts.menu();
 
     @Test
     public void theEditingKeysAreAllOnTheRight() {
@@ -138,7 +138,7 @@ public final class MenuPageTest {
             for (SoftwareKeySpec key : row) {
                 span += key.columnSpan();
             }
-            assertEquals(KeyboardLayouts.COLUMNS, span);
+            assertEquals(LayoutKeys.COLUMNS, span);
         }
     }
 

@@ -45,6 +45,9 @@ public final class TelexComposer implements LatinComposer {
         }
     }
 
+    /** No word is this long; past it what is there is settled, so a key's work stays bounded. */
+    private static final int MAX_RAW_BUFFER = 64;
+
     private final List<Character> raw = new ArrayList<>();
 
     /** Whether this key press is the composer's: a single Latin letter. */
@@ -59,8 +62,9 @@ public final class TelexComposer implements LatinComposer {
 
     @Override
     public Result input(String text) {
+        String settled = raw.size() >= MAX_RAW_BUFFER ? flush() : "";
         raw.add(text.charAt(0));
-        return new Result("", preeditText());
+        return new Result(settled, preeditText());
     }
 
     /** Drops the last keystroke, or returns null when nothing is composing. */

@@ -15,9 +15,9 @@ import com.retekey.core.SemanticInput;
 
 /** Page 4: the special-keys page (keypad plus special/function keys), with Num and Fn variants. */
 public final class SpecialKeysPageTest {
-    private static final KeyboardLayout NUMBERS = KeyboardLayouts.specialKeys(NumpadMode.NUMBERS);
-    private static final KeyboardLayout ARROWS = KeyboardLayouts.specialKeys(NumpadMode.ARROWS);
-    private static final KeyboardLayout FUNCTIONS = KeyboardLayouts.specialKeys(NumpadMode.FUNCTIONS);
+    private static final KeyboardLayout NUMBERS = PageLayouts.specialKeys(NumpadMode.NUMBERS);
+    private static final KeyboardLayout ARROWS = PageLayouts.specialKeys(NumpadMode.ARROWS);
+    private static final KeyboardLayout FUNCTIONS = PageLayouts.specialKeys(NumpadMode.FUNCTIONS);
 
     @Test
     public void theBaseKeypadLayoutMatchesTheSpec() {

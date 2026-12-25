@@ -1194,11 +1194,19 @@ private final SharedPreferences.OnSharedPreferenceChangeListener prefsListener =
 똑같이 나누므로 높이 설정을 건드리지 않고 네 줄이 다섯 줄로(다섯 줄은 여섯 줄로) 된다. 방향별 키
 `number_row.<orientation>` 에 저장하고 기본은 꺼짐이다. `supportsNumberRow(id)` 는 `ETC_USER` 와 `ETC_IPA` 를
 포함한 열 칸짜리 글자 페이지 전부와 `SPECIAL_CHARS` 에서 참이라, 네 줄 자판과 그 특수문자 페이지의 줄이 같다.
-12키 패드, `SPECIAL_KEYS`, `MENU`, 코드포인트 입력, 원격 데스크톱에는 없다. 숫자는 길게 누르면 US 키보드의
-기호를 내고, Shift 를 무시하며, 켜 둔 Ctrl·Alt·Meta 와는 단축키가 된다(`ChordLetters.forText`). 내장 페이지에서는
+12키 패드, `SPECIAL_KEYS`, `MENU`, 코드포인트 입력, 원격 데스크톱에는 없다. 숫자는 길게 누르면 기본으로 US 키보드의
+기호를 내고(아래), Shift 를 무시하며, 켜 둔 Ctrl·Alt·Meta 와는 단축키가 된다(`ChordLetters.forText`). 내장 페이지에서는
 `SoftwareKeySpec.withoutLongPress()` 가 아스키 숫자를 갖고 있던 글자 키에서 그 숫자를 뺀다. 다른 길게 누르기,
 고유 숫자, 플릭, `.rkl` 의 길게 누르기는 남는다. 길게 누르기가 빠진 키가 어떻게 되는지는 §15.84 에 있다. 변경은
 `reloadPreferences()` 가 바로 읽고 진행 중인 터치를 취소한다. 입력 뷰를 다시 만들 필요는 없다.
+
+길게 누른 숫자가 하는 일은 `NumberRowHolds` 다. 줄 전체는 `number_row_hold`(`symbol` 또는 `repeat`), 숫자
+하나의 것은 `number_row_hold.<숫자>` 에 있다(`NumberRowHold.stored()`: `symbol`, `repeat`, `none`,
+`control:<ControlKey>`, `lock:<수식키>`, `slot:<BarSlotCodec 레코드>`). 없거나 읽을 수 없는 값은 줄을 따르므로
+되돌리기는 키를 지우기만 한다. 기호·반복·없음은 보통의 키 명세이고, 나머지는
+`SoftwareKeySpec.withHoldAction` 이며 뷰가 실행한다(`runHoldAction`). 글과 키 조합은 서비스가 액션 바의
+`pressSlot` 으로 보낸다. 줄은 설치한 자판처럼 `KeyboardLayouts` 의 정적 상태이고, `numberRowRevision()` 이
+격자 서명과 그리기 서명 둘 다에 들어간다. 옛 줄로 캐시한 페이지는 그려져도, 눌려도 안 된다.
 
 ### 13.1 버전 관리 저장소, 직접 부팅, 민감 정보 차단
 
@@ -3004,6 +3012,28 @@ legacy 빌드에서 원격 데스크톱 편집기로 입력하면 되돌리기�
 **규칙.** 누른 글자는 적어도 한 번, 지긋이 눌렀다고 해도 한 번만 입력된다. 안내의 빈 가운데는 그 키의 글자를 입력하고
 (`KeyHoldPolicy.guideRestTypesTap`), 길게 누르기가 빠진 글자는 뗄 때까지 아무 일도 하지 않는다(`holdTaken`).
 길게 누르기를 없앨 때는 `KeyHoldPolicy` 가 그 키에 뭐라고 답하는지 테스트한다.
+
+### 15.85 자기 뷰를 없애는 동작을 되풀이할 때
+
+**증상.** 자판 위에 붙은 한자 목록이 열린 채 액션바 화살표를 길게 누르면, 손을 뗀 뒤에도 계속
+입력됐다. **원인.** 반복은 동작한 뒤 다음 차례를 예약했다. 그 동작이 목록을 닫으며 입력 화면을
+바꾸었고, 옛 바는 타이머를 지웠지만, 아직 실행 중이던 반복이 하나를 더 예약했다. **규칙.** 화면을
+바꿀 수 있는 동작 뒤에는, 그 누름이 아직 있는지 묻고 나서 예약한다(`PressRepeat`). 타이머를 지워도
+실행 중인 콜백은 멈추지 않는다.
+
+### 15.86 같은 리뷰에서 나온 다른 것들
+
+- 첫 잠금 해제 전에 연 메모는 임시 저장소의 것이었다. 풀린 뒤 통째로 저장하면 진짜 목록을 덮는다.
+  한 저장소에서 읽은 목록은 다른 저장소에 쓰지 않고 합친다(`NoteList.withNotesFrom`).
+- 키보드는 잠금 화면에서도 뜬다. 거기서는 메모와 보관한 클립을 열지 않는다(`DeviceLock`).
+- `ClipData.Item.coerceToText` 는 `content:` 주소를 열어 부른 스레드에서 끝까지 읽는다. 클립보드는
+  아무것도 열지 않는 `SystemClipboard` 로만 읽는다.
+- 물리 키를 모두 받는 패널이 뒤로 가기와 음량까지 가져갔다. 기기 자신의 키인지 먼저 묻는다
+  (`DeviceKeys`).
+- 숫자 칸이 키패드를 골랐지만, 몇 줄 뒤의 배열 다시 읽기가 글자판으로 되돌렸다. 칸을 시작하면서 한
+  가지를 두 번 정한다면, 시작이 모두 끝난 상태를 시험한다.
+- 우리가 친 앞 글쇠의 커서 보고는 다음 글쇠 뒤에 올 수 있다. 커서가 옮겨진 것이 아니다
+  (`InputSessionController.isLateReport`).
 
 ## 15a. 원격 데스크톱 편집기: 뒤에 편집기가 없는 전선
 

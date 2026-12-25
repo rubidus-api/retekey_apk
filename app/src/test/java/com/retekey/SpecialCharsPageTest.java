@@ -15,7 +15,7 @@ import com.retekey.core.SemanticInput;
 
 /** Page 3: the special-characters page, reached by holding the period. Every key commits text. */
 public final class SpecialCharsPageTest {
-    private static final KeyboardLayout PAGE = KeyboardLayouts.specialChars();
+    private static final KeyboardLayout PAGE = PageLayouts.specialChars();
 
     @Test
     public void theLayoutMatchesTheSpec() {

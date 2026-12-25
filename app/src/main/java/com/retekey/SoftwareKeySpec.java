@@ -30,6 +30,8 @@ public final class SoftwareKeySpec {
      * a key is still a letter somebody may rest on: its hold does nothing, rather than repeating.
      */
     private final boolean holdTaken;
+    /** What holding a key of the numbers row does where that is not typing, or null. */
+    private final NumberRowHold holdAction;
 
     private SoftwareKeySpec(
         String stableKeyId,
@@ -56,7 +58,7 @@ public final class SoftwareKeySpec {
         String[] flickTexts
     ) {
         this(stableKeyId, label, semanticInput, control, columnSpan, longPressTexts,
-            longPressControl, longPressHint, flickTexts, false);
+            longPressControl, longPressHint, flickTexts, false, null);
     }
 
     private SoftwareKeySpec(
@@ -69,9 +71,11 @@ public final class SoftwareKeySpec {
         ControlKey longPressControl,
         String longPressHint,
         String[] flickTexts,
-        boolean holdTaken
+        boolean holdTaken,
+        NumberRowHold holdAction
     ) {
         this.holdTaken = holdTaken;
+        this.holdAction = holdAction;
         this.longPressHint = longPressHint;
         this.flickTexts = flickTexts;
         if (stableKeyId == null || stableKeyId.isEmpty()) {
@@ -165,7 +169,8 @@ public final class SoftwareKeySpec {
             longPressControl,
             longPressHint,
             new String[] {left, up, right, down},
-            holdTaken
+            holdTaken,
+            holdAction
         );
     }
 
@@ -198,7 +203,8 @@ public final class SoftwareKeySpec {
             longPressControl,
             longPressHint,
             flickTexts,
-            holdTaken
+            holdTaken,
+            holdAction
         );
     }
 
@@ -268,8 +274,35 @@ public final class SoftwareKeySpec {
             longPressControl,
             longPressHint,
             flickTexts,
-            true
+            true,
+            holdAction
         );
+    }
+
+    /** A copy whose hold does {@code action} and says so in the corner (the numbers row). */
+    SoftwareKeySpec withHoldAction(NumberRowHold action) {
+        return new SoftwareKeySpec(
+            stableKeyId,
+            label,
+            semanticInput,
+            control,
+            columnSpan,
+            Collections.emptyList(),
+            null,
+            action.corner(),
+            flickTexts,
+            holdTaken,
+            action
+        );
+    }
+
+    boolean hasHoldAction() {
+        return holdAction != null;
+    }
+
+    /** What holding this key does where that is not typing, or null. */
+    NumberRowHold holdAction() {
+        return holdAction;
     }
 
     /** Whether {@link #withoutLongPress} took this key's hold away. */

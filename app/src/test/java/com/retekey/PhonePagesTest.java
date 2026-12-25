@@ -33,7 +33,7 @@ public final class PhonePagesTest {
                 for (SoftwareKeySpec key : row) {
                     span += key.columnSpan();
                 }
-                assertEquals("row fills " + layout.id(), KeyboardLayouts.COLUMNS, span);
+                assertEquals("row fills " + layout.id(), LayoutKeys.COLUMNS, span);
             }
         }
     }
@@ -97,13 +97,13 @@ public final class PhonePagesTest {
                     continue;  // the kana pad's own page has no Shift cell
                 }
                 SoftwareKeySpec cell =
-                    KeyboardLayouts.phone(id, overlay).rows().get(row).get(1);
+                    PhoneLayouts.phone(id, overlay).rows().get(row).get(1);
                 assertEquals(id + " " + overlay, ControlKey.SHIFT, cell.control());
                 assertEquals("⇧", cell.label());
                 assertEquals("⇧•",
-                    KeyboardLayouts.phone(id, overlay, true).rows().get(row).get(1).label());
+                    PhoneLayouts.phone(id, overlay, true).rows().get(row).get(1).label());
                 int shifts = 0;
-                for (List<SoftwareKeySpec> keys : KeyboardLayouts.phone(id, overlay).rows()) {
+                for (List<SoftwareKeySpec> keys : PhoneLayouts.phone(id, overlay).rows()) {
                     for (SoftwareKeySpec key : keys) {
                         if (key.isControl() && key.control() == ControlKey.SHIFT) {
                             shifts++;
@@ -128,7 +128,7 @@ public final class PhonePagesTest {
 
     @Test
     public void theHangulPageItselfKeepsHanja() {
-        assertEquals(ControlKey.HANJA, KeyboardLayouts
+        assertEquals(ControlKey.HANJA, PhoneLayouts
             .phone(KeyboardLayoutId.KO_CHEONJIIN, PhoneOverlay.NONE, true)
             .rows().get(3).get(1).control());
     }

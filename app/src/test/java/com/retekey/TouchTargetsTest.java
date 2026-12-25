@@ -26,7 +26,7 @@ public final class TouchTargetsTest {
 
     @Test
     public void aNearMissBeside123TypesTheHangulKey() {
-        KeyboardLayout cji = KeyboardLayouts.phone(KeyboardLayoutId.KO_CHEONJIIN, PhoneOverlay.NONE);
+        KeyboardLayout cji = PhoneLayouts.phone(KeyboardLayoutId.KO_CHEONJIIN, PhoneOverlay.NONE);
         float boundary = colEdge(cji, 2);          // 123 is column 1; ㅣ starts at column 2
         float cell = colEdge(cji, 2) - colEdge(cji, 1);
         float y = cji.rowEdge(0, H) + 10;
@@ -37,7 +37,7 @@ public final class TouchTargetsTest {
 
     @Test
     public void aNearMissBesideMoveTypesTheHangulKey() {
-        KeyboardLayout nrg = KeyboardLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NONE);
+        KeyboardLayout nrg = PhoneLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NONE);
         float boundary = colEdge(nrg, 2);
         float cell = colEdge(nrg, 2) - colEdge(nrg, 1);
         float y = nrg.rowEdge(1, H) + 10;
@@ -52,7 +52,7 @@ public final class TouchTargetsTest {
         // a space is not a letter: pressing backspace in a hurry typed a space, and the key could
         // not be relied on at all (owner's report, 2026-09-16). A costly key keeps its cell where
         // the neighbour is the space bar or Enter.
-        KeyboardLayout cji = KeyboardLayouts.phone(KeyboardLayoutId.KO_CHEONJIIN, PhoneOverlay.NONE);
+        KeyboardLayout cji = PhoneLayouts.phone(KeyboardLayoutId.KO_CHEONJIIN, PhoneOverlay.NONE);
         float x = W - 10;
         float rowOneTop = cji.rowEdge(1, H);
         float rowHeight = cji.rowEdge(1, H) - cji.rowEdge(0, H);
@@ -67,7 +67,7 @@ public final class TouchTargetsTest {
     public void backspaceStillGivesItsEdgeToALetter() {
         // The measurement that put the yield there stands where the neighbour types letters: on
         // the 12-key pad ⌫ sits beside ㅏ, and a roll onto ⌫ erased the syllable.
-        KeyboardLayout nrg = KeyboardLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NONE);
+        KeyboardLayout nrg = PhoneLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NONE);
         float y = nrg.rowEdge(0, H) + (nrg.rowEdge(1, H) - nrg.rowEdge(0, H)) * 0.5f;
         int index = -1;
         for (int i = 0; i < nrg.rows().get(0).size(); i++) {
@@ -87,7 +87,7 @@ public final class TouchTargetsTest {
         // The other half of the same report: aiming at the space bar sent Enter. A stray Enter is
         // the most expensive miss on the board — it sends the message, or runs the command — so it
         // gives the top fifth of its cell back to the key above.
-        KeyboardLayout nrg = KeyboardLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NONE);
+        KeyboardLayout nrg = PhoneLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NONE);
         float x = W - 10;
         float rowTwoTop = nrg.rowEdge(2, H);
         float rowHeight = nrg.rowEdge(2, H) - nrg.rowEdge(1, H);

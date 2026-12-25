@@ -386,6 +386,20 @@ public final class LetterLayouts {
         return walk.get((index + 1) % walk.size());
     }
 
+    /**
+     * Where a re-read of the order leaves the keyboard: on the layout it was on while that is still
+     * enabled. A number field's keypad is the field's own and need not be in the order at all; sent
+     * back to the letters for that, it was never seen (RFC-0018 M3).
+     */
+    static KeyboardLayoutId landing(
+            List<KeyboardLayoutId> order, KeyboardLayoutId current, boolean numericField) {
+        if (order.contains(current)
+                || (numericField && current == KeyboardLayoutId.PAD_KEYPAD)) {
+            return current;
+        }
+        return firstOf(order);
+    }
+
     /** The layout to start from: the first enabled one, or the stored one when still enabled. */
     public static KeyboardLayoutId firstOf(List<KeyboardLayoutId> order) {
         List<KeyboardLayoutId> walk = order == null || order.isEmpty() ? DEFAULT : order;

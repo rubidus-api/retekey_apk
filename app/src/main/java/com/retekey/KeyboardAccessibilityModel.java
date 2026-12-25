@@ -87,7 +87,8 @@ final class KeyboardAccessibilityModel {
                 int virtualId = r * 100 + k + 1;
                 boolean actionEnabled = key.enabled() || key.isControl();
                 boolean longClickable = actionEnabled
-                    && (key.hasLongPress() || key.hasLongPressControl());
+                    && (key.hasLongPress() || key.hasLongPressControl()
+                        || key.hasHoldAction());
                 ControlKey control = key.control();
                 boolean checkable = isToggleControl(control);
                 boolean checked = isToggleActive(control, modifiers);

@@ -98,4 +98,18 @@ public final class LetterLayoutsTest {
                 3, LetterLayouts.keyCapName(id).length());
         }
     }
+
+    /** RFC-0018 M3: re-reading the order must not take the keypad away from a number field. */
+    @org.junit.Test
+    public void aNumberFieldKeepsItsKeypadWhenTheOrderIsReRead() {
+        java.util.List<KeyboardLayoutId> order = LetterLayouts.DEFAULT;
+        org.junit.Assert.assertEquals(KeyboardLayoutId.PAD_KEYPAD,
+            LetterLayouts.landing(order, KeyboardLayoutId.PAD_KEYPAD, true));
+        org.junit.Assert.assertEquals(order.get(0),
+            LetterLayouts.landing(order, KeyboardLayoutId.PAD_KEYPAD, false));
+        org.junit.Assert.assertEquals(KeyboardLayoutId.EN_QWERTY,
+            LetterLayouts.landing(order, KeyboardLayoutId.EN_QWERTY, false));
+        org.junit.Assert.assertEquals(order.get(0),
+            LetterLayouts.landing(order, KeyboardLayoutId.EL_QWERTY, true));
+    }
 }

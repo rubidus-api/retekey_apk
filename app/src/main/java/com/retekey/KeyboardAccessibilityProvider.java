@@ -218,7 +218,10 @@ final class KeyboardAccessibilityProvider extends AccessibilityNodeProvider {
     private void sendEvent(
             int virtualViewId, int eventType, KeyboardAccessibilityModel.KeyNode node) {
         ViewParent parent = host.getParent();
-        if (parent == null) {
+        AccessibilityManager am = Compat.systemService(
+            host.getContext(), Context.ACCESSIBILITY_SERVICE, AccessibilityManager.class);
+        if (parent == null || am == null || !am.isEnabled()) {
+            // Sending to a service switched off a moment ago throws (RFC-0018 L9).
             return;
         }
         AccessibilityEvent event = AccessibilityEvent.obtain(eventType);

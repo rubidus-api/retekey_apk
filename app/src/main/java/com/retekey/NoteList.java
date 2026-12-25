@@ -116,6 +116,24 @@ public final class NoteList {
         return sort == Sort.TITLE ? updated.sorted(sort, ascending) : updated;
     }
 
+    /**
+     * This list with another's notes joined to it: a note both have takes the other's text, one
+     * only the other has is added, and an empty one is left behind. Nothing here is lost, which is
+     * what notes written before the phone's first unlock need (RFC-0018 H2).
+     */
+    public NoteList withNotesFrom(NoteList other) {
+        NoteList joined = this;
+        for (int i = other.notes.size() - 1; i >= 0; i--) {
+            Note note = other.notes.get(i);
+            if (joined.byId(note.id()) != null) {
+                joined = joined.replaced(note);
+            } else if (!note.title().isEmpty() || !note.body().isEmpty()) {
+                joined = joined.added(note);
+            }
+        }
+        return joined;
+    }
+
     public Note byId(String id) {
         for (Note note : notes) {
             if (note.id().equals(id)) {

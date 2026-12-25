@@ -1,4 +1,4 @@
-**한국어** | [English](README.md) — **ReteKey IME v0.2.17** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17-legacy.apk)<br>
+**한국어** | [English](README.md) — **ReteKey IME v0.2.18** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18-legacy.apk)<br>
 웹 브라우저가 오래되어 GitHub 에서 파일을 받을 수 없나요? 옛 안드로이드 폰용 파일·APK 다운로더 [ReteGet](https://github.com/rubidus-api/reteget_apk/blob/main/README.ko.md) 을 이용해 보세요!
 
 # ReteKey IME
@@ -6,7 +6,7 @@
 **개발자와 전문 사용자를 위한 안드로이드 한글 키보드입니다.** 폰에서도 Esc와 Tab, Ctrl 조합, 함수키와
 방향키가 필요하고, 터미널에서 얌전히 동작하는 키보드가 필요한 분들을 위해 만들었습니다.
 
-작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 752 KB이고 그중 대부분이 한자 표입니다.
+작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 760 KB이고 그중 대부분이 한자 표입니다.
 서드파티 런타임 의존성 없는 순수 자바로 작성했으며, 한자 표는 메모리에 올리지 않고 APK에서 곧바로
 읽어 씁니다. 선언한 권한은 **`VIBRATE` 하나뿐**인데, 실행 중에 따로 요청하지 않는 일반 권한이고
 손끝에 오는 진동 말고는 아무 일도 하지 않습니다. 그 진동조차 0까지 줄이실 수 있습니다. 네트워크도,
@@ -56,13 +56,13 @@ F-Droid는 이 저장소의 소스를 자기 서버에서 직접 빌드한 뒤 �
 
 APK를 바로 받으실 수도 있습니다.
 
-**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17.apk)**
+**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk)**
 &nbsp;·&nbsp;
-**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17-legacy.apk)**
+**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18-legacy.apk)**
 &nbsp;·&nbsp; [모든 릴리즈](https://github.com/rubidus-api/retekey_apk/releases)
 
-현재 릴리즈: **v0.2.17** —
-[retekey-0.2.17.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.17/retekey-0.2.17.apk) (752 KB; 안드로이드 4.0 빌드는 589 KB)
+현재 릴리즈: **v0.2.18** —
+[retekey-0.2.18.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk) (760 KB; 안드로이드 4.0 빌드는 597 KB)
 
 폰이 안드로이드 9보다 오래되지 않았다면 첫 번째 링크를 받으시면 됩니다. 두 파일은 같은 앱이고 하나가
 다른 하나를 대체합니다. [두 빌드에 대한 설명](#안드로이드-버전-지원-범위)도 아래에 있습니다. F-Droid에는
@@ -168,9 +168,9 @@ Home/End, PgUp/PgDn, Ins, 앞쪽 삭제(Del), PrtSc(`Prt`)** — 비슷하게 �
 - **키를 길게 누르면 보조 글자를 바로 입력** — 팝업을 겨냥할 필요도, 손가락을 끌 필요도 없습니다.
   시스템의 길게 누르기보다 조금 긴 0.5초를 기다리므로, 천천히 누른 글자는 그대로 글자로 들어갑니다.
   글자 자판의 윗줄에는 `1234567890`, 가운뎃줄에는 `!@#$%^&*;`, 아랫줄에는 `_-:='"?`가 들어 있습니다.
-- **원하시면 다섯 줄 키보드로** — 글자 자판과 특수문자 페이지의 첫 줄을 `1–0` 으로 만드는 옵션입니다.
+- **원하시면 숫자 줄도** — 글자 자판과 특수문자 페이지의 첫 줄을 `1–0` 으로 만드는 옵션입니다.
   세로와 가로를 따로 정하며 기본은 꺼져 있습니다. 키보드 높이는 그대로 두고 키마다 조금씩 낮아집니다.
-  숫자를 길게 누르면 그 기호가 나오고, Ctrl+1 은 진짜 단축키로 나갑니다.
+  숫자를 길게 누르면 그 기호가 나오거나 숫자가 반복되고, 숫자마다 다른 동작을 정하실 수도 있습니다. Ctrl+1 은 진짜 단축키로 나갑니다.
 - **라이트·다크·시스템 중에서 고르십니다** — 안드로이드 12 이상에서는 Material You 색까지
   따라갑니다.
 - **E-Ink 를 위해** — 테두리만 있는 흑백 키로 그리는 흑백 모드와, 누름 음영·번쩍임·글자 상자·배열 이름
@@ -617,7 +617,7 @@ Ctrl+V 는 Ctrl+V 로 프로그램에 그대로 갑니다. 원격 데스크톱�
     40%까지 정하십니다. 두 칸 이상을 차지하는 키도 같은 간격을 갖습니다. 간격은 그림에만
     적용되어, 두 키 사이를 누르면 가까운 키가 눌립니다. 정하시기 전에는 늘 쓰던 간격 그대로입니다. **Back to
     usual** 을 누르면 설정을 잊고 원래대로 돌아갑니다.
-  - **다섯 줄 키보드(숫자 줄)** — 이 화면 방향에서 키보드의 첫 줄로 `1–0` 을 더합니다(*Add a numbers row on this screen*, 기본은 꺼져 있습니다). 액션 바 같은 별도의 막대가 아니라 자판의 한 줄입니다. 정해 두신 키보드 높이는 그대로이고, 그 높이를 네 줄 대신 다섯 줄이 나누므로 키가 조금 낮아집니다. 작게 느껴지시면 높이를 올리시면 됩니다. 이미 다섯 줄인 자판은 여섯 줄이 됩니다. 직접 만드신 것을 포함한 열 칸짜리 글자 자판 모두와 특수문자 페이지에 나오므로, 네 줄 자판에서는 페이지를 바꿔도 줄이 제자리에 있습니다. 숫자를 길게 누르면 그 기호가 나오고(`1` → `!`, `0` → `)`), Shift 를 눌러도 숫자는 그대로이며, Ctrl·Alt·Meta 와 함께 누르면 단축키가 됩니다. 이 줄이 나와 있는 동안 기본 자판의 글자 키는 숫자를 길게 누르기로 갖지 않습니다. 태국 숫자와 악센트, 직접 만드신 자판 파일의 길게 누르기는 그대로입니다. 12키 자판, 숫자키패드와 메뉴 페이지, 코드포인트 입력, 원격 데스크톱 모드에는 나오지 않습니다.
+  - **숫자 줄(*Numbers row*)** — 이 화면 방향에서 키보드의 첫 줄로 `1–0` 을 더합니다(*Add a numbers row on this screen*, 기본은 꺼져 있습니다). 액션 바 같은 별도의 막대가 아니라 자판의 한 줄입니다. 정해 두신 키보드 높이는 그대로이고, 그 높이를 네 줄 대신 다섯 줄이 나누므로 키가 조금 낮아집니다. 작게 느껴지시면 높이를 올리시면 됩니다. 이미 다섯 줄인 자판은 여섯 줄이 됩니다. 직접 만드신 것을 포함한 열 칸짜리 글자 자판 모두와 특수문자 페이지에 나오므로, 네 줄 자판에서는 페이지를 바꿔도 줄이 제자리에 있습니다. 숫자를 길게 누르면 그 기호가 나옵니다(`1` → `!`, `0` → `)`). *Repeat the number* 를 고르시면 줄 전체가 기호 대신 숫자를 반복합니다. 설정에서 숫자를 하나 누르시면 그 숫자만 따로 정하실 수 있습니다. 기호, 반복, 아무것도 안 함, 특수키(Ctrl·Alt·Meta·Shift 를 다음 키 하나에만, 또는 다시 길게 누를 때까지 켜 두기), 붙여넣기·실행 취소·클립보드 목록 같은 명령, 직접 쓰신 글, 키 조합 중에서 고르십니다. *All numbers back to default* 가 이것을 한 번에 처음으로 되돌립니다. 길게 누르기 설정은 세로와 가로가 함께 씁니다. Shift 를 눌러도 숫자는 그대로이며, Ctrl·Alt·Meta 와 함께 누르면 단축키가 됩니다. 이 줄이 나와 있는 동안 기본 자판의 글자 키는 숫자를 길게 누르기로 갖지 않습니다. 태국 숫자와 악센트, 직접 만드신 자판 파일의 길게 누르기는 그대로입니다. 12키 자판, 숫자키패드와 메뉴 페이지, 코드포인트 입력, 원격 데스크톱 모드에는 나오지 않습니다.
   - **플로팅 키보드** — 이 화면 방향에서 쓸지 여부와 얼마나 진하게 보일지(1–100%)를 정합니다.
 - **Layout (portrait)**와 **Layout (landscape)** — 자판 키가 돌아가며 보여 줄 자판과 그 순서를 화면
   방향마다 따로 정합니다. 위의 설정과 한 페이지를 쓰지 않고 따로 둔 까닭은, 이 목록이 자판 하나에 한

@@ -21,7 +21,7 @@ public final class PhoneOverlayLayoutTest {
     @Test
     public void digitsOverlayShowsThePhoneKeypad() {
         for (KeyboardLayoutId id : PHONE_IDS) {
-            KeyboardLayout layout = KeyboardLayouts.phone(id, PhoneOverlay.DIGITS);
+            KeyboardLayout layout = PhoneLayouts.phone(id, PhoneOverlay.DIGITS);
             assertEquals(Arrays.asList("1", "2", "3"), padLabels(layout, 0));
             assertEquals(Arrays.asList("4", "5", "6"), padLabels(layout, 1));
             assertEquals(Arrays.asList("7", "8", "9"), padLabels(layout, 2));
@@ -32,7 +32,7 @@ public final class PhoneOverlayLayoutTest {
     @Test
     public void navOverlayShowsTheCursorCluster() {
         for (KeyboardLayoutId id : PHONE_IDS) {
-            KeyboardLayout layout = KeyboardLayouts.phone(id, PhoneOverlay.NAV);
+            KeyboardLayout layout = PhoneLayouts.phone(id, PhoneOverlay.NAV);
             assertEquals(Arrays.asList("Home", "↑", "PgUp"), padLabels(layout, 0));
             assertEquals(Arrays.asList("←", "Ins", "→"), padLabels(layout, 1));
             assertEquals(Arrays.asList("End", "↓", "PgDn"), padLabels(layout, 2));
@@ -44,7 +44,7 @@ public final class PhoneOverlayLayoutTest {
     public void theFrameSurvivesEveryOverlay() {
         for (KeyboardLayoutId id : PHONE_IDS) {
             for (PhoneOverlay overlay : PhoneOverlay.values()) {
-                KeyboardLayout layout = KeyboardLayouts.phone(id, overlay);
+                KeyboardLayout layout = PhoneLayouts.phone(id, overlay);
                 assertEquals("123", layout.rows().get(0).get(1).label());
                 assertEquals("Move", layout.rows().get(1).get(1).label());
                 List<SoftwareKeySpec> top = layout.rows().get(0);
@@ -61,7 +61,7 @@ public final class PhoneOverlayLayoutTest {
     public void noOverlayIsTheBasePage() {
         for (KeyboardLayoutId id : PHONE_IDS) {
             assertSame(KeyboardLayouts.of(id, false),
-                KeyboardLayouts.phone(id, PhoneOverlay.NONE));
+                PhoneLayouts.phone(id, PhoneOverlay.NONE));
         }
     }
 

@@ -128,7 +128,7 @@ public class RemoteDesktopKeysTest {
 
     @Test
     public void everyTextKeyOnTheSymbolPageThatIsAsciiBecomesAKey() {
-        for (java.util.List<SoftwareKeySpec> row : KeyboardLayouts.specialChars().rows()) {
+        for (java.util.List<SoftwareKeySpec> row : PageLayouts.specialChars().rows()) {
             for (SoftwareKeySpec key : row) {
                 if (!key.enabled()) {
                     continue;

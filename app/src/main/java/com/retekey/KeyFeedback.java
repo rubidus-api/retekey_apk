@@ -43,7 +43,8 @@ final class KeyFeedback {
             ? context.getApplicationContext() : context;
         this.vibrator = resolveVibrator(context);
         this.audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        prepare();
+        // The sample waits for prepare(): a keyboard that is only drawn, never put in a window,
+        // is never detached either, and would keep its pool for good (RFC-0018 L4).
     }
 
     /** Loads the click sample if the SoundPool has not been built or was released on detach. */
@@ -57,7 +58,10 @@ final class KeyFeedback {
             pool.setOnLoadCompleteListener(new android.media.SoundPool.OnLoadCompleteListener() {
                 @Override
                 public void onLoadComplete(android.media.SoundPool p, int id, int status) {
-                    clickReady = status == 0;
+                    if (p == pool) {
+                        // Not an answer from a pool released since.
+                        clickReady = status == 0;
+                    }
                 }
             });
             try {

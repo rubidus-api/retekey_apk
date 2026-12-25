@@ -36,7 +36,7 @@ public final class PadLayoutsTest {
     @Test
     public void theArrowsAreTheOnesTheOverlayDraws() {
         KeyboardLayout overlaid =
-            KeyboardLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NAV);
+            PhoneLayouts.phone(KeyboardLayoutId.KO_NARATGEUL, PhoneOverlay.NAV);
         for (int row = 0; row < 4; row++) {
             assertEquals("row " + row, padLabels(overlaid, row), padLabels(ARROWS, row));
         }
@@ -81,7 +81,7 @@ public final class PadLayoutsTest {
         // "+" was a difference with nothing behind it.
         for (KeyboardLayoutId id
                 : Arrays.asList(KeyboardLayoutId.KO_CHEONJIIN, KeyboardLayoutId.KO_NARATGEUL)) {
-            KeyboardLayout overlaid = KeyboardLayouts.phone(id, PhoneOverlay.DIGITS);
+            KeyboardLayout overlaid = PhoneLayouts.phone(id, PhoneOverlay.DIGITS);
             for (int cell = 0; cell < 12; cell++) {
                 SoftwareKeySpec fromOverlay = overlaid.findById("touch.sym.pad.num." + cell);
                 SoftwareKeySpec fromLayout = KEYPAD.findById("touch.sym.pad.num." + cell);
@@ -132,7 +132,7 @@ public final class PadLayoutsTest {
         assertEquals("1", ja.findById("touch.kana.a").longPressTexts().get(0));
         // One page whatever Shift says, and overlays swap the cells like 천지인's.
         assertEquals(ja, KeyboardLayouts.of(KeyboardLayoutId.JA_FLICK, true));
-        assertEquals(null, KeyboardLayouts.phone(KeyboardLayoutId.JA_FLICK, PhoneOverlay.DIGITS)
+        assertEquals(null, PhoneLayouts.phone(KeyboardLayoutId.JA_FLICK, PhoneOverlay.DIGITS)
             .findById("touch.kana.a"));
     }
 }

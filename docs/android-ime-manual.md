@@ -1237,11 +1237,20 @@ six) with the height setting untouched. Stored per orientation under `number_row
 by default. `supportsNumberRow(id)` is true for every ten-column letter page, `ETC_USER` and
 `ETC_IPA` included, and for `SPECIAL_CHARS`, so a four-row layout and its symbols page have the same
 rows. The 12-key pads, `SPECIAL_KEYS`, `MENU`, code-point entry and remote desktop have no row. A
-digit holds its US-keyboard symbol, ignores Shift, and chords with an armed Ctrl, Alt or Meta
+digit holds its US-keyboard symbol by default (below), ignores Shift, and chords with an armed Ctrl, Alt or Meta
 (`ChordLetters.forText`). On built-in pages `SoftwareKeySpec.withoutLongPress()` takes the ASCII
 digit off the letters that held one; other holds, native digits, flicks and `.rkl` holds stay. What a
 key does once its hold is gone is §15.84. A change is read live by `reloadPreferences()`, which
 cancels touches in progress; no input-view rebuild is needed.
+
+What a held digit does is `NumberRowHolds`: `number_row_hold` (`symbol` or `repeat`) for the row, and
+`number_row_hold.<digit>` for a digit of its own (`NumberRowHold.stored()`: `symbol`, `repeat`,
+`none`, `control:<ControlKey>`, `lock:<modifier>`, `slot:<BarSlotCodec record>`). An absent or
+unreadable value follows the row, so the reset only removes the keys. Symbol, repeat and none are
+ordinary key specs; the rest is `SoftwareKeySpec.withHoldAction`, run by the view (`runHoldAction`)
+or, for text and chords, by the service through the action bar's own `pressSlot`. The row is static
+in `KeyboardLayouts`, like the installed layout, and `numberRowRevision()` is part of both the grid
+and the drawing signature: a page cached with the old row must be neither drawn nor touched.
 
 ### 13.1 Versioned storage, Direct Boot, and sensitive data
 
@@ -3255,6 +3264,30 @@ digit had waited. Thai and Hindi letters with an empty middle had always lost a 
 **Rule.** A pressed letter is typed at least once and, by a rest, only once. The empty middle of a guide types the key's own
 letter (`KeyHoldPolicy.guideRestTypesTap`), and a letter whose hold was taken does nothing until it is
 lifted (`holdTaken`). When a hold is removed, test what `KeyHoldPolicy` now answers for that key.
+
+### 15.85 A repeat whose action removes its own view
+
+**Symptom.** Holding an action-bar arrow over a docked Hanja list went on typing after the finger was
+gone. **Cause.** The repeat acted, then booked its next turn. The action closed the list and swapped
+the input view; the old bar cancelled its timers, and the repeat that was still running booked one
+more. **Rule.** After an action that can change the screen, ask whether the press still exists before
+booking anything (`PressRepeat`). Cancelling a timer does not stop the callback that is running.
+
+### 15.86 More from the same review
+
+- Notes opened before the first unlock came from the stand-in store. Saved whole after the unlock,
+  that list would have replaced the real one. A list read from one store is never written to another;
+  it is joined (`NoteList.withNotesFrom`).
+- The keyboard also comes up on the lock screen. Notes and kept clips do not open there
+  (`DeviceLock`).
+- `ClipData.Item.coerceToText` opens a `content:` address and reads all of it on the calling thread.
+  The clipboard is read only through `SystemClipboard`, which opens nothing.
+- A panel that takes every hardware key took Back and volume as well. The phone's own keys are asked
+  for first (`DeviceKeys`).
+- A number field chose the keypad, and the re-read of the layout order a few lines later put the
+  letters back. When one start of a field sets a thing twice, test the state after the whole start.
+- A cursor report of our own earlier key can arrive after the next key. It is not a move of the
+  cursor (`InputSessionController.isLateReport`).
 
 ## 15a. Remote-desktop editors: a wire with no editor behind it
 

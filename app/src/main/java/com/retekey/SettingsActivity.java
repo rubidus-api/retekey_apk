@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -49,27 +48,18 @@ public final class SettingsActivity extends Activity {
      * Which screen this page edits. Set from {@link #EXTRA_SCREEN} on an orientation page; on the
      * main page it is the device's current orientation, which nothing there reads.
      */
-    private ScreenOrientation editing;
+    ScreenOrientation editing;
+
     /** True on any of the four per-screen pages, false on the general page. */
     private boolean orientationPage;
+
     /** True on Layout (portrait) or Layout (landscape); false on an orientation's settings. */
     private boolean layoutPage;
     private SeekBar slider;
     private TextView valueLabel;
-    private String capturingKey;
-    private int pendingModifierKey;
-    private boolean modifierChordUsed;
-    private TextView captureStatus;
-    private LinearLayout hanyeongList;
-    private LinearLayout hanjaList;
-    private LinearLayout unicodeList;
-    private LinearLayout layoutList;
-    /**
-     * The language groups the reader has opened on the layout page. Groups start shut: there are
-     * thirty-six layouts in a dozen families, and a list that begins by showing all of them is
-     * the thing this page was split off to stop being.
-     */
-    private final java.util.Set<String> openLanguages = new java.util.HashSet<>();
+    private final ShortcutSettings shortcuts = new ShortcutSettings(this);
+    private final NumberRowSection numberRow = new NumberRowSection(this);
+    private final LayoutListSettings layoutList = new LayoutListSettings(this);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -80,7 +70,7 @@ public final class SettingsActivity extends Activity {
         if (savedInstanceState != null) {
             ArrayList<String> open = savedInstanceState.getStringArrayList(STATE_OPEN_LANGUAGES);
             if (open != null) {
-                openLanguages.addAll(open);
+                layoutList.openLanguages.addAll(open);
             }
         }
         String requested = null;
@@ -112,7 +102,7 @@ public final class SettingsActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putStringArrayList(STATE_OPEN_LANGUAGES, new ArrayList<>(openLanguages));
+        outState.putStringArrayList(STATE_OPEN_LANGUAGES, new ArrayList<>(layoutList.openLanguages));
     }
 
     /**
@@ -156,7 +146,6 @@ public final class SettingsActivity extends Activity {
         }
     }
 
-
     /** Builds one section of the page. The order they arrive in is SettingsOutline's. */
     private void addSection(LinearLayout root, SettingsOutline.Section section) {
         switch (section) {
@@ -164,7 +153,7 @@ public final class SettingsActivity extends Activity {
                 addHeightControls(root);
                 break;
             case LAYOUTS:
-                addLayoutControls(root);
+                layoutList.addLayoutControls(root);
                 break;
             case BAR_HEIGHT:
                 root.addView(sectionHeader(R.string.settings_bar_height_label));
@@ -188,7 +177,7 @@ public final class SettingsActivity extends Activity {
                     KeyGapSettings.MIN_PERCENT, KeyGapSettings.MAX_PERCENT, usualGapPercent());
                 break;
             case NUMBER_ROW:
-                addNumberRowControls(root);
+                numberRow.addTo(root);
                 break;
             case FLOATING:
                 addFloatingControls(root);
@@ -206,7 +195,7 @@ public final class SettingsActivity extends Activity {
                 addRepeatControls(root);
                 break;
             case HARDWARE:
-                addHardwareControls(root);
+                shortcuts.addHardwareControls(root);
                 break;
             case TERMINAL:
                 addTerminalControls(root);
@@ -380,20 +369,6 @@ public final class SettingsActivity extends Activity {
         below.setEnabled(current != ActionBarPosition.BELOW);
     }
 
-    /** Whether a row of digits (1–0) sits above the letter keys in this orientation. */
-    private void addNumberRowControls(LinearLayout root) {
-        root.addView(sectionHeader(R.string.settings_number_row_label));
-        root.addView(sectionHint(R.string.settings_number_row_hint));
-
-        CheckBox toggle = new CheckBox(this);
-        toggle.setText(R.string.settings_number_row_enabled);
-        toggle.setChecked(OrientedPrefs.getBoolean(
-            prefs(), NumberRowSettings.PREF_KEY, editing, NumberRowSettings.DEFAULT_ENABLED));
-        toggle.setOnCheckedChangeListener((b, checked) ->
-            OrientedPrefs.putBoolean(prefs(), NumberRowSettings.PREF_KEY, editing, checked));
-        root.addView(toggle);
-    }
-
     /** What a key press does besides typing: a flash, a buzz, a click. */
     private void addFeedbackControls(LinearLayout root) {
         root.addView(sectionHeader(R.string.settings_feedback_label));
@@ -452,7 +427,6 @@ public final class SettingsActivity extends Activity {
         root.addView(bar, matchWidth());
     }
 
-
     /**
      * How much room the system's own bottom buttons get. Automatic works it out from the insets,
      * which is right on most phones and wrong on some; the other two are there because the owner of
@@ -509,7 +483,6 @@ public final class SettingsActivity extends Activity {
             buttons[i].setEnabled(!selected);
         }
     }
-
 
     /**
      * Picks light, dark, or whatever the device is set to. The keyboard reads the same preference
@@ -642,7 +615,6 @@ public final class SettingsActivity extends Activity {
         return landscape ? R.string.settings_landscape_hint : R.string.settings_portrait_hint;
     }
 
-
     /** Returns to the app's main screen, whichever entry point opened these settings. */
     private Button backButton() {
         Button back = new Button(this);
@@ -749,155 +721,6 @@ public final class SettingsActivity extends Activity {
             }
         });
         root.addView(bar, matchWidth());
-    }
-
-    /**
-     * Which letter layouts the globe key visits, and in what order. Each row can be turned on or
-     * off and moved up or down; the order shown is the order the globe key walks.
-     */
-    private void addLayoutControls(LinearLayout root) {
-        root.addView(sectionHeader(R.string.settings_layouts_label));
-        root.addView(sectionHint(R.string.settings_layouts_hint));
-        layoutList = new LinearLayout(this);
-        layoutList.setOrientation(LinearLayout.VERTICAL);
-        root.addView(layoutList, matchWidth());
-        refreshLayoutList();
-    }
-
-    private void refreshLayoutList() {
-        layoutList.removeAllViews();
-        List<KeyboardLayoutId> order = orderedLayouts();
-        for (KeyboardLayoutId id : order) {
-            layoutList.addView(layoutRow(id, order, true), matchWidth());
-        }
-        // The not-yet-enabled layouts, grouped by the language they write — thirty-plus rows
-        // read as a dozen families. Groups appear in the order their first layout appears.
-        java.util.LinkedHashMap<String, List<KeyboardLayoutId>> groups =
-            new java.util.LinkedHashMap<>();
-        for (KeyboardLayoutId id : LetterLayouts.ALL) {
-            if (!order.contains(id)) {
-                String tag = LetterLayouts.languageTag(id);
-                List<KeyboardLayoutId> group = groups.get(tag);
-                if (group == null) {
-                    group = new ArrayList<>();
-                    groups.put(tag, group);
-                }
-                group.add(id);
-            }
-        }
-        for (java.util.Map.Entry<String, List<KeyboardLayoutId>> entry : groups.entrySet()) {
-            String tag = entry.getKey();
-            boolean open = openLanguages.contains(tag);
-            layoutList.addView(
-                languageGroupHeader(tag, LetterLayouts.languageGroupLabel(tag),
-                    open, entry.getValue().size()),
-                matchWidth());
-            if (!open) {
-                continue;
-            }
-            for (KeyboardLayoutId id : entry.getValue()) {
-                layoutList.addView(layoutRow(id, order, false), matchWidth());
-            }
-        }
-    }
-
-    /**
-     * One language's heading on the layout page: a row that opens and shuts the layouts under it,
-     * saying how many there are and which way it is. Tapping the heading is the only control —
-     * the whole row is the target, so it does not need a finger's-width arrow of its own.
-     */
-    private TextView languageGroupHeader(String tag, String label, boolean open, int count) {
-        TextView header = new TextView(this);
-        header.setText(getString(open
-            ? R.string.settings_layouts_group_open
-            : R.string.settings_layouts_group_shut, label, count));
-        Compat.setTextAppearance(header, android.R.style.TextAppearance_DeviceDefault_Small);
-        header.setTypeface(header.getTypeface(), android.graphics.Typeface.BOLD);
-        header.setPadding(0, dp(10), 0, dp(2));
-        header.setMinHeight(dp(40));
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setClickable(true);
-        header.setFocusable(true);
-        android.util.TypedValue background = new android.util.TypedValue();
-        if (getTheme().resolveAttribute(
-                android.R.attr.selectableItemBackground, background, true)) {
-            header.setBackgroundResource(background.resourceId);
-        }
-        header.setOnClickListener(view -> {
-            if (!openLanguages.remove(tag)) {
-                openLanguages.add(tag);
-            }
-            refreshLayoutList();
-        });
-        return header;
-    }
-
-    private LinearLayout layoutRow(KeyboardLayoutId id, List<KeyboardLayoutId> order, boolean on) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        // A row of its own height, so the names and the arrows do not sit on top of one another.
-        row.setMinimumHeight(dp(ROW_HEIGHT_DP));
-
-        CheckBox enabled = new CheckBox(this);
-        enabled.setText(LetterLayouts.screenName(id));
-        enabled.setChecked(on);
-        enabled.setOnClickListener(view -> toggleLayout(id));
-        row.addView(enabled, new LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        if (on) {
-            row.addView(moveButton("▲", id, -1, order.indexOf(id) > 0), moveButtonParams(true));
-            row.addView(moveButton("▼", id, 1, order.indexOf(id) < order.size() - 1),
-                moveButtonParams(false));
-        }
-        return row;
-    }
-
-    /** How tall a layout row is, and how big the arrow beside it is: a comfortable touch target. */
-    private static final int ROW_HEIGHT_DP = 48;
-
-    private LinearLayout.LayoutParams moveButtonParams(boolean first) {
-        return SettingsUi.moveButtonParams(this, first);
-    }
-
-    private Button moveButton(String glyph, KeyboardLayoutId id, int delta, boolean usable) {
-        return SettingsUi.glyphButton(this, glyph, usable, view -> moveLayout(id, delta));
-    }
-
-    private void toggleLayout(KeyboardLayoutId id) {
-        List<KeyboardLayoutId> order = new ArrayList<>(orderedLayouts());
-        if (order.contains(id)) {
-            // The globe key must always have somewhere to go, so the last one stays on.
-            if (order.size() > 1) {
-                order.remove(id);
-            }
-        } else {
-            order.add(id);
-        }
-        storeLayouts(order);
-    }
-
-    private void moveLayout(KeyboardLayoutId id, int delta) {
-        List<KeyboardLayoutId> order = new ArrayList<>(orderedLayouts());
-        int from = order.indexOf(id);
-        int to = from + delta;
-        if (from < 0 || to < 0 || to >= order.size()) {
-            return;
-        }
-        order.remove(from);
-        order.add(to, id);
-        storeLayouts(order);
-    }
-
-    private void storeLayouts(List<KeyboardLayoutId> order) {
-        OrientedPrefs.putString(prefs(), LetterLayouts.KEY_ORDER, editing, LetterLayouts.format(order));
-        refreshLayoutList();
-    }
-
-    private List<KeyboardLayoutId> orderedLayouts() {
-        return LetterLayouts.parse(
-            OrientedPrefs.getString(prefs(), LetterLayouts.KEY_ORDER, editing, null));
     }
 
     /**
@@ -1049,9 +872,9 @@ public final class SettingsActivity extends Activity {
 
         CheckBox follow = new CheckBox(this);
         follow.setText(R.string.settings_clip_follow);
-        follow.setChecked(prefs().getBoolean(ReteKeyImeService.KEY_FOLLOW_CLIPBOARD, true));
+        follow.setChecked(prefs().getBoolean(ClipboardController.KEY_FOLLOW_CLIPBOARD, true));
         follow.setOnCheckedChangeListener((b, checked) -> prefs().edit()
-            .putBoolean(ReteKeyImeService.KEY_FOLLOW_CLIPBOARD, checked).apply());
+            .putBoolean(ClipboardController.KEY_FOLLOW_CLIPBOARD, checked).apply());
         root.addView(follow);
 
         root.addView(sectionHint(R.string.settings_stash_hint));
@@ -1147,149 +970,21 @@ public final class SettingsActivity extends Activity {
         root.addView(bar, matchWidth());
     }
 
-    // ---- Physical-keyboard 한/영 and 한자 shortcuts ----
-
-    private void addHardwareControls(LinearLayout root) {
-        root.addView(sectionHeader(R.string.settings_hw_label));
-        root.addView(sectionHint(R.string.settings_hw_hint));
-
-        captureStatus = new TextView(this);
-        captureStatus.setPadding(0, dp(4), 0, dp(4));
-        captureStatus.setVisibility(View.GONE);
-        captureStatus.setOnClickListener(v -> stopCapture());
-        root.addView(captureStatus);
-
-        hanyeongList = addBindingGroup(root, R.string.settings_hw_hanyeong,
-            HardwareKeyBindings.KEY_HANYEONG);
-        hanjaList = addBindingGroup(root, R.string.settings_hw_hanja,
-            HardwareKeyBindings.KEY_HANJA);
-        unicodeList = addBindingGroup(root, R.string.settings_hw_unicode,
-            HardwareKeyBindings.KEY_UNICODE);
-
-        root.addView(sectionHint(R.string.settings_hw_hanja_note));
-        root.addView(sectionHint(R.string.settings_hw_unicode_note));
-
-        refreshBindings(HardwareKeyBindings.KEY_HANYEONG);
-        refreshBindings(HardwareKeyBindings.KEY_HANJA);
-        refreshBindings(HardwareKeyBindings.KEY_UNICODE);
-    }
-
-    private LinearLayout addBindingGroup(LinearLayout root, int titleRes, String prefKey) {
-        TextView label = new TextView(this);
-        label.setText(titleRes);
-        label.setPadding(0, dp(14), 0, 0);
-        root.addView(label);
-
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        root.addView(list);
-
-        Button add = new Button(this);
-        add.setText(R.string.settings_hw_add);
-        add.setOnClickListener(v -> startCapture(prefKey));
-        root.addView(add, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        return list;
-    }
-
-    private void refreshBindings(String prefKey) {
-        LinearLayout list = prefKey.equals(HardwareKeyBindings.KEY_HANYEONG) ? hanyeongList
-            : prefKey.equals(HardwareKeyBindings.KEY_UNICODE) ? unicodeList : hanjaList;
-        list.removeAllViews();
-        List<Binding> bindings = HardwareKeyBindings.parse(prefs().getString(prefKey, HardwareKeyBindings.defaultsFor(prefKey)));
-        if (bindings.isEmpty()) {
-            TextView none = new TextView(this);
-            none.setText(R.string.settings_hw_none);
-            none.setPadding(0, dp(4), 0, dp(4));
-            list.addView(none);
-            return;
-        }
-        for (Binding binding : bindings) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-
-            TextView name = new TextView(this);
-            name.setText(bindingLabel(binding));
-            Compat.setTextAppearance(name, android.R.style.TextAppearance_DeviceDefault_Medium);
-            row.addView(name, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-            Button remove = new Button(this);
-            remove.setText(R.string.settings_hw_remove);
-            remove.setOnClickListener(v -> removeBinding(prefKey, binding));
-            row.addView(remove);
-
-            list.addView(row);
-        }
-    }
-
-    private void startCapture(String prefKey) {
-        capturingKey = prefKey;
-        pendingModifierKey = 0;
-        modifierChordUsed = false;
-        // Tell the keyboard to keep its hands off: a key that is already bound would otherwise do
-        // its job instead of being offered here.
-        HardwareKeyBindings.setCapturing(true);
-        captureStatus.setText(R.string.settings_hw_capture);
-        captureStatus.setVisibility(View.VISIBLE);
-    }
-
-    private void stopCapture() {
-        capturingKey = null;
-        pendingModifierKey = 0;
-        modifierChordUsed = false;
-        HardwareKeyBindings.setCapturing(false);
-        if (captureStatus != null) {
-            captureStatus.setVisibility(View.GONE);
-        }
+    @Override
+    protected void onDestroy() {
+        numberRow.dismiss();
+        super.onDestroy();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         // Leaving the screen mid-capture must not leave the keyboard deaf.
-        if (capturingKey != null) {
-            stopCapture();
+        if (shortcuts.isCapturing()) {
+            shortcuts.stopCapture();
         } else {
             HardwareKeyBindings.setCapturing(false);
         }
-    }
-
-    private void addBinding(String prefKey, Binding binding) {
-        List<Binding> bindings = HardwareKeyBindings.parse(prefs().getString(prefKey, HardwareKeyBindings.defaultsFor(prefKey)));
-        HardwareKeyBindings.add(bindings, binding);
-        prefs().edit().putString(prefKey, HardwareKeyBindings.format(bindings)).apply();
-        refreshBindings(prefKey);
-    }
-
-    private void removeBinding(String prefKey, Binding binding) {
-        List<Binding> bindings = HardwareKeyBindings.parse(prefs().getString(prefKey, HardwareKeyBindings.defaultsFor(prefKey)));
-        bindings.remove(binding);
-        prefs().edit().putString(prefKey, HardwareKeyBindings.format(bindings)).apply();
-        refreshBindings(prefKey);
-    }
-
-    private String bindingLabel(Binding binding) {
-        StringBuilder sb = new StringBuilder();
-        if ((binding.mods & HardwareKeyBindings.MOD_CTRL) != 0) {
-            sb.append("Ctrl+");
-        }
-        if ((binding.mods & HardwareKeyBindings.MOD_SHIFT) != 0) {
-            sb.append("Shift+");
-        }
-        if ((binding.mods & HardwareKeyBindings.MOD_ALT) != 0) {
-            sb.append("Alt+");
-        }
-        if ((binding.mods & HardwareKeyBindings.MOD_META) != 0) {
-            sb.append("Meta+");
-        }
-        String name = KeyEvent.keyCodeToString(binding.keyCode);
-        if (name != null && name.startsWith("KEYCODE_")) {
-            name = name.substring("KEYCODE_".length());
-        }
-        sb.append(name);
-        return sb.toString();
     }
 
     /**
@@ -1305,89 +1000,26 @@ public final class SettingsActivity extends Activity {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (capturingKey == null) {
-            return super.dispatchKeyEvent(event);
-        }
-        int keyCode = event.getKeyCode();
-        if (belongsToThePhone(keyCode)) {
-            stopCapture();
-            return super.dispatchKeyEvent(event);
-        }
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (KeyEvent.isModifierKey(keyCode)) {
-                // Wait: a plain modifier may be the start of a chord, or a lone-modifier binding
-                // captured on its release. Pressing a second modifier marks it as a multi-key attempt
-                // so releasing either one does not save a stray lone modifier.
-                if (pendingModifierKey == 0) {
-                    pendingModifierKey = keyCode;
-                } else if (pendingModifierKey != keyCode) {
-                    modifierChordUsed = true;
-                }
-                return true;
-            }
-            modifierChordUsed = true;
-            addBinding(capturingKey, new Binding(modsOf(event), keyCode));
-            stopCapture();
-            return true;
-        }
-        if (event.getAction() == KeyEvent.ACTION_UP && KeyEvent.isModifierKey(keyCode)) {
-            if (!modifierChordUsed && keyCode == pendingModifierKey) {
-                addBinding(capturingKey, new Binding(0, keyCode));
-                stopCapture();
-            } else if (modsOf(event) == 0) {
-                pendingModifierKey = 0;
-                modifierChordUsed = false;
-            }
-            return true;
-        }
-        return true;
+        return shortcuts.capture(event) || super.dispatchKeyEvent(event);
     }
 
-    /**
-     * Keys a shortcut may not be made of: the phone's own. They are let through untouched — Back
-     * then leaves the screen, which is how a capture started by mistake ends (the flag is cleared
-     * in {@link #onPause}).
-     */
-    private static boolean belongsToThePhone(int keyCode) {
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_BACK:
-            case KeyEvent.KEYCODE_HOME:
-            case KeyEvent.KEYCODE_APP_SWITCH:
-            case KeyEvent.KEYCODE_POWER:
-            case KeyEvent.KEYCODE_VOLUME_UP:
-            case KeyEvent.KEYCODE_VOLUME_DOWN:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private static int modsOf(KeyEvent event) {
-        int meta = event.getMetaState();
-        return HardwareKeyBindings.modsOf(
-            (meta & KeyEvent.META_SHIFT_ON) != 0,
-            (meta & KeyEvent.META_CTRL_ON) != 0,
-            (meta & KeyEvent.META_ALT_ON) != 0,
-            (meta & KeyEvent.META_META_ON) != 0);
-    }
-
-    private TextView sectionHeader(int textRes) {
+    TextView sectionHeader(int textRes) {
         return SettingsUi.sectionHeader(this, textRes, 28);
     }
 
-    private TextView sectionHint(int textRes) {
+    TextView sectionHint(int textRes) {
         return SettingsUi.sectionHint(this, textRes);
     }
 
-    private LinearLayout.LayoutParams matchWidth() {
+    LinearLayout.LayoutParams matchWidth() {
         return SettingsUi.matchWidth();
     }
 
-    private SharedPreferences prefs() {
+    SharedPreferences prefs() {
         return AppPrefs.view(this);
     }
 
-    private int dp(int value) {
+    int dp(int value) {
         return SettingsUi.dp(this, value);
     }
 

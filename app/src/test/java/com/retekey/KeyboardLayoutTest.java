@@ -28,10 +28,10 @@ public final class KeyboardLayoutTest {
         KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, true),
         KeyboardLayouts.of(KeyboardLayoutId.KO_DUBEOLSIK, false),
         KeyboardLayouts.of(KeyboardLayoutId.KO_DUBEOLSIK, true),
-        KeyboardLayouts.specialChars(),
-        KeyboardLayouts.specialKeys(NumpadMode.NUMBERS),
-        KeyboardLayouts.specialKeys(NumpadMode.ARROWS),
-        KeyboardLayouts.specialKeys(NumpadMode.FUNCTIONS)
+        PageLayouts.specialChars(),
+        PageLayouts.specialKeys(NumpadMode.NUMBERS),
+        PageLayouts.specialKeys(NumpadMode.ARROWS),
+        PageLayouts.specialKeys(NumpadMode.FUNCTIONS)
     );
 
     /**
@@ -76,13 +76,13 @@ public final class KeyboardLayoutTest {
     @Test
     public void everyRowSpansTheSameColumnCount() {
         for (KeyboardLayout layout : ALL) {
-            assertEquals(KeyboardLayouts.COLUMNS, layout.columns());
+            assertEquals(LayoutKeys.COLUMNS, layout.columns());
             for (List<SoftwareKeySpec> row : layout.rows()) {
                 int spanned = 0;
                 for (SoftwareKeySpec key : row) {
                     spanned += key.columnSpan();
                 }
-                assertEquals(layout.id() + " row width", KeyboardLayouts.COLUMNS, spanned);
+                assertEquals(layout.id() + " row width", LayoutKeys.COLUMNS, spanned);
             }
         }
     }
@@ -93,7 +93,7 @@ public final class KeyboardLayoutTest {
             for (List<SoftwareKeySpec> row : layout.rows()) {
                 for (SoftwareKeySpec key : row) {
                     if ("touch.text.space".equals(key.stableKeyId())) {
-                        assertEquals(KeyboardLayouts.SPACE_COLUMN_SPAN, key.columnSpan());
+                        assertEquals(LayoutKeys.SPACE_COLUMN_SPAN, key.columnSpan());
                     } else {
                         assertEquals(
                             key.stableKeyId() + " must be one column",
@@ -221,7 +221,7 @@ public final class KeyboardLayoutTest {
     public void menuAndPattachoteResolveLazilyAndConsistently() {
         KeyboardLayout menu = KeyboardLayouts.of(KeyboardLayoutId.MENU, false);
         assertEquals(KeyboardLayoutId.MENU, menu.id());
-        assertSame(menu, KeyboardLayouts.menu());
+        assertSame(menu, PageLayouts.menu());
         assertSame(menu, KeyboardLayouts.of(KeyboardLayoutId.MENU, true));
 
         KeyboardLayout pattachote = KeyboardLayouts.of(KeyboardLayoutId.TH_PATTACHOTE, false);
@@ -249,10 +249,10 @@ public final class KeyboardLayoutTest {
             assertNotNull(String.valueOf(id), padSpace);
             assertEquals("a pad's space is two columns", 2, padSpace.columnSpan());
         }
-        fullSize.add(KeyboardLayouts.specialChars());
-        fullSize.add(KeyboardLayouts.menu());
+        fullSize.add(PageLayouts.specialChars());
+        fullSize.add(PageLayouts.menu());
         for (NumpadMode mode : NumpadMode.values()) {
-            fullSize.add(KeyboardLayouts.specialKeys(mode));
+            fullSize.add(PageLayouts.specialKeys(mode));
         }
         for (KeyboardLayout layout : fullSize) {
             SoftwareKeySpec space = layout.findById("touch.text.space");
@@ -428,7 +428,7 @@ public final class KeyboardLayoutTest {
     public void hitTestingFollowsTheOrthogonalGrid() {
         KeyboardLayout korean = KeyboardLayouts.of(KeyboardLayoutId.KO_DUBEOLSIK, false);
         int rowHeight = HEIGHT / 4;
-        int columnWidth = WIDTH / KeyboardLayouts.COLUMNS;
+        int columnWidth = WIDTH / LayoutKeys.COLUMNS;
 
         for (int rowIndex = 0; rowIndex < korean.rows().size(); rowIndex++) {
             List<SoftwareKeySpec> row = korean.rows().get(rowIndex);
@@ -454,14 +454,14 @@ public final class KeyboardLayoutTest {
         int bottom = korean.rows().size() - 1;
         float y = HEIGHT - 1;
         int hits = 0;
-        for (int column = 0; column < KeyboardLayouts.COLUMNS; column++) {
+        for (int column = 0; column < LayoutKeys.COLUMNS; column++) {
             float x = korean.columnEdge(column, WIDTH) + 1.0f;
             SoftwareKeySpec key = korean.keyAt(x, y, WIDTH, HEIGHT);
             if ("touch.text.space".equals(key.stableKeyId())) {
                 hits++;
             }
         }
-        assertEquals(KeyboardLayouts.SPACE_COLUMN_SPAN, hits);
+        assertEquals(LayoutKeys.SPACE_COLUMN_SPAN, hits);
         assertEquals(bottom, korean.rows().size() - 1);
     }
 

@@ -1,10 +1,8 @@
 package com.retekey;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.text.InputType;
 import android.util.TypedValue;
 import android.view.DragEvent;
 import android.view.Gravity;
@@ -12,7 +10,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -20,8 +17,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import com.retekey.core.KeyModifier;
-import com.retekey.core.RawKey;
 
 /**
  * The action bar's own settings screen.
@@ -41,8 +36,7 @@ public final class ActionBarSettingsActivity extends Activity {
     private LinearLayout spareList;
     private CheckBox enabledBox;
     private boolean syncingEnabledBox;
-    private AlertDialog activeDialog;
-    private AlertDialog keyPickerDialog;
+    private final BarSlotForms forms = new BarSlotForms(this);
     /** The slot a finger is carrying while a row is dragged to a new place. */
     private Integer draggingIndex;
     /** The row the drop would land on, drawn with a heavy line across its top while dragging. */
@@ -60,10 +54,7 @@ public final class ActionBarSettingsActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        dismissDialog(keyPickerDialog);
-        keyPickerDialog = null;
-        dismissDialog(activeDialog);
-        activeDialog = null;
+        forms.dismiss();
         super.onDestroy();
     }
 
@@ -102,8 +93,8 @@ public final class ActionBarSettingsActivity extends Activity {
 
         LinearLayout adders = new LinearLayout(this);
         adders.setOrientation(LinearLayout.HORIZONTAL);
-        adders.addView(wideButton(R.string.bar_settings_add_text, view -> askForText(null)));
-        adders.addView(wideButton(R.string.bar_settings_add_chord, view -> askForChord(null)));
+        adders.addView(wideButton(R.string.bar_settings_add_text, view -> forms.askForText(null, this::add)));
+        adders.addView(wideButton(R.string.bar_settings_add_chord, view -> forms.askForChord(null, R.string.bar_settings_chord_note, this::add)));
         root.addView(adders, matchWidth());
 
         root.addView(header(R.string.bar_settings_spare));
@@ -348,168 +339,11 @@ public final class ActionBarSettingsActivity extends Activity {
 
     private void edit(BarSlot slot, int index) {
         if (slot.kind() == BarSlot.Kind.TEXT) {
-            askForText(index);
+            forms.askForText(slot, changed -> replace(index, changed));
         } else if (slot.kind() == BarSlot.Kind.CHORD) {
-            askForChord(index);
+            forms.askForChord(slot, R.string.bar_settings_chord_note,
+                changed -> replace(index, changed));
         }
-    }
-
-    // ---- adding a piece of text ----
-
-    private void showActiveDialog(AlertDialog dialog) {
-        dismissDialog(activeDialog);
-        activeDialog = dialog;
-        dialog.setOnDismissListener(d -> {
-            if (activeDialog == dialog) {
-                activeDialog = null;
-            }
-        });
-        dialog.show();
-    }
-
-    private void showKeyPickerDialog(AlertDialog dialog) {
-        dismissDialog(keyPickerDialog);
-        keyPickerDialog = dialog;
-        dialog.setOnDismissListener(d -> {
-            if (keyPickerDialog == dialog) {
-                keyPickerDialog = null;
-            }
-        });
-        dialog.show();
-    }
-
-    private static void dismissDialog(AlertDialog dialog) {
-        if (dialog != null && dialog.isShowing()) {
-            dialog.dismiss();
-        }
-    }
-
-    /** @param index the slot being edited, or null to add a new one */
-    private void askForText(Integer index) {
-        BarSlot existing = index == null ? null : slots().get(index);
-        LinearLayout form = new LinearLayout(this);
-        form.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(16);
-        form.setPadding(pad, pad, pad, 0);
-
-        final EditText text = new EditText(this);
-        text.setHint(R.string.bar_settings_text_hint);
-        text.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        if (existing != null) {
-            text.setText(existing.text());
-        }
-        form.addView(text, matchWidth());
-
-        final EditText label = new EditText(this);
-        label.setHint(R.string.bar_settings_label_hint);
-        label.setInputType(InputType.TYPE_CLASS_TEXT);
-        if (existing != null && existing.customLabel() != null) {
-            label.setText(existing.customLabel());
-        }
-        form.addView(label, matchWidth());
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setTitle(index == null ? R.string.bar_settings_add_text : R.string.bar_settings_edit_text)
-            .setView(form)
-            .setPositiveButton(android.R.string.ok, (d, which) -> {
-                String typed = text.getText().toString();
-                if (typed.isEmpty()) {
-                    return;
-                }
-                BarSlot slot = BarSlot.text(typed, label.getText().toString().trim());
-                if (index == null) {
-                    add(slot);
-                } else {
-                    replace(index, slot);
-                }
-            })
-            .setNegativeButton(android.R.string.cancel, null)
-            .create();
-        showActiveDialog(dialog);
-    }
-
-    // ---- adding a key combination ----
-
-    /** @param index the slot being edited, or null to add a new one */
-    private void askForChord(final Integer index) {
-        BarSlot existing = index == null ? null : slots().get(index);
-        final Set<KeyModifier> modifiers = new LinkedHashSet<>();
-        if (existing != null) {
-            modifiers.addAll(existing.modifiers());
-        }
-
-        LinearLayout form = new LinearLayout(this);
-        form.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(16);
-        form.setPadding(pad, pad, pad, 0);
-
-        LinearLayout modifierRow = new LinearLayout(this);
-        modifierRow.setOrientation(LinearLayout.HORIZONTAL);
-        for (final KeyModifier modifier : KeyModifier.values()) {
-            CheckBox box = new CheckBox(this);
-            box.setText(modifier.name().charAt(0) + modifier.name().substring(1).toLowerCase(
-                java.util.Locale.US));
-            box.setChecked(modifiers.contains(modifier));
-            box.setOnCheckedChangeListener((b, checked) -> {
-                if (checked) {
-                    modifiers.add(modifier);
-                } else {
-                    modifiers.remove(modifier);
-                }
-            });
-            modifierRow.addView(box, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        }
-        form.addView(modifierRow, matchWidth());
-
-        final List<RawKey> keys = BarSlot.chordKeys();
-        final String[] keyNames = new String[keys.size()];
-        for (int i = 0; i < keys.size(); i++) {
-            keyNames[i] = BarSlot.keyName(keys.get(i));
-        }
-        final int[] chosen = {existing != null && existing.key() != null
-            ? keys.indexOf(existing.key()) : keys.indexOf(RawKey.ESCAPE)};
-
-        final Button key = new Button(this);
-        key.setAllCaps(false);
-        key.setText(getString(R.string.bar_settings_key_is, keyNames[Math.max(0, chosen[0])]));
-        key.setOnClickListener(view -> showKeyPickerDialog(new AlertDialog.Builder(this)
-            .setTitle(R.string.bar_settings_pick_key)
-            .setItems(keyNames, (dialog, which) -> {
-                chosen[0] = which;
-                key.setText(getString(R.string.bar_settings_key_is, keyNames[which]));
-            })
-            .create()));
-        form.addView(key, matchWidth());
-
-        final EditText label = new EditText(this);
-        label.setHint(R.string.bar_settings_label_hint);
-        label.setInputType(InputType.TYPE_CLASS_TEXT);
-        if (existing != null && existing.customLabel() != null) {
-            label.setText(existing.customLabel());
-        }
-        form.addView(label, matchWidth());
-
-        form.addView(hint(R.string.bar_settings_chord_note));
-
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setTitle(index == null ? R.string.bar_settings_add_chord : R.string.bar_settings_edit_chord)
-            .setView(form)
-            .setPositiveButton(android.R.string.ok, (d, which) -> {
-                if (chosen[0] < 0) {
-                    return;
-                }
-                BarSlot slot = BarSlot.chord(
-                    keys.get(chosen[0]), modifiers, label.getText().toString().trim());
-                if (index == null) {
-                    add(slot);
-                } else {
-                    replace(index, slot);
-                }
-            })
-            .setNegativeButton(android.R.string.cancel, null)
-            .create();
-        showActiveDialog(dialog);
     }
 
     // ---- storage ----

@@ -20,10 +20,17 @@ import android.widget.Toast;
 public final class ShareTargetActivity extends Activity {
     /** The alias a layout arrives through; the plain entry keeps text and installs nothing. */
     private static final String LAYOUT_DOOR = "com.retekey.InstallLayoutActivity";
+    /** Shared by every opening of this door: that is what keeps the reads few. */
+    private static final LayoutReads READS = new LayoutReads(2);
     private android.app.AlertDialog activeDialog;
+    private LayoutReads.Request reading;
 
     @Override
     protected void onDestroy() {
+        if (reading != null) {
+            reading.cancel();
+            reading = null;
+        }
         if (activeDialog != null) {
             if (activeDialog.isShowing()) {
                 activeDialog.dismiss();
@@ -70,32 +77,41 @@ public final class ShareTargetActivity extends Activity {
             ask(UserLayout.check(shared), shared);
             return;
         }
+        android.net.Uri uri = layoutUri(intent);
+        android.content.pm.ApplicationInfo appInfo = getApplicationInfo();
+        String dataDir = appInfo == null ? null : appInfo.dataDir;
+        if (uri == null
+                || LayoutStreamReader.isOwnPrivateFile(uri.getScheme(), uri.getPath(), dataDir)) {
+            showProblem(R.string.layout_not_read);
+            return;
+        }
         final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                final LayoutStreamReader.Result result = readLayout(intent);
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (isFinishing() || (android.os.Build.VERSION.SDK_INT
-                                >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1
-                                && isDestroyed())) {
-                            return;
-                        }
-                        if (result.status == LayoutStreamReader.Status.TOO_BIG) {
-                            showProblem(R.string.layout_problem_too_big);
-                            return;
-                        }
-                        if (result.status != LayoutStreamReader.Status.OK) {
-                            showProblem(R.string.layout_not_read);
-                            return;
-                        }
-                        ask(UserLayout.check(result.text), result.text);
-                    }
-                });
-            }
-        }, "layout-read").start();
+        reading = READS.start(
+            opener(getApplicationContext().getContentResolver(), uri),
+            MOST_A_LAYOUT_CAN_BE, handler::post, this::onLayoutRead);
+    }
+
+    /** Static, so a provider that never answers holds the address and not this screen. */
+    private static LayoutReads.Opener opener(
+            final android.content.ContentResolver resolver, final android.net.Uri uri) {
+        return () -> resolver.openInputStream(uri);
+    }
+
+    private void onLayoutRead(LayoutStreamReader.Result result) {
+        reading = null;
+        if (isFinishing()) {
+            return;
+        }
+        switch (result.status) {
+            case OK:
+                ask(UserLayout.check(result.text), result.text);
+                return;
+            case TOO_BIG:
+                showProblem(R.string.layout_problem_too_big);
+                return;
+            default:
+                showProblem(R.string.layout_not_read);
+        }
     }
 
     private android.content.Context dialogContext() {
@@ -115,6 +131,12 @@ public final class ShareTargetActivity extends Activity {
         }
         activeDialog = dialog;
         dialog.show();
+        android.widget.Button agree =
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
+        if (agree != null) {
+            // Another app's window laid over the button must not collect the consent (RFC-0018 L6).
+            agree.setFilterTouchesWhenObscured(true);
+        }
     }
 
     private void showProblem(int messageRes) {
@@ -226,33 +248,6 @@ public final class ShareTargetActivity extends Activity {
         }
         return intent.getComponent() != null
             && LAYOUT_DOOR.equals(intent.getComponent().getClassName());
-    }
-
-    private LayoutStreamReader.Result readLayout(Intent intent) {
-        android.net.Uri uri = layoutUri(intent);
-        if (uri == null) {
-            return LayoutStreamReader.Result.unreadable();
-        }
-        android.content.pm.ApplicationInfo appInfo = getApplicationInfo();
-        String dataDir = appInfo == null ? null : appInfo.dataDir;
-        if (LayoutStreamReader.isOwnPrivateFile(uri.getScheme(), uri.getPath(), dataDir)) {
-            return LayoutStreamReader.Result.unreadable();
-        }
-        java.io.InputStream in = null;
-        try {
-            in = getContentResolver().openInputStream(uri);
-            return LayoutStreamReader.read(in, MOST_A_LAYOUT_CAN_BE);
-        } catch (java.io.IOException | RuntimeException e) {
-            return LayoutStreamReader.Result.unreadable();
-        } finally {
-            if (in != null) {
-                try {
-                    in.close();
-                } catch (java.io.IOException ignored) {
-                    // Nothing useful to do about a file that will not close.
-                }
-            }
-        }
     }
 
     private static android.net.Uri layoutUri(Intent intent) {

@@ -1,7 +1,9 @@
 package com.retekey.core;
 
-import java.util.ArrayList;
-import java.util.Arrays;
+import static com.retekey.core.PhoneEdits.addOf;
+import static com.retekey.core.PhoneEdits.replaceVowel;
+import static com.retekey.core.PhoneEdits.replaceWith;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -348,27 +350,5 @@ public final class CheonjiinInterpreter {
             default:
                 return 'u';
         }
-    }
-
-    private static List<SemanticInput> addOf(SemanticInput input) {
-        return Collections.singletonList(input);
-    }
-
-    private static List<SemanticInput> replaceWith(SemanticInput input) {
-        return new ArrayList<>(Arrays.asList(SemanticInput.deleteForCorrection(), input));
-    }
-
-    /**
-     * Swaps the vowel on screen for another. A compound one takes two deletes, because the composer
-     * decomposes it to the simple vowel it grew from before removing anything.
-     */
-    private static List<SemanticInput> replaceVowel(Integer current, int replacement) {
-        List<SemanticInput> edits = new ArrayList<>(3);
-        edits.add(SemanticInput.deleteForCorrection());
-        if (current != null && HangulTables.isCompoundMedial(current)) {
-            edits.add(SemanticInput.deleteForCorrection());
-        }
-        edits.add(SemanticInput.jamo(SemanticJamo.vowel(replacement)));
-        return edits;
     }
 }

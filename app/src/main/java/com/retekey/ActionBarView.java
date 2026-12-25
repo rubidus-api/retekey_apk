@@ -184,21 +184,17 @@ final class ActionBarView extends HorizontalScrollView {
     private final class SlotTouch implements View.OnTouchListener {
         private final BarSlot slot;
         private final TextView view;
-        private final Runnable repeat = new Runnable() {
+        private final PressRepeat repeat = new PressRepeat(new PressRepeat.Scheduler() {
             @Override
-            public void run() {
-                repeated = true;
-                ensurePressStarted();
-                if (listener != null) {
-                    if (slot.kind() == BarSlot.Kind.TEXT) {
-                        listener.onText(slot.text());
-                    } else {
-                        listener.onAction(slot.action());
-                    }
-                }
-                handler.postDelayed(this, Math.max(20, repeatIntervalMs));
+            public void post(Runnable task, long delayMs) {
+                handler.postDelayed(task, delayMs);
             }
-        };
+
+            @Override
+            public void cancel(Runnable task) {
+                handler.removeCallbacks(task);
+            }
+        }, this::repeatOnce);
         private final Runnable latch = new Runnable() {
             @Override
             public void run() {
@@ -229,7 +225,7 @@ final class ActionBarView extends HorizontalScrollView {
                         inside = nowInside;
                         paint(inside);
                         if (!inside) {
-                            handler.removeCallbacks(repeat);
+                            repeat.stop();
                             handler.removeCallbacks(latch);
                         }
                     }
@@ -263,6 +259,19 @@ final class ActionBarView extends HorizontalScrollView {
                     && slot.action().rawKey() != null);
         }
 
+        private void repeatOnce() {
+            repeated = true;
+            ensurePressStarted();
+            if (listener == null) {
+                return;
+            }
+            if (slot.kind() == BarSlot.Kind.TEXT) {
+                listener.onText(slot.text());
+            } else {
+                listener.onAction(slot.action());
+            }
+        }
+
         private void ensurePressStarted() {
             if (repeats() && !pressStarted && listener != null) {
                 pressStarted = true;
@@ -282,14 +291,14 @@ final class ActionBarView extends HorizontalScrollView {
             inside = true;
             paint(true);
             if (repeats()) {
-                handler.postDelayed(repeat, Math.max(50, repeatDelayMs));
+                repeat.start(Math.max(50, repeatDelayMs), Math.max(20, repeatIntervalMs));
             } else if (slot.canLatch() && !latched.contains(slot)) {
                 handler.postDelayed(latch, Math.max(50, repeatDelayMs));
             }
         }
 
         private void release(boolean insideThePress) {
-            handler.removeCallbacks(repeat);
+            repeat.stop();
             handler.removeCallbacks(latch);
             inside = false;
             paint(false);
@@ -307,7 +316,7 @@ final class ActionBarView extends HorizontalScrollView {
         }
 
         void cancelActive() {
-            handler.removeCallbacks(repeat);
+            repeat.stop();
             handler.removeCallbacks(latch);
             inside = false;
             paint(false);

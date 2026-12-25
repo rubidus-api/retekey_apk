@@ -3,11 +3,7 @@ package com.retekey;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Path;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.view.MotionEvent;
@@ -25,8 +21,6 @@ import com.retekey.core.KeyModifier;
 import com.retekey.core.KeyRepeatSettings;
 import com.retekey.core.LatchState;
 import com.retekey.core.ModifierLatches;
-import com.retekey.core.MultiTapCycle;
-import com.retekey.core.NaratgeulInterpreter;
 import com.retekey.core.ProjectKeyEvent;
 import com.retekey.core.RawKey;
 import com.retekey.core.RawKeyPhase;
@@ -40,42 +34,44 @@ public final class ReteKeyboardView extends View {
     }
 
     private static final String PREFS = "retekey_view";
-
     private static final String KEY_LAST_LETTERS = "last_letter_layout";
 
     /** The Tab key's stable id, which the hold latch paints and addresses its events to. */
     private static final String TAB_KEY_ID = "touch.edit.tab";
-    private static final String CAPS_KEY_ID = "touch.key.capslock";
-    /** The space bar, which is drawn as a bar rather than labelled with a word. */
-    private static final String SPACE_KEY_ID = "touch.text.space";
-    /** The key that walks the letter layouts; it is captioned with the one it is showing. */
-    private static final String LAYOUT_TOGGLE_KEY_ID = "touch.layout.toggle";
+    static final String CAPS_KEY_ID = "touch.key.capslock";
 
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final android.graphics.RectF scratchRect = new android.graphics.RectF();
-    private final Path spaceMarkPath = new Path();
+    /** The space bar, which is drawn as a bar rather than labelled with a word. */
+    static final String SPACE_KEY_ID = "touch.text.space";
+
+    /** The key that walks the letter layouts; it is captioned with the one it is showing. */
+    static final String LAYOUT_TOGGLE_KEY_ID = "touch.layout.toggle";
     private final InputSink sink;
-    private final KeyFeedback feedback;
+    final KeyFeedback feedback;
     private final LatchState shiftLayer = new LatchState();
+
     /** Ctrl, Meta and Alt: tap to arm for one key, hold to lock. */
     private final ModifierLatches modifierLatches = new ModifierLatches();
-    private final ModifierCoordinator modifiers =
+
+    final ModifierCoordinator modifiers =
         new ModifierCoordinator(shiftLayer, modifierLatches);
+
     /**
      * Whether Tab is currently latched down. Not an armed modifier: the editor has been sent Tab's
      * down half and has not been sent the up, so as far as it knows a finger is still on the key.
      */
-    private boolean tabHeld;
+    boolean tabHeld;
+
     /**
      * Whether Caps Lock is on, as far as this keyboard knows. The editor owns the real state; this is
      * what the face shows, flipped on every tap of the key so the two stay in step from here.
      */
-    private boolean capsLocked;
+    boolean capsLocked;
+
     /**
      * One finger, and the key it is holding. Typing with two thumbs means two of these at once, so
      * each carries its own long-press and auto-repeat timers rather than sharing the view's.
      */
-    private final class Touch {
+    final class Touch {
         final int pointerId;
         float downX;
         float downY;
@@ -121,51 +117,63 @@ public final class ReteKeyboardView extends View {
         }
     }
 
-    private final android.util.SparseArray<Touch> touches = new android.util.SparseArray<>();
+    final android.util.SparseArray<Touch> touches = new android.util.SparseArray<>();
     private int nextTouchSerial;
+
     /** How many keystrokes have been sent; a held Shift reads it to see whether it was used. */
     private int typedCount;
+
     /** What the syllable being spelled expects next; the service keeps it up to date. */
     private JamoExpectation.Kind expectedJamo = JamoExpectation.Kind.NONE;
+
     // Held-key auto-repeat (space, enter, backspace, arrows, letters …), configured in settings.
     private boolean repeatEnabled = KeyRepeatSettings.DEFAULT_ENABLED;
     private int repeatDelayMs = KeyRepeatSettings.DEFAULT_DELAY_MS;
     private int repeatIntervalMs = KeyRepeatSettings.DEFAULT_INTERVAL_MS;
+
     // Held strongly so the weak listener registration in the preferences survives; it applies
     // settings changes (feedback strengths, height) to a keyboard that is already on screen.
     private final SharedPreferences.OnSharedPreferenceChangeListener prefsListener =
         (changed, key) -> reloadPreferences();
-    private enum Page { LETTERS, SPECIAL_CHARS, SPECIAL_KEYS, MENU }
+
+    enum Page { LETTERS, SPECIAL_CHARS, SPECIAL_KEYS, MENU }
 
     /**
      * Whether the letters page is the remote-desktop page: the chosen physical layout's caps, every
      * key a key event (RemoteDesktopLayouts). Kept across sessions — it is a mode for an app one
      * goes back to, and the menu tile or the page's own RD key turns it off.
      */
-    private boolean remoteDesktopMode;
-    private KeyboardLayoutId remoteDesktopLayout = RemoteDesktopLayouts.DEFAULT;
+    boolean remoteDesktopMode;
+    KeyboardLayoutId remoteDesktopLayout = RemoteDesktopLayouts.DEFAULT;
+
     /** The remote layouts chosen for the orientation last read, and what they were parsed from. */
     private java.util.List<KeyboardLayoutId> remoteDesktopList;
     private String remoteDesktopListSource;
+
     /** A screenshot of one remote layout, not the user's list. */
-    private boolean remoteDesktopPreview;
+    boolean remoteDesktopPreview;
 
     /** What the 12-key pages' own cells show: Hangul, digits, or the cursor cluster. */
-    private PhoneOverlay phoneOverlay = PhoneOverlay.NONE;
-    /** Whether a code point is being typed, in which case the keys are the hex pad. */
-    private boolean unicodeEntry;
-    /** What the pad's top strip reads: the digits so far and the character they name. */
-    private String unicodePreview = "U+";
-    /** A layout handed in whole for pictures (ScreenshotActivity's five-row proof); null in real use. */
-    private KeyboardLayout previewLayout;
-    /** Whether what is being echoed was chosen from a hold rather than typed by a plain press. */
-    private boolean flashFromChoice;
-    /** Whether the echo box is drawn at all, and how much of the keyboard shows through it. */
-    private boolean echoBoxEnabled = EchoBoxSettings.DEFAULT_ENABLED;
-    /** Nothing drawn for a moment and taken away: no flash, press shade or echo (issue #15). */
-    private boolean still;
-    private int echoBoxOpacity = EchoBoxSettings.DEFAULT_OPACITY;
+    PhoneOverlay phoneOverlay = PhoneOverlay.NONE;
 
+    /** Whether a code point is being typed, in which case the keys are the hex pad. */
+    boolean unicodeEntry;
+
+    /** What the pad's top strip reads: the digits so far and the character they name. */
+    String unicodePreview = "U+";
+
+    /** A layout handed in whole for pictures (ScreenshotActivity's numbers-row proof); null in real use. */
+    KeyboardLayout previewLayout;
+
+    /** Whether what is being echoed was chosen from a hold rather than typed by a plain press. */
+    boolean flashFromChoice;
+
+    /** Whether the echo box is drawn at all, and how much of the keyboard shows through it. */
+    boolean echoBoxEnabled = EchoBoxSettings.DEFAULT_ENABLED;
+
+    /** Nothing drawn for a moment and taken away: no flash, press shade or echo (issue #15). */
+    boolean still;
+    int echoBoxOpacity = EchoBoxSettings.DEFAULT_OPACITY;
 
     /**
      * How far a finger must go for a drag to be a drag. Kept small so the letter arrives at once —
@@ -178,29 +186,17 @@ public final class ReteKeyboardView extends View {
 
     /** How far past a key's edge a finger drifts before the press becomes the neighbour's (dp). */
     private static final float RETARGET_DP = 16.0f;
+
     /** The shortest hold that types a key's alternate rather than its letter. */
     private static final int ALTERNATE_HOLD_MS = 520;
-    /**
-     * How long a 12-key run waits before the next press of the same key starts a new letter rather
-     * than cycling. A phone does the same, and it is what lets 삶 be followed by ㅇ — the key that
-     * typed the ㅁ before it.
-     */
-    private static final int MULTI_TAP_TIMEOUT_MS = 800;
 
-    private static final float KEY_RADIUS_DP = 5.0f;
-    private static final float KEY_SHADOW_DP = 2.0f;
-
-    /** The gap on each side of a key that the keyboard always had, which labels are sized for. */
-    private final int baseKeyGapPx;
-    /** The gap while this orientation's setting is untouched ({@link KeyGapSettings}). */
-    private int usualKeyGapPx;
-    /** The gap this orientation is set to, in percent of one cell, or {@code UNSET}. */
-    private int keyGapPercent = KeyGapSettings.UNSET;
     /** Whether a digit row (1–0) sits above the letter rows in this orientation. */
-    private boolean numberRowEnabled = NumberRowSettings.DEFAULT_ENABLED;
+    boolean numberRowEnabled = NumberRowSettings.DEFAULT_ENABLED;
+
     /** How far a finger may wander before it is judged to have left its key. */
     private final int touchSlopPx;
     private final int flickDistancePx;
+
     /**
      * How far past a key's edge a finger has to travel before the press becomes the neighbour's.
      *
@@ -211,56 +207,52 @@ public final class ReteKeyboardView extends View {
      * movement and still works; it just has to mean it.
      */
     private final int retargetPx;
-    private final int keyRadiusPx;
-    private final int keyShadowPx;
+    KeyboardLayoutId letterLayoutId = KeyboardLayoutId.KO_DUBEOLSIK;
 
-    private KeyboardLayoutId letterLayoutId = KeyboardLayoutId.KO_DUBEOLSIK;
     /** Whether the editor now focused takes numbers, in which case the keypad is what is shown. */
     private boolean numericField;
-    private Page page = Page.LETTERS;
-    private NumpadMode numpadMode = NumpadMode.NUMBERS;
+    Page page = Page.LETTERS;
+    NumpadMode numpadMode = NumpadMode.NUMBERS;
 
     /** Invoked when the 설정 tile is tapped; the host service opens the settings screen. */
     private Runnable onOpenSettings;
+
     /** Invoked with an editor context-menu id (copy/paste/undo) for the host to perform. */
     private Fn.IntConsumer onEditCommand;
+
     /** Invoked when the 날짜 tile is tapped; the host inserts the current date and time. */
     private Runnable onInsertDate;
+
     /** Invoked when the 키보드전환 tile is tapped; the host opens the input-method picker. */
     private Runnable onSwitchIme;
+
     /** Invoked when the 키보드관리 tile is tapped; the host opens the enable-keyboards screen. */
     private Runnable onManageIme;
+
     /** Invoked when the 한자 key is tapped; the host converts the reading to Hanja. */
     private Runnable onHanja;
     private Runnable onUnicodeInput;
     private Runnable onNotepad;
     private Runnable onClipboard;
+    private Fn.Consumer<BarSlot> onHoldSlot;
     private Runnable onIpaFind;
     private Runnable onIpaChart;
     private Runnable onFloatingToggle;
     private Runnable onThemeCycle;
     private Runnable onKanaModifier;
     private Fn.Consumer<KeyboardLayoutId> onLayoutChanged;
-    private final CheonjiinInterpreter cheonjiin = new CheonjiinInterpreter();
-    private final NaratgeulInterpreter naratgeul = new NaratgeulInterpreter();
-    /** Ends the 12-key multi-tap grouping after a pause, without ending the syllable. */
-    private final Runnable endMultiTap = () -> {
-        cheonjiin.endMultiTap();
-        endCycleRun();
-    };
-    /** The cycling key a run of taps is currently inside, and how far through it that run is. */
-    private String cycleKeyId;
-    private int cycleIndex = -1;
+
     /** User-adjustable multiplier on the base keyboard height, persisted across sessions. */
     private static final long FLASH_MS = 180;
-    private static final float FLASH_MAX_ALPHA = 150.0f;
-    private boolean flashing;
-    private String flashLabel;
+    boolean flashing;
+    String flashLabel;
+
     private final Runnable onFlashElapsed = () -> {
         flashing = false;
         flashLabel = null;
         invalidate();
     };
+
     /**
      * The height multiplier for the orientation being drawn. NaN until it is first needed: the
      * default depends on the screen and on how many rows the layout has, neither of which the
@@ -268,26 +260,19 @@ public final class ReteKeyboardView extends View {
      */
     /** The height in percent of the screen; 0 until the first read resolves it. */
     private int heightPercent;
-    // The unpressed keyboard is rendered once into this bitmap and reused until the layout changes.
-    private Bitmap baseBitmap;
-    private String baseSignature;
-    // Colours resolved to the current light/dark (and Material You) theme; refreshed on rebuild.
-    private KeyboardPalette palette;
     private Object accessibilityProvider;
+    final KeyboardRenderer renderer = new KeyboardRenderer(this);
+    private final PhoneTyping phoneTyping = new PhoneTyping(this);
 
     public ReteKeyboardView(Context context, InputSink sink) {
         super(context);
         this.sink = Objects.requireNonNull(sink, "sink");
         float density = context.getResources().getDisplayMetrics().density;
-        this.baseKeyGapPx = KeyGapSettings.usualPx(KeyGapSettings.LEGACY_DEFAULT_PERCENT, density);
-        loadKeyGap();
         numberRowEnabled = readNumberRow();
+        KeyboardLayouts.setNumberRowHolds(AppPrefs.numberRowHolds(prefs()));
         this.touchSlopPx = ViewConfiguration.get(context).getScaledTouchSlop();
         this.flickDistancePx = Math.max(touchSlopPx, Math.round(FLICK_DP * density));
         this.retargetPx = Math.max(touchSlopPx, Math.round(RETARGET_DP * density));
-        this.keyRadiusPx = Math.round(KEY_RADIUS_DP * density);
-        this.keyShadowPx = Math.round(KEY_SHADOW_DP * density);
-        this.palette = KeyboardPalette.resolve(context);
         setFocusable(true);
         setFocusableInTouchMode(true);
         setClickable(true);
@@ -376,7 +361,7 @@ public final class ReteKeyboardView extends View {
     private String cachedLetterOrderSource;
 
     /** The layouts the globe key walks, as the user ordered them in settings. */
-    private java.util.List<KeyboardLayoutId> letterOrder() {
+    java.util.List<KeyboardLayoutId> letterOrder() {
         ScreenOrientation orient = orientation();
         String stored = OrientedPrefs.getString(prefs(), LetterLayouts.KEY_ORDER, orient, null);
         String source = orient + "|" + stored;
@@ -421,9 +406,7 @@ public final class ReteKeyboardView extends View {
         cachedLetterOrder = null;
         cachedLetterOrderSource = null;
         java.util.List<KeyboardLayoutId> order = letterOrder();
-        if (!order.contains(letterLayoutId)) {
-            letterLayoutId = LetterLayouts.firstOf(order);
-        }
+        letterLayoutId = LetterLayouts.landing(order, letterLayoutId, numericField);
         // The page is being rebuilt under whatever fingers are on it: the key one of them is
         // holding may not be there afterwards. Their timers go, and a modifier one of them armed
         // is taken back rather than left for the next page (review R11/W6).
@@ -446,7 +429,7 @@ public final class ReteKeyboardView extends View {
         return LetterLayouts.firstOf(order);
     }
 
-    private SharedPreferences prefs() {
+    SharedPreferences prefs() {
         return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
@@ -521,7 +504,7 @@ public final class ReteKeyboardView extends View {
         if (unicodeEntry) {
             // While a code point is being typed the keys are the digits it is made of; anything
             // else would be a key that cannot be pressed for the thing on screen.
-            return KeyboardLayouts.unicodeEntry();
+            return PageLayouts.unicodeEntry();
         }
         switch (page) {
             case SPECIAL_CHARS:
@@ -529,9 +512,9 @@ public final class ReteKeyboardView extends View {
                 return KeyboardLayouts.of(KeyboardLayoutId.SPECIAL_CHARS, false,
                     numberRowEnabled && !remoteDesktopMode);
             case SPECIAL_KEYS:
-                return KeyboardLayouts.specialKeys(numpadMode);
+                return PageLayouts.specialKeys(numpadMode);
             case MENU:
-                return KeyboardLayouts.menu();
+                return PageLayouts.menu();
             default:
                 if (remoteDesktopMode) {
                     return KeyboardLayouts.remoteDesktop(
@@ -542,7 +525,7 @@ public final class ReteKeyboardView extends View {
                     && (letterLayoutId == KeyboardLayoutId.KO_CHEONJIIN
                         || letterLayoutId == KeyboardLayoutId.KO_NARATGEUL
                         || letterLayoutId == KeyboardLayoutId.JA_FLICK)) {
-                    return KeyboardLayouts.phone(
+                    return PhoneLayouts.phone(
                         letterLayoutId, phoneOverlay, modifiers.shiftActive());
                 }
                 return KeyboardLayouts.of(
@@ -562,14 +545,11 @@ public final class ReteKeyboardView extends View {
     protected void onDetachedFromWindow() {
         prefs().unregisterOnSharedPreferenceChangeListener(prefsListener);
         cancelAllTouches();
-        removeCallbacks(endMultiTap);
+        removeCallbacks(phoneTyping.endMultiTap);
         removeCallbacks(onFlashElapsed);
         flashing = false;
         flashLabel = null;
-        if (baseBitmap != null) {
-            baseBitmap.recycle();
-            baseBitmap = null;
-        }
+        renderer.letGoOfBitmap();
         feedback.release();
         super.onDetachedFromWindow();
     }
@@ -579,7 +559,6 @@ public final class ReteKeyboardView extends View {
         cachedLetterOrder = null;
         cachedLetterOrderSource = null;
         // Read here, when a preference changes, not on every frame (RFC-0014 F15).
-        themeSignature = ScreenTheme.mode(getContext()) + "|" + ScreenTheme.monochrome(getContext());
         feedback.reload(prefs());
         repeatEnabled = prefs().getBoolean(
             KeyRepeatSettings.KEY_ENABLED, KeyRepeatSettings.DEFAULT_ENABLED);
@@ -592,12 +571,17 @@ public final class ReteKeyboardView extends View {
             KeyRepeatSettings.KEY_DELAY_MS, KeyRepeatSettings.DEFAULT_DELAY_MS));
         repeatIntervalMs = KeyRepeatSettings.clampInterval(prefs().getInt(
             KeyRepeatSettings.KEY_INTERVAL_MS, KeyRepeatSettings.DEFAULT_INTERVAL_MS));
-        loadKeyGap();
+        renderer.reloadPreferences();
         boolean nextNumberRow = readNumberRow();
         if (nextNumberRow != numberRowEnabled) {
             cancelAllTouches();
         }
         numberRowEnabled = nextNumberRow;
+        int row = KeyboardLayouts.numberRowRevision();
+        KeyboardLayouts.setNumberRowHolds(AppPrefs.numberRowHolds(prefs()));
+        if (row != KeyboardLayouts.numberRowRevision()) {
+            cancelAllTouches();
+        }
         boolean nextRemoteMode = prefs().getBoolean(RemoteDesktopLayouts.PREF_MODE, false);
         KeyboardLayoutId nextRemoteLayout = remoteDesktopLayout;
         if (!remoteDesktopPreview) {
@@ -667,7 +651,7 @@ public final class ReteKeyboardView extends View {
      * strip. It is echoed in the choosing colour rather than the pressing one, so a hold that
      * lands on the wrong alternate is visible as such at a glance (owner's request, 2026-09-18).
      */
-    private void flashChoice(SoftwareKeySpec key, String typed) {
+    void flashChoice(SoftwareKeySpec key, String typed) {
         flashKeyboard(key, typed, true);
     }
 
@@ -732,372 +716,12 @@ public final class ReteKeyboardView extends View {
         }
         // The unpressed keyboard (raised keys and labels) is cached to a bitmap and only rebuilt
         // when the layout, highlight state, or size changes; a key press just tints one key.
-        ensureBaseBitmap(width, height);
-        canvas.drawBitmap(baseBitmap, 0.0f, 0.0f, null);
-        drawPressFeedback(canvas, width, height);
-        drawFlickGuides(canvas, width, height);
-        drawHoldPickers(canvas, width, height);
-        drawFlash(canvas, width, height);
-        drawEchoBox(canvas, width, height);
-    }
-
-    /**
-     * The keystroke blink: the gaps between the keys light up, and the keys themselves do not, so
-     * the grid flashes as a lattice around what you are reading rather than washing over it.
-     */
-    private void drawFlash(Canvas canvas, int width, int height) {
-        if (!flashing) {
-            return;
-        }
-        int tint = palette.keyAccent;
-        paint.setColor(Color.argb(
-            Math.round(feedback.visualIntensity() * FLASH_MAX_ALPHA),
-            Color.red(tint), Color.green(tint), Color.blue(tint)));
-        KeyboardLayout layout = layout();
-        List<List<SoftwareKeySpec>> rows = layout.rows();
-        int saved = canvas.save();
-        for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
-            List<SoftwareKeySpec> keys = rows.get(rowIndex);
-            int top = layout.rowEdge(rowIndex, height);
-            int bottom = layout.rowEdge(rowIndex + 1, height);
-            for (int keyIndex = 0; keyIndex < keys.size(); keyIndex++) {
-                SoftwareKeySpec key = keys.get(keyIndex);
-                int startColumn = layout.startColumn(rowIndex, keyIndex);
-                int left = layout.columnEdge(startColumn, width);
-                int right = layout.columnEdge(startColumn + key.columnSpan(), width);
-                // Cut each key face out of the wash; what is left is exactly the gaps.
-                int gap = gapFor(left, top, right, bottom);
-                Compat.clipOut(canvas, left + gap, top + gap, right - gap, bottom - gap);
-            }
-        }
-        canvas.drawRect(0.0f, 0.0f, width, height, paint);
-        canvas.restoreToCount(saved);
-    }
-
-    /**
-     * Shows the character that was just typed, large and in a box over the keyboard, for as long as
-     * the blink lasts. A finger covers the key it pressed; this puts the result somewhere it can
-     * actually be read.
-     */
-    private void drawEchoBox(Canvas canvas, int width, int height) {
-        if (!flashing || flashLabel == null || !echoBoxEnabled) {
-            return;
-        }
-        float boxHeight = Math.min(height * 0.38f, dp(72));
-        float textSize = boxHeight * 0.62f;
-        paint.setTextSize(textSize);
-        paint.setTextAlign(Paint.Align.CENTER);
-        float boxWidth = Math.max(boxHeight, paint.measureText(flashLabel) + dp(28));
-        float centerX = width * 0.5f;
-        // Along the top edge, away from the rows the hand is usually over.
-        float top = dp(6);
-        float left = centerX - boxWidth * 0.5f;
-        float radius = dp(10);
-
-        int face = flashFromChoice ? palette.choiceAccent : palette.keyAccent;
-        paint.setColor(EchoBoxSettings.withOpacity(face, echoBoxOpacity));
-        Compat.drawRoundRect(
-            canvas, scratchRect, left, top, left + boxWidth, top + boxHeight, radius, paint);
-        paint.setColor(EchoBoxSettings.inkWithOpacity(palette.inkOn(face), echoBoxOpacity));
-        canvas.drawText(
-            flashLabel, centerX, top + boxHeight * 0.5f - (paint.descent() + paint.ascent()) / 2.0f,
-            paint);
+        renderer.draw(canvas, width, height);
     }
 
     /** Which way the device is held; the height and the layouts on offer depend on it. */
-    private ScreenOrientation orientation() {
+    ScreenOrientation orientation() {
         return OrientedPrefs.current(getContext());
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    /** Tints each held key for a colour-change press feedback, one per finger on the keyboard. */
-    private void drawPressFeedback(Canvas canvas, int width, int height) {
-        if (touches.size() == 0 || feedback.visualIntensity() <= 0.0f || still) {
-            return;
-        }
-        KeyboardLayout layout = layout();
-        String grid = gridSignature();
-        for (int i = 0; i < touches.size(); i++) {
-            Touch touch = touches.valueAt(i);
-            if (!touch.grid.equals(grid) || touch.row >= layout.rows().size()) {
-                continue;
-            }
-            List<SoftwareKeySpec> row = layout.rows().get(touch.row);
-            if (touch.key >= row.size()) {
-                continue;
-            }
-            SoftwareKeySpec key = row.get(touch.key);
-            int top = layout.rowEdge(touch.row, height);
-            int bottom = layout.rowEdge(touch.row + 1, height);
-            int startColumn = layout.startColumn(touch.row, touch.key);
-            int left = layout.columnEdge(startColumn, width);
-            int right = layout.columnEdge(startColumn + key.columnSpan(), width);
-            // Redraw the whole key in its pressed shade: the face lifts toward white and a little
-            // toward the accent, and the label is painted again on top of it, so the key reads as
-            // brighter rather than as covered over.
-            drawKey(canvas, key, left, top, right, bottom,
-                KeyPressTint.pressed(keyFillColor(key), palette.pressTint));
-        }
-    }
-
-    /**
-     * The guide a held 천지인 key raises: the four letters around it and, in the middle, the digit
-     * it holds. The way the finger has gone is lit, so what will be typed on release is the one
-     * under it — and a quick drag shows the same thing with its choice already made.
-     */
-    private void drawFlickGuides(Canvas canvas, int width, int height) {
-        KeyboardLayout layout = layout();
-        String grid = gridSignature();
-        for (int i = 0; i < touches.size(); i++) {
-            Touch touch = touches.valueAt(i);
-            if (!touch.guideOpen || !touch.grid.equals(grid)
-                    || touch.row >= layout.rows().size()) {
-                continue;
-            }
-            List<SoftwareKeySpec> row = layout.rows().get(touch.row);
-            if (touch.key >= row.size()) {
-                continue;
-            }
-            SoftwareKeySpec key = row.get(touch.key);
-            CheonjiinInterpreter.Key phoneKey = phoneKeyOf(key);
-            KanaFlick.Key kanaKey = KanaFlick.of(key);
-            if (phoneKey == null && kanaKey == null && !key.hasFlicks()) {
-                continue;
-            }
-            int startColumn = layout.startColumn(touch.row, touch.key);
-            float cellLeft = layout.columnEdge(startColumn, width);
-            float cellRight = layout.columnEdge(startColumn + key.columnSpan(), width);
-            float cellTop = layout.rowEdge(touch.row, height);
-            float cellBottom = layout.rowEdge(touch.row + 1, height);
-            float box = Math.min(cellRight - cellLeft, cellBottom - cellTop) * 0.78f;
-            float step = box * 1.04f;
-            // Centred on the key, then nudged back inside the keyboard when it would hang off.
-            float centreX = Math.min(Math.max((cellLeft + cellRight) * 0.5f, step + box * 0.5f),
-                width - step - box * 0.5f);
-            float centreY = Math.min(Math.max((cellTop + cellBottom) * 0.5f, step + box * 0.5f),
-                height - step - box * 0.5f);
-
-            drawGuideCell(canvas, centreX, centreY, box,
-                KeyHoldPolicy.guideCentre(key),
-                touch.guideDirection == null);
-            drawGuideCell(canvas, centreX - step, centreY, box,
-                guideLabel(key, phoneKey, kanaKey, CheonjiinInterpreter.Flick.LEFT),
-                touch.guideDirection == CheonjiinInterpreter.Flick.LEFT);
-            drawGuideCell(canvas, centreX + step, centreY, box,
-                guideLabel(key, phoneKey, kanaKey, CheonjiinInterpreter.Flick.RIGHT),
-                touch.guideDirection == CheonjiinInterpreter.Flick.RIGHT);
-            drawGuideCell(canvas, centreX, centreY - step, box,
-                guideLabel(key, phoneKey, kanaKey, CheonjiinInterpreter.Flick.UP),
-                touch.guideDirection == CheonjiinInterpreter.Flick.UP);
-            drawGuideCell(canvas, centreX, centreY + step, box,
-                guideLabel(key, phoneKey, kanaKey, CheonjiinInterpreter.Flick.DOWN),
-                touch.guideDirection == CheonjiinInterpreter.Flick.DOWN);
-        }
-    }
-
-    /**
-     * The strip a held key with several alternates raises — see {@link HoldPicker} for where it
-     * goes. Each candidate is drawn in its own column on the strip's row, the one under the finger
-     * lit; the strip is painted over the keys there, the way the 천지인 guide is.
-     */
-    private void drawHoldPickers(Canvas canvas, int width, int height) {
-        KeyboardLayout layout = layout();
-        String grid = gridSignature();
-        for (int i = 0; i < touches.size(); i++) {
-            Touch touch = touches.valueAt(i);
-            HoldPicker picker = touch.picker;
-            if (picker == null || !touch.grid.equals(grid)
-                    || touch.row >= layout.rows().size()) {
-                continue;
-            }
-            List<SoftwareKeySpec> row = layout.rows().get(touch.row);
-            if (touch.key >= row.size()) {
-                continue;
-            }
-            List<String> candidates = pickerCandidates(touch, row.get(touch.key));
-            float cellTop = layout.rowEdge(picker.stripRow, height);
-            float cellBottom = layout.rowEdge(picker.stripRow + 1, height);
-            for (int index = 0; index < picker.count && index < candidates.size(); index++) {
-                int column = picker.columnOf(index);
-                float cellLeft = layout.columnEdge(column, width);
-                float cellRight = layout.columnEdge(column + 1, width);
-                float box = Math.min(cellRight - cellLeft, cellBottom - cellTop) * 0.92f;
-                drawGuideCell(canvas, (cellLeft + cellRight) * 0.5f, (cellTop + cellBottom) * 0.5f,
-                    box, candidates.get(index), index == touch.pickerIndex);
-            }
-        }
-    }
-
-    /** What a finger's strip offers: the key's alternates, or the preview's made-up list. */
-    private List<String> pickerCandidates(Touch touch, SoftwareKeySpec key) {
-        return touch.pickerPreview != null ? touch.pickerPreview : key.longPressTexts();
-    }
-
-    /** What a guide cell shows for whichever kind of flicking key is held. */
-    private static String guideLabel(SoftwareKeySpec key, CheonjiinInterpreter.Key phoneKey,
-            KanaFlick.Key kanaKey, CheonjiinInterpreter.Flick direction) {
-        if (key.hasFlicks()) {
-            return visibleFlickText(key.flickText(direction));
-        }
-        if (kanaKey != null) {
-            return KanaFlick.flick(kanaKey, direction);
-        }
-        return CheonjiinInterpreter.flickLabel(phoneKey, direction);
-    }
-
-    private void drawGuideCell(
-            Canvas canvas, float centreX, float centreY, float box, String label, boolean aimed) {
-        if (label == null) {
-            return;
-        }
-        float half = box * 0.5f;
-        float radius = box * 0.18f;
-        // Choosing has its own colour: the one under the finger in it, the rest tinted with it,
-        // so the strip reads as a choice being made rather than as more pressed keys.
-        int fill = aimed
-            ? palette.choiceAccent
-            : palette.choiceSoft;
-        drawKeyShape(canvas, centreX - half, centreY - half, centreX + half, centreY + half,
-            radius, fill);
-        paint.setColor(palette.inkOn(fill));
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(box * 0.5f);
-        canvas.drawText(directionForDisplay(label), centreX,
-            centreY - (paint.descent() + paint.ascent()) / 2.0f, paint);
-    }
-
-    private void ensureBaseBitmap(int width, int height) {
-        String signature = layoutSignature();
-        if (baseBitmap != null && signature.equals(baseSignature)
-            && baseBitmap.getWidth() == width && baseBitmap.getHeight() == height) {
-            return;
-        }
-        if (baseBitmap != null) {
-            baseBitmap.recycle();
-        }
-        // The cached keyboard is opaque — it starts with a solid background fill — so it needs no
-        // alpha channel, and RGB_565 halves what the cache costs. On a tablet that is megabytes.
-        baseBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565);
-        palette = KeyboardPalette.resolve(getContext());
-        Canvas cache = new Canvas(baseBitmap);
-        cache.drawColor(palette.background);
-        paint.setTextAlign(Paint.Align.CENTER);
-        KeyboardLayout layout = layout();
-        List<List<SoftwareKeySpec>> rows = layout.rows();
-        for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
-            List<SoftwareKeySpec> keys = rows.get(rowIndex);
-            int top = layout.rowEdge(rowIndex, height);
-            int bottom = layout.rowEdge(rowIndex + 1, height);
-            for (int keyIndex = 0; keyIndex < keys.size(); keyIndex++) {
-                SoftwareKeySpec key = keys.get(keyIndex);
-                int startColumn = layout.startColumn(rowIndex, keyIndex);
-                int left = layout.columnEdge(startColumn, width);
-                int right = layout.columnEdge(startColumn + key.columnSpan(), width);
-                drawKey(cache, key, left, top, right, bottom);
-            }
-        }
-        baseSignature = signature;
-    }
-
-    /** The stored theme mode and monochrome switch, refreshed by {@link #reloadPreferences}. */
-    private String themeSignature = "";
-
-    /** Identifies what the cached bitmap depends on, so it is reused until one of these changes. */
-    private String layoutSignature() {
-        return page + "|" + letterLayoutId + "|" + nextLayoutCaption() + "|" + numpadMode
-            + "|" + phoneOverlay + "|" + unicodeEntry + "|" + unicodePreview
-            + "|" + remoteDesktopMode + "|" + remoteDesktopLayout
-            + "|" + UserLayouts.revision() + "|" + (previewLayout != null)
-            + "|" + modifiers.signature() + "|" + tabHeld + "|" + capsLocked + "|"
-            + KeyboardPalette.isNight(getContext()) + "|" + themeSignature
-            + "|" + keyGapPercent + "|" + usualKeyGapPx + "|" + numberRowEnabled;
-    }
-
-    /**
-     * What the layout-walking key says: an arrow and the layout it would land you on. The layout
-     * in use is already legible on the keys themselves; what the key has to answer is "and if I
-     * press you?".
-     *
-     * <p>The answer is not the same on every page. From the letters the key walks to the next
-     * layout; from the symbols, keypad or menu pages the same key is the way back, and it returns
-     * the layout you left rather than advancing past it. Naming the next one there was a caption
-     * for a press that never happens — the key was right and the label was wrong.
-     */
-    private String nextLayoutCaption() {
-        if (remoteDesktopMode) {
-            java.util.List<KeyboardLayoutId> list = remoteDesktopList();
-            KeyboardLayoutId now = RemoteDesktopLayouts.current(list, remoteDesktopLayout);
-            return LetterLayouts.keyCapName(page == Page.LETTERS
-                    ? RemoteDesktopLayouts.next(list, now) : now)
-                .toUpperCase(java.util.Locale.ROOT);
-        }
-        KeyboardLayoutId destination = page == Page.LETTERS
-            ? LetterLayouts.next(letterOrder(), letterLayoutId)
-            : letterLayoutId;
-        // Every cap is three letters now, shown in bold capitals with no arrow (owner's choice,
-        // 2026-08-29) — the weight and the case are the arrow.
-        return LetterLayouts.keyCapName(destination).toUpperCase(java.util.Locale.ROOT);
-    }
-
-    /**
-     * A hint or guide character, shaped in the direction of the layout it sits on. The
-     * guillemets « » are bidi-mirrored characters: the glyph the user will *see in their text*
-     * depends on the text's direction, so the key cap must preview them in that same direction —
-     * an RTL layout's cap in an RTL context (the » that renders as « in Persian text shows « on
-     * the cap too), an LTR layout's in an LTR context (French « stays «). v0.1.148 pinned
-     * everything to LTR, which made the Persian caps show the opposite of what typing produces
-     * (issue #4, second report, 2026-08-31). The prefix mark is zero-width and display-only —
-     * the committed text is untouched.
-     */
-    private String directionForDisplay(String text) {
-        if (text == null || text.isEmpty()) {
-            return text;
-        }
-        return (rtlLayout(layout().id()) ? "\u200f" : "\u200e") + text;
-    }
-
-    /** The layouts that write right to left; their caps preview characters in that direction. */
-    private static boolean rtlLayout(KeyboardLayoutId id) {
-        switch (id) {
-            case FA_ISIRI:
-            case AR_101:
-            case UR_PHONETIC:
-            case HE_STANDARD:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    /** The text to paint for a key: its label, or a word when the device has no glyph for it. */
-    private String labelOf(SoftwareKeySpec key) {
-        if (KeyboardLayouts.UNICODE_DISPLAY_ID.equals(key.stableKeyId())) {
-            return unicodePreview;
-        }
-        if (LAYOUT_TOGGLE_KEY_ID.equals(key.stableKeyId())) {
-            return nextLayoutCaption();
-        }
-        return LegacyGlyphs.label(key.label(), android.os.Build.VERSION.SDK_INT);
-    }
-
-    /** The gap this key can afford: the setting, less on a key too small to give that much. */
-    private int gapFor(int left, int top, int right, int bottom) {
-        return KeyGapSettings.fit(keyGapPx(), right - left, bottom - top);
-    }
-
-    /**
-     * The gap on each side of a key face for the layout now showing, as set. A set percentage is
-     * of one cell of this layout at this width, so a ten-column page and a five-column pad given
-     * the same number get the same proportions rather than the same pixels.
-     */
-    int keyGapPx() {
-        if (keyGapPercent == KeyGapSettings.UNSET) {
-            return usualKeyGapPx;
-        }
-        return KeyGapSettings.sidePx(keyGapPercent, layout().columnEdge(1, getWidth()));
     }
 
     private boolean readNumberRow() {
@@ -1105,186 +729,31 @@ public final class ReteKeyboardView extends View {
             prefs(), NumberRowSettings.PREF_KEY, orientation(), NumberRowSettings.DEFAULT_ENABLED);
     }
 
-    /** Reads the gap set for the orientation the keyboard is in, in whichever unit it was set. */
-    private void loadKeyGap() {
-        int percent = OrientedPrefs.getInt(
-            prefs(), KeyGapSettings.KEY_CELL_PERCENT, orientation(), KeyGapSettings.UNSET);
-        keyGapPercent = percent < 0 ? KeyGapSettings.UNSET : KeyGapSettings.clamp(percent);
-        usualKeyGapPx = KeyGapSettings.usualPx(
-            OrientedPrefs.getInt(prefs(), KeyGapSettings.LEGACY_KEY_PERCENT, orientation(),
-                KeyGapSettings.LEGACY_DEFAULT_PERCENT),
-            getResources().getDisplayMetrics().density);
-    }
-
-    /** Draws one raised, rounded key with its label and long-press hint into the cache canvas. */
-    private void drawKey(Canvas canvas, SoftwareKeySpec key,
-            int left, int top, int right, int bottom) {
-        drawKey(canvas, key, left, top, right, bottom, keyFillColor(key));
-    }
-
-    /**
-     * A key's body. Ordinarily a face raised on a darker lip just below it; in the monochrome
-     * palette an outline in the ink colour round a face in the paper colour, the way an e-reader
-     * draws its own keys — a lip needs a second shade, and E-Ink has few to spare.
-     */
-    private void drawKeyShape(Canvas canvas, float l, float t, float r, float b, float radius,
-            int fill) {
-        paint.setColor(palette.keyShadow);
-        if (palette.outlined) {
-            float edge = Math.max(1.0f, keyShadowPx * 0.5f);
-            Compat.drawRoundRect(canvas, scratchRect, l, t, r, b, radius, paint);
-            paint.setColor(fill);
-            Compat.drawRoundRect(canvas, scratchRect, l + edge, t + edge, r - edge, b - edge,
-                Math.max(0.0f, radius - edge), paint);
-            return;
-        }
-        Compat.drawRoundRect(
-            canvas, scratchRect, l, t + keyShadowPx, r, b + keyShadowPx, radius, paint);
-        paint.setColor(fill);
-        Compat.drawRoundRect(canvas, scratchRect, l, t, r, b, radius, paint);
-    }
-
-    /**
-     * One key, in the given face colour. The colour is a parameter so a pressed key can be redrawn
-     * whole — face, label and corner mark — in its brighter shade, rather than washed over with a
-     * translucent sheet that takes the label down with it.
-     */
-    private void drawKey(Canvas canvas, SoftwareKeySpec key,
-            int left, int top, int right, int bottom, int fill) {
-        int gap = gapFor(left, top, right, bottom);
-        float l = left + gap;
-        float t = top + gap;
-        float r = right - gap;
-        float b = bottom - gap;
-        drawKeyShape(canvas, l, t, r, b, keyRadiusPx, fill);
-        // The ink follows the fill, not the theme: a held key is painted strongly enough that the
-        // ordinary label colour would sink into it.
-        boolean latched = canBeHeld(key) && isHeld(key);
-        // The code-point strip is not a key you cannot press: it is the readout, and the one thing
-        // on that pad worth reading. Muting it the way an unusable key is muted hid it.
-        boolean readout = KeyboardLayouts.UNICODE_DISPLAY_ID.equals(key.stableKeyId());
-        int ink = latched
-            ? palette.keyLatchedInk()
-            : key.enabled() || key.isControl() || readout
-                ? palette.inkOn(fill)
-                : palette.keyTextMuted;
-        paint.setColor(ink);
-        if (isSpaceKey(key)) {
-            // The space bar says what it is by its shape, the way a space bar always has. A word
-            // there is both the longest label on the keyboard and the least necessary one.
-            drawSpaceMark(canvas, l, t, r, b);
-        } else {
-            String label = labelOf(key);
-            // A label is sized for its cell on the understanding that the face is the cell less
-            // the gap the keyboard always had. A wider gap narrows the face, and the label is
-            // given that much less in proportion, or a word would run off it (0.2.2, §15.71).
-            float narrowed = 1.0f;
-            int usualFace = right - left - 2 * baseKeyGapPx;
-            if (gap > baseKeyGapPx && usualFace > 0) {
-                narrowed = (r - l) / usualFace;
-            }
-            fitLabel(label, Math.round((right - left) * narrowed),
-                Math.round((bottom - top) * narrowed), narrowed);
-            float x = (left + right) * 0.5f;
-            float y = top + (bottom - top) * 0.62f;
-            boolean boldToggleCap = LAYOUT_TOGGLE_KEY_ID.equals(key.stableKeyId());
-            if (latched || boldToggleCap) {
-                // An outline around the label, in the face's own strong ink: a held key is the one
-                // state that has to carry across a glance, and the weight says so before the
-                // colour does. The layout key's three-letter cap borrows the weight in place of
-                // its dropped ">".
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Math.max(1.5f, (bottom - top) * 0.018f));
-                paint.setColor(palette.inkOn(fill));
-                canvas.drawText(label, x, y, paint);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(ink);
-            }
-            canvas.drawText(label, x, y, paint);
-        }
-        if (key.hasLongPress() || key.hasLongPressHint()) {
-            // What a long press reaches, in small text in the top-right of the key's own face:
-            // the alternate character for a key that types one, or a letter naming the page for a
-            // key that opens one. Inset from the face, not from the cell — drawn against the cell
-            // it sat on the very edge and read as if it had slipped out of the key. A key with
-            // several alternates shows its first — the one a still hold types — and a dot in the
-            // bottom-right corner saying there are more along the strip.
-            String corner = directionForDisplay(key.hasLongPressHint()
-                ? key.longPressHint()
-                : key.longPressTexts().get(0));
-            float hint = (bottom - top) * 0.20f;
-            float inset = hint * 0.45f;
-            paint.setColor(palette.hintOn(fill));
-            paint.setTextSize(hint);
-            paint.setTextAlign(Paint.Align.RIGHT);
-            canvas.drawText(corner, r - inset, t + inset + hint * 0.85f, paint);
-            paint.setTextAlign(Paint.Align.CENTER);
-            if (key.longPressTexts().size() > 1) {
-                canvas.drawCircle(r - keyRadiusPx, b - keyRadiusPx, 3.0f, paint);
-            }
-        } else if (canBeHeld(key)) {
-            // Nothing in the corner. Ctrl, Meta, Alt and Tab used to carry a ring that filled in
-            // when they latched; the face itself now says it — armed keys take the soft accent and
-            // held ones are drawn inverted — and a second mark saying the same thing was one mark
-            // too many. The branch stays so these keys do not fall through to the hold dot below:
-            // that they can be held is what the fill is already telling you.
-        } else if (key.hasLongPressControl()) {
-            paint.setColor(palette.hintOn(fill));
-            canvas.drawCircle(r - keyRadiusPx, t + keyRadiusPx, 3.0f, paint);
-        }
-    }
-
-    /**
-     * The space key's mark: the open box that has meant "one space" on printed listings and in
-     * type samples for as long as there have been either — a box with its top side missing. Drawn
-     * rather than typed, because the character for it (U+2423) is missing from the fonts on the
-     * older devices this keyboard is built to run on, and a key that draws nothing is worse than
-     * one that draws a word.
-     */
-    private void drawSpaceMark(Canvas canvas, float l, float t, float r, float b) {
-        float width = Math.min((r - l) * 0.30f, (b - t) * 0.62f);
-        float height = width * 0.52f;
-        float cx = (l + r) * 0.5f;
-        float cy = (t + b) * 0.5f;
-        float left = cx - width * 0.5f;
-        float right = cx + width * 0.5f;
-        float top = cy - height * 0.5f;
-        float bottom = cy + height * 0.5f;
-        float stroke = Math.max(2.0f, height * 0.16f);
-        Paint.Style style = paint.getStyle();
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(stroke);
-        spaceMarkPath.rewind();
-        spaceMarkPath.moveTo(left, top);
-        spaceMarkPath.lineTo(left, bottom);
-        spaceMarkPath.lineTo(right, bottom);
-        spaceMarkPath.lineTo(right, top);
-        canvas.drawPath(spaceMarkPath, paint);
-        paint.setStyle(style);
-    }
-
-    private static boolean isSpaceKey(SoftwareKeySpec key) {
-        String id = key.stableKeyId();
-        return SPACE_KEY_ID.equals(id) || "touch.rd.space".equals(id);
-    }
-
-    private static boolean isTabKey(SoftwareKeySpec key) {
+    static boolean isTabKey(SoftwareKeySpec key) {
         String id = key.stableKeyId();
         return TAB_KEY_ID.equals(id) || "touch.rd.tab".equals(id);
     }
 
     /** Whether holding this key keeps it down: Shift, the three modifiers, and Tab. */
-    private static boolean canBeHeld(SoftwareKeySpec key) {
+    static boolean canBeHeld(SoftwareKeySpec key) {
         if (key.isControl()) {
             return key.control() == ControlKey.SHIFT
                 || key.control() == ControlKey.CAPS_LOCK
                 || ModifierLatches.handles(key.control());
         }
-        return isTabKey(key);
+        return isTabKey(key) || heldModifierOf(key) != null;
+    }
+
+    /** The modifier holding this number turns on and off, or null. */
+    static ControlKey heldModifierOf(SoftwareKeySpec key) {
+        return key.hasHoldAction() ? key.holdAction().modifier() : null;
     }
 
     /** Whether it is being held right now — locked, not merely armed for the next key. */
-    private boolean isHeld(SoftwareKeySpec key) {
+    boolean isHeld(SoftwareKeySpec key) {
+        if (heldModifierOf(key) != null) {
+            return modifiers.isLocked(heldModifierOf(key));
+        }
         if (!key.isControl()) {
             return tabHeld;
         }
@@ -1295,22 +764,6 @@ public final class ReteKeyboardView extends View {
             return capsLocked;
         }
         return modifiers.modifierLocked(key.control());
-    }
-
-    /**
-     * Sizes {@link #paint} so {@code label} fits a cell of the given size, tracking cell size.
-     * {@code narrowed} is how much of its usual width the key has kept: 1 at the usual gap.
-     */
-    private void fitLabel(String label, int cellWidth, int cellHeight, float narrowed) {
-        float cap = cellHeight * KeyLabelFit.HEIGHT_RATIO;
-        // The floor is what keeps a word readable on a full-width key. A key narrowed by a
-        // widened gap takes the floor down with it, or the floor is what pushes the word off it.
-        float minSize = 8.5f * getResources().getDisplayMetrics().density * narrowed;
-        paint.setTextSize(cap);
-        float measured = paint.measureText(label);
-        float size = KeyLabelFit.fitSize(
-            measured, cap, cellWidth * KeyLabelFit.WIDTH_RATIO, minSize);
-        paint.setTextSize(size);
     }
 
     @Override
@@ -1432,7 +885,7 @@ public final class ReteKeyboardView extends View {
      */
     private int holdDelayFor(SoftwareKeySpec key) {
         int system = ViewConfiguration.getLongPressTimeout();
-        return key.hasLongPress() ? Math.max(system, ALTERNATE_HOLD_MS) : system;
+        return key.hasLongPress() || key.hasHoldAction() ? Math.max(system, ALTERNATE_HOLD_MS) : system;
     }
 
     /**
@@ -1512,7 +965,7 @@ public final class ReteKeyboardView extends View {
      */
     private boolean tryFlick(KeyboardLayout layout, Touch touch, float x, float y) {
         SoftwareKeySpec key = layout.rows().get(touch.row).get(touch.key);
-        if (isCycleKey(key)) {
+        if (PhoneTyping.isCycleKey(key)) {
             CheonjiinInterpreter.Flick sideways =
                 FlickDirection.of(x - touch.downX, y - touch.downY, flickDistancePx);
             if (sideways != CheonjiinInterpreter.Flick.LEFT
@@ -1523,7 +976,7 @@ public final class ReteKeyboardView extends View {
             removeCallbacks(touch.onHold);
             removeCallbacks(touch.onRepeat);
             touch.holdConsumed = true;
-            typeCyclePick(key, sideways == CheonjiinInterpreter.Flick.RIGHT);
+            phoneTyping.typeCyclePick(key, sideways == CheonjiinInterpreter.Flick.RIGHT);
             feedback.playKeyDown();
             flashKeyboard(key, null);
             return true;
@@ -1553,7 +1006,7 @@ public final class ReteKeyboardView extends View {
             removeCallbacks(touch.onHold);
             removeCallbacks(touch.onRepeat);
             touch.holdConsumed = true;
-            typeKanaFlick(key, kana, way);
+            phoneTyping.typeKanaFlick(key, kana, way);
             touch.guideOpen = true;
             touch.guideDirection = way;
             invalidate();
@@ -1600,25 +1053,11 @@ public final class ReteKeyboardView extends View {
     }
 
     /** What to show for a flick's text: the ZWNJ — Persian's half-space — is invisible by trade. */
-    private static String visibleFlickText(String text) {
+    static String visibleFlickText(String text) {
         return "\u200c".equals(text) ? "⌴" : text;
     }
 
-    /** Types what a flick off a kana key means; a direction with nothing types nothing. */
-    private void typeKanaFlick(SoftwareKeySpec key, KanaFlick.Key kana,
-            CheonjiinInterpreter.Flick direction) {
-        String text = KanaFlick.flick(kana, direction);
-        if (text == null) {
-            feedback.playKeyDown();
-            return;
-        }
-        send(ProjectKeyEvent.softwareDown(key.stableKeyId(), SemanticInput.text(text)));
-        resetPhoneInterpreters();
-        feedback.playKeyDown();
-        flashChoice(key, text);
-    }
-
-    private static CheonjiinInterpreter.Key phoneKeyOf(SoftwareKeySpec key) {
+    static CheonjiinInterpreter.Key phoneKeyOf(SoftwareKeySpec key) {
         String id = key.stableKeyId();
         if (!id.startsWith("touch.cheonjiin.")) {
             return null;
@@ -1638,8 +1077,8 @@ public final class ReteKeyboardView extends View {
         if (label == null) {
             return false;
         }
-        emit(key, cheonjiin.flick(phoneKey, direction));
-        restartMultiTapTimeout();
+        phoneTyping.emit(key, phoneTyping.cheonjiin.flick(phoneKey, direction));
+        phoneTyping.restartMultiTapTimeout();
         feedback.playKeyDown();
         flashChoice(key, label);
         performClick();
@@ -1699,10 +1138,10 @@ public final class ReteKeyboardView extends View {
     }
 
     /** What the grid of cells depends on: the same keys in the same places means the same value. */
-    private String gridSignature() {
+    String gridSignature() {
         return page + "|" + letterLayoutId + "|" + numpadMode + "|" + phoneOverlay
             + "|" + unicodeEntry + "|" + remoteDesktopMode + "|" + UserLayouts.revision()
-            + "|" + numberRowEnabled;
+            + "|" + numberRowEnabled + "|" + KeyboardLayouts.numberRowRevision();
     }
 
     /** Returns the live key for {@code touch} if the grid and coordinates are still valid. */
@@ -1735,7 +1174,7 @@ public final class ReteKeyboardView extends View {
         if (!KeyHoldPolicy.repeatsOnHold(key)) {
             return;
         }
-        if (!emitPhoneKey(key)) {
+        if (!phoneTyping.emitPhoneKey(key)) {
             send(pressEventWithModifiers(key));
             if (key.semanticInput() != null
                     && key.semanticInput().kind() == SemanticInput.Kind.RAW_KEY) {
@@ -1786,7 +1225,7 @@ public final class ReteKeyboardView extends View {
             } else if (held.hasFlicks()) {
                 typeSpecFlick(held, aimed);
             } else if (KanaFlick.of(held) != null) {
-                typeKanaFlick(held, KanaFlick.of(held), aimed);
+                phoneTyping.typeKanaFlick(held, KanaFlick.of(held), aimed);
             } else {
                 typeFlick(held, phoneKeyOf(held), aimed);
             }
@@ -1823,7 +1262,7 @@ public final class ReteKeyboardView extends View {
             performClick();
             return;
         }
-        if (!emitPhoneKey(held)) {
+        if (!phoneTyping.emitPhoneKey(held)) {
             send(pressEventWithModifiers(held));
         }
         if (held.semanticInput() != null
@@ -1842,19 +1281,18 @@ public final class ReteKeyboardView extends View {
      * repeat, an open flick guide — and fingers on control keys are left exactly as they are.
      */
     private void settlePendingTaps() {
-        String grid = gridSignature();
         java.util.List<Touch> pending = new java.util.ArrayList<>(touches.size());
         for (int i = 0; i < touches.size(); i++) {
             pending.add(touches.valueAt(i));
         }
         java.util.Collections.sort(pending, (a, b) -> Integer.compare(a.serial, b.serial));
         for (Touch touch : pending) {
-            if (touch.holdConsumed || touch.repeatFired || touch.guideOpen || touch.picker != null
-                || !touch.grid.equals(grid)) {
+            if (touch.holdConsumed || touch.repeatFired || touch.guideOpen || touch.picker != null) {
                 continue;
             }
-            SoftwareKeySpec held = layout().rows().get(touch.row).get(touch.key);
-            if (held.isControl() || !held.enabled()) {
+            // Asked for each finger: the tap before it may have turned the page (RFC-0018 L3).
+            SoftwareKeySpec held = keyForTouch(touch);
+            if (held == null || held.isControl() || !held.enabled()) {
                 continue;
             }
             removeCallbacks(touch.onHold);
@@ -1869,7 +1307,7 @@ public final class ReteKeyboardView extends View {
      * know whether that letter used it: if it did, letting Shift up must not leave it armed for
      * the next key as well (§15.37).
      */
-    private void send(ProjectKeyEvent event) {
+    void send(ProjectKeyEvent event) {
         typedCount++;
         sink.accept(remoteDesktopMode ? asUsKey(event) : event);
     }
@@ -1881,7 +1319,7 @@ public final class ReteKeyboardView extends View {
      * machine's IME reads them by position. What a US keyboard has no key for stays text.
      */
     /** This orientation's remote layouts, re-read only when the stored list changes. */
-    private java.util.List<KeyboardLayoutId> remoteDesktopList() {
+    java.util.List<KeyboardLayoutId> remoteDesktopList() {
         if (remoteDesktopPreview) {
             // The picture shows the list a first run has: this layout, with QWERTY beside it.
             return RemoteDesktopLayouts.parseList(
@@ -2090,6 +1528,11 @@ public final class ReteKeyboardView extends View {
             touch.holdConsumed = true;
             return;
         }
+        if (key.hasHoldAction()) {
+            touch.holdConsumed = true;
+            runHoldAction(key.holdAction());
+            return;
+        }
         if (phoneKeyOf(key) != null || KanaFlick.of(key) != null || key.hasFlicks()) {
             // A 12-key cell has four letters around it and a digit under it, so holding one shows
             // what is where and waits. Lift without moving and the digit is what you meant; drag
@@ -2126,108 +1569,12 @@ public final class ReteKeyboardView extends View {
         }
     }
 
-    /**
-     * Sends a 12-key press through its interpreter, which answers with the edits it means — a jamo,
-     * or a backspace and the jamo that replaces it. Returns false for every other key, which the
-     * caller then emits itself.
-     */
-    /** Whether this key holds several characters and cycles through them as it is tapped. */
-    private static boolean isCycleKey(SoftwareKeySpec key) {
-        return key.stableKeyId().startsWith("touch.phone.cycle.");
-    }
-
-    /** Forgets which cycling key was mid-run, so the next tap starts its label again. */
-    private void endCycleRun() {
-        cycleKeyId = null;
-        cycleIndex = -1;
-    }
-
-    /**
-     * Types a cycling key. A tap that lands while this same key's run is still open takes back the
-     * character it typed and puts the next one in its place; anything else starts the label again.
-     */
-    private void typeCycle(SoftwareKeySpec key) {
-        List<String> characters = MultiTapCycle.charactersOf(key.label());
-        boolean runIsOpen = key.stableKeyId().equals(cycleKeyId) && cycleIndex >= 0;
-        MultiTapCycle.Step step = MultiTapCycle.press(characters, cycleIndex, runIsOpen);
-        emitCycleStep(key, step);
-        cycleKeyId = key.stableKeyId();
-        cycleIndex = step.index;
-        restartMultiTapTimeout();
-    }
-
-    /** Types the character a drag picked, and ends the run: a drag chooses rather than cycles. */
-    private void typeCyclePick(SoftwareKeySpec key, boolean rightwards) {
-        emitCycleStep(key, MultiTapCycle.pick(MultiTapCycle.charactersOf(key.label()), rightwards));
-        endCycleRun();
-        removeCallbacks(endMultiTap);
-    }
-
-    private void emitCycleStep(SoftwareKeySpec key, MultiTapCycle.Step step) {
-        List<SemanticInput> inputs = new java.util.ArrayList<>(2);
-        if (step.replacesPrevious) {
-            inputs.add(SemanticInput.deleteForCorrection());
-        }
-        inputs.add(SemanticInput.text(step.character));
-        emit(key, inputs);
-    }
-
-    private boolean emitPhoneKey(SoftwareKeySpec key) {
-        if (isCycleKey(key)) {
-            // The Hangul run ends — a period is not part of the syllable being spelled — but this
-            // key's own run carries on, which is what lets a second tap turn . into ,
-            cheonjiin.reset();
-            naratgeul.reset();
-            typeCycle(key);
-            return true;
-        }
-        String id = key.stableKeyId();
-        if (id.startsWith("touch.cheonjiin.")) {
-            emit(key, cheonjiin.press(CheonjiinInterpreter.Key.valueOf(
-                id.substring("touch.cheonjiin.".length()).toUpperCase(java.util.Locale.ROOT))));
-            restartMultiTapTimeout();
-            return true;
-        }
-        if (id.startsWith("touch.naratgeul.")) {
-            NaratgeulInterpreter.Key phoneKey = NaratgeulInterpreter.Key.valueOf(
-                id.substring("touch.naratgeul.".length()).toUpperCase(java.util.Locale.ROOT));
-            java.util.List<SemanticInput> edits = naratgeul.press(phoneKey);
-            if (edits.isEmpty() && (phoneKey == NaratgeulInterpreter.Key.STROKE
-                || phoneKey == NaratgeulInterpreter.Key.TWIN)) {
-                // The run is broken — a restart, a hardware key, a layer switch — but the letter
-                // is still on screen. The processor resolves the transform against what is
-                // actually there: the composing syllable, or the character before the cursor.
-                edits = java.util.Collections.singletonList(SemanticInput.transform(
-                    phoneKey == NaratgeulInterpreter.Key.STROKE
-                        ? SemanticInput.Transform.STROKE
-                        : SemanticInput.Transform.TWIN));
-            }
-            emit(key, edits);
-            return true;
-        }
-        // Anything else — space, the commit key, a layer key — ends the run, so the next tap on a
-        // consonant key types its first letter instead of continuing the one before.
-        resetPhoneInterpreters();
-        return false;
-    }
-
-    private void emit(SoftwareKeySpec key, java.util.List<SemanticInput> inputs) {
-        for (SemanticInput input : inputs) {
-            send(ProjectKeyEvent.softwareDown(key.stableKeyId(), input));
-        }
-    }
-
-    private void restartMultiTapTimeout() {
-        removeCallbacks(endMultiTap);
-        postDelayed(endMultiTap, MULTI_TAP_TIMEOUT_MS);
-    }
-
     /** A 12-key run ends when the layout or page changes, or the editor does. */
     public void resetPhoneInterpreters() {
-        removeCallbacks(endMultiTap);
-        cheonjiin.reset();
-        naratgeul.reset();
-        endCycleRun();
+        removeCallbacks(phoneTyping.endMultiTap);
+        phoneTyping.cheonjiin.reset();
+        phoneTyping.naratgeul.reset();
+        phoneTyping.endCycleRun();
     }
 
     /** The toggle's own key turns its overlay on and off; the other key switches straight over. */
@@ -2279,107 +1626,7 @@ public final class ReteKeyboardView extends View {
      * the debug screen can name every page without this class exposing its private state.
      */
     void showPreview(String spec) {
-        String[] parts = spec.split(":");
-        unicodeEntry = false;
-        phoneOverlay = PhoneOverlay.NONE;
-        switch (parts[0]) {
-            case "chars":
-                page = Page.SPECIAL_CHARS;
-                break;
-            case "keys":
-                page = Page.SPECIAL_KEYS;
-                numpadMode = parts.length > 1 ? NumpadMode.valueOf(parts[1]) : NumpadMode.NUMBERS;
-                break;
-            case "menu":
-                page = Page.MENU;
-                break;
-            case "unicode":
-                unicodeEntry = true;
-                // A picture of an empty pad says nothing about what it is for, so it is shown
-                // mid-entry, on a character no keyboard hands you.
-                unicodePreview = parts.length > 1 ? parts[1] : "U+2318   \u2318";
-                break;
-            case "phone":
-                page = Page.LETTERS;
-                letterLayoutId = KeyboardLayoutId.valueOf(parts[1]);
-                phoneOverlay = parts.length > 2
-                    ? PhoneOverlay.valueOf(parts[2]) : PhoneOverlay.NONE;
-                break;
-            case "shifted":
-                // shifted:LAYOUT — the page with Shift down, for pictures of capitals.
-                page = Page.LETTERS;
-                letterLayoutId = KeyboardLayoutId.valueOf(parts[1]);
-                modifiers.tapShiftForPreview();
-                break;
-            case "remote":
-                // remote:LAYOUT[:shift] — the remote-desktop page wearing that layout's caps.
-                page = Page.LETTERS;
-                remoteDesktopMode = true;
-                remoteDesktopPreview = true;
-                remoteDesktopLayout = KeyboardLayoutId.valueOf(parts[1]);
-                if (parts.length > 2) {
-                    modifiers.tapShiftForPreview();
-                }
-                break;
-            case "fiverow":
-                // A five-row page — QWERTY with the digits row prepended via prependNumberRow —
-                // at the same keyboard height, for the picture showing the geometry divides by
-                // the row count rather than assuming four. The per-orientation numbers row option
-                // ships this for letter layouts (making five-row letter layouts six rows).
-                previewLayout = KeyboardLayouts.fiveRowDemo();
-                break;
-            case "echo": {
-                // echo:LAYOUT:text[:choice][:opacity] — the box that shows what was just typed,
-                // for pictures of it: the plain kind, the choosing kind, and a see-through one.
-                page = Page.LETTERS;
-                letterLayoutId = KeyboardLayoutId.valueOf(parts[1]);
-                flashing = true;
-                flashLabel = parts.length > 2 ? parts[2] : "가";
-                flashFromChoice = parts.length > 3 && "choice".equals(parts[3]);
-                echoBoxEnabled = true;
-                if (parts.length > 4) {
-                    echoBoxOpacity = EchoBoxSettings.clampOpacity(Integer.parseInt(parts[4]));
-                }
-                break;
-            }
-            case "guide": {
-                // guide:LAYOUT:row:key[:DIRECTION] — the four-way guide a held flicking key
-                // raises, for pictures. The finger is pretended down on that key.
-                page = Page.LETTERS;
-                letterLayoutId = KeyboardLayoutId.valueOf(parts[1]);
-                Touch pretend = new Touch(-2, Integer.parseInt(parts[2]),
-                    Integer.parseInt(parts[3]), gridSignature(), 0f, 0f);
-                pretend.guideOpen = true;
-                pretend.guideDirection = parts.length > 4
-                    ? CheonjiinInterpreter.Flick.valueOf(parts[4]) : null;
-                touches.put(-2, pretend);
-                break;
-            }
-            case "hold": {
-                // hold:LAYOUT:row:key:cand1,cand2,... — the strip a held key raises, for pictures.
-                // The finger is pretended to be down on that key, not moved.
-                page = Page.LETTERS;
-                letterLayoutId = KeyboardLayoutId.valueOf(parts[1]);
-                int row = Integer.parseInt(parts[2]);
-                int keyIndex = Integer.parseInt(parts[3]);
-                List<String> candidates = java.util.Arrays.asList(parts[4].split(","));
-                KeyboardLayout layout = layout();
-                SoftwareKeySpec key = layout.rows().get(row).get(keyIndex);
-                Touch pretend = new Touch(-1, row, keyIndex, gridSignature(), 0f, 0f);
-                pretend.picker = HoldPicker.place(layout.columns(), row,
-                    layout.startColumn(row, keyIndex), key.columnSpan(), candidates.size());
-                pretend.pickerPreview = candidates;
-                pretend.pickerIndex = parts.length > 5 ? Integer.parseInt(parts[5]) : 0;
-                touches.put(-1, pretend);
-                break;
-            }
-            default:
-                page = Page.LETTERS;
-                if (parts.length > 1) {
-                    letterLayoutId = KeyboardLayoutId.valueOf(parts[1]);
-                }
-                break;
-        }
+        KeyboardPreview.show(this, spec);
         requestLayout();
         invalidate();
     }
@@ -2414,6 +1661,11 @@ public final class ReteKeyboardView extends View {
     /** Called when the clipboard tile on the menu page is pressed. */
     public void setOnClipboard(Runnable listener) {
         this.onClipboard = listener;
+    }
+
+    /** Called when a held number stands for text or a key combination (NumberRowHold). */
+    void setOnHoldSlot(Fn.Consumer<BarSlot> listener) {
+        this.onHoldSlot = listener;
     }
 
     /** Called by the IPA page's Find key: a symbol by the name the user has for it. */
@@ -2481,6 +1733,10 @@ public final class ReteKeyboardView extends View {
         if (key.hasLongPressControl()) {
             applyControl(key.longPressControl());
             invalidate();
+            return true;
+        }
+        if (key.hasHoldAction()) {
+            runHoldAction(key.holdAction());
             return true;
         }
         if (key.hasLongPress()) {
@@ -2556,6 +1812,27 @@ public final class ReteKeyboardView extends View {
         return "page=" + page + " letterLayoutId=" + letterLayoutId
             + " phoneOverlay=" + phoneOverlay + " numpadMode=" + numpadMode
             + " echoBoxEnabled=" + echoBoxEnabled + " echoBoxOpacity=" + echoBoxOpacity + " ";
+    }
+
+    /** What holding a number does where it was set to something other than typing. */
+    private void runHoldAction(NumberRowHold hold) {
+        feedback.playKeyDown();
+        switch (hold.kind()) {
+            case CONTROL:
+                applyControl(hold.control());
+                break;
+            case LOCK:
+                modifiers.hold(hold.control(), null);
+                break;
+            case SLOT:
+                if (onHoldSlot != null) {
+                    onHoldSlot.accept(hold.slot());
+                }
+                break;
+            default:
+                break;
+        }
+        invalidate();
     }
 
     private void applyControl(ControlKey control) {
@@ -2741,57 +2018,5 @@ public final class ReteKeyboardView extends View {
                 break;
         }
         invalidate();
-    }
-
-    /**
-     * A key's face. A key that is <em>held</em> — locked down until it is pressed again, rather
-     * than armed for the next keystroke — is drawn inverted: the face takes the ink colour and the
-     * label takes the face's, which is the strongest thing a two-colour key can say and reads at a
-     * glance from across the keyboard. Armed-for-one-key keeps the softer accent, so the two
-     * states cannot be mistaken for each other.
-     */
-    private int keyFillColor(SoftwareKeySpec key) {
-        if (key.isControl()) {
-            ControlKey control = key.control();
-            if (control == ControlKey.SHIFT) {
-                if (modifiers.shiftLocked()) {
-                    return palette.keyLatchedFace();
-                }
-                if (modifiers.shiftActive()) {
-                    return palette.keyAccent;
-                }
-            }
-            if (control == ControlKey.NUMLOCK && numpadMode == NumpadMode.NUMBERS) {
-                // Num lock on means digits, as on any keyboard: the pad starts locked, and it is
-                // turning it off that reaches the arrows.
-                return palette.keyAccent;
-            }
-            if (control == ControlKey.FUNCTION_LOCK && numpadMode == NumpadMode.FUNCTIONS) {
-                return palette.keyAccent;
-            }
-            if (remoteDesktopMode
-                    && (control == ControlKey.REMOTE_DESKTOP || control == ControlKey.LAYOUT_TOGGLE)) {
-                // The globe wears the accent while the mode is on: it is walking the remote list.
-                return palette.keyAccent;
-            }
-            if (modifiers.modifierLocked(control)) {
-                return palette.keyLatchedFace();
-            }
-            if (modifiers.modifierActive(control)) {
-                return palette.keyAccent;
-            }
-        }
-        if (tabHeld && isTabKey(key)) {
-            // Tab latched down is held, not armed, so it inverts like the modifiers do.
-            return palette.keyLatchedFace();
-        }
-        if (capsLocked && CAPS_KEY_ID.equals(key.stableKeyId())) {
-            // Caps on reads the same way a held Tab does: the strongest thing a face can say.
-            return palette.keyLatchedFace();
-        }
-        if (!key.enabled() && !key.isControl()) {
-            return palette.keyDisabled;
-        }
-        return palette.keyFace;
     }
 }

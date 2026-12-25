@@ -89,7 +89,7 @@ public final class RemoteDesktopLayoutTest {
         SoftwareKeySpec space = page.findById("touch.rd.space");
         assertNotNull(space);
         assertEquals(RawKey.SPACE, space.semanticInput().rawKey());
-        assertEquals(KeyboardLayouts.SPACE_COLUMN_SPAN, space.columnSpan());
+        assertEquals(LayoutKeys.SPACE_COLUMN_SPAN, space.columnSpan());
     }
 
     @Test

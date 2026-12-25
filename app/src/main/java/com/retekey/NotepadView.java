@@ -720,11 +720,8 @@ public final class NotepadView extends LinearLayout implements NotepadTyping.Sin
             return;
         }
         CharSequence taken = editable.subSequence(start, end);
-        android.content.ClipboardManager clipboard = clipboard();
-        if (clipboard != null) {
-            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("note", taken));
-        }
-        if (cut) {
+        // A cut whose text the clipboard would not take must not delete it (RFC-0018 L7).
+        if (SystemClipboard.put(getContext(), "note", taken) && cut) {
             internalEdit = true;
             try {
                 editable.delete(start, end);
@@ -739,24 +736,11 @@ public final class NotepadView extends LinearLayout implements NotepadTyping.Sin
 
     /** Puts the clipboard in at the cursor, replacing the selection if there is one. */
     private void pasteClipboard() {
-        android.content.ClipboardManager clipboard = clipboard();
-        if (clipboard == null || !clipboard.hasPrimaryClip()) {
-            return;
-        }
-        android.content.ClipData clip = clipboard.getPrimaryClip();
-        if (clip == null || clip.getItemCount() == 0) {
-            return;
-        }
-        CharSequence text = clip.getItemAt(0).coerceToText(getContext());
+        CharSequence text = SystemClipboard.textOf(SystemClipboard.read(getContext()));
         if (text == null || text.length() == 0) {
             return;
         }
         type(text.toString());
-    }
-
-    private android.content.ClipboardManager clipboard() {
-        return (android.content.ClipboardManager)
-            getContext().getSystemService(Context.CLIPBOARD_SERVICE);
     }
 
     private void undoEdit() {

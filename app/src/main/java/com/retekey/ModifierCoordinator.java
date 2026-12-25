@@ -46,6 +46,14 @@ final class ModifierCoordinator {
         return modifierLatches.isLocked(control);
     }
 
+    boolean isActive(ControlKey control) {
+        return control == ControlKey.SHIFT ? shiftActive() : modifierActive(control);
+    }
+
+    boolean isLocked(ControlKey control) {
+        return control == ControlKey.SHIFT ? shiftLocked() : modifierLocked(control);
+    }
+
     LatchState.State stateOf(ControlKey control) {
         if (control == ControlKey.SHIFT) {
             return shiftLayer.state();

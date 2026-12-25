@@ -520,4 +520,42 @@ public final class InputSessionControllerTest {
         );
         Assert.assertEquals(ExecutionResult.Outcome.DISPATCHED, result.outcome());
     }
+
+    /**
+     * RFC-0018 M4: the report of an earlier key arriving after a later one is history, not a move.
+     * Taken as the cursor, it made 획추가 mark the region one character too far left.
+     */
+    @Test
+    public void aLateReportOfOurOwnEarlierPositionIsNotAMove() {
+        InputSessionController<String> controller = new InputSessionController<>(4);
+        long gen = controller.start("neutral", START, RICH);
+        executeSuccess(controller, gen, "first", ONE);
+        executeSuccess(controller, gen, "second", TWO);
+
+        Assert.assertEquals(SelectionReconcileResult.DUPLICATE_OR_DELAYED,
+            controller.updateSelection(gen, ONE));
+        Assert.assertEquals(TWO, controller.workingBounds());
+        controller.updateSelection(gen, TWO);
+        Assert.assertEquals(TWO, controller.workingBounds());
+
+        // Everything has been reported, so the same position is now a real move back.
+        Assert.assertEquals(SelectionReconcileResult.EXTERNAL_MOVEMENT,
+            controller.updateSelection(gen, ONE));
+        Assert.assertEquals(ONE, controller.workingBounds());
+    }
+
+    /** A position we never wrote is the user's or the editor's, however much of ours is unreported. */
+    @Test
+    public void aPositionThatIsNotOursIsAdoptedAtOnce() {
+        InputSessionController<String> controller = new InputSessionController<>(4);
+        long gen = controller.start("neutral", START, RICH);
+        executeSuccess(controller, gen, "first", ONE);
+        executeSuccess(controller, gen, "second", TWO);
+        EditorBounds elsewhere = EditorBounds.of(9, 9, -1, -1);
+        Assert.assertEquals(SelectionReconcileResult.EXTERNAL_MOVEMENT,
+            controller.updateSelection(gen, elsewhere));
+        Assert.assertEquals(elsewhere, controller.workingBounds());
+        controller.updateSelection(gen, ONE);
+        Assert.assertEquals(ONE, controller.workingBounds());
+    }
 }

@@ -27,6 +27,13 @@ public final class InputSessionController<S> {
     private EditorBounds workingBounds = EditorBounds.unknown();
     private EditorCapabilities capabilities = EditorCapabilities.unsupported();
     private SynchronizationState syncState = SynchronizationState.STOPPED;
+    /**
+     * Where our own writes have put the cursor and the editor has not reported yet, oldest first;
+     * the last is the working position. A report of an earlier one is late news of our own key,
+     * not a move (RFC-0018 M4).
+     */
+    private final java.util.ArrayDeque<EditorBounds> unreported = new java.util.ArrayDeque<>();
+    private static final int MOST_UNREPORTED = 32;
     private S neutralState;
     private S currentState;
 
@@ -56,6 +63,7 @@ public final class InputSessionController<S> {
         this.executing = false;
         this.deferredOverflow = false;
         this.deferredSelections.clear();
+        this.unreported.clear();
         this.neutralState = Objects.requireNonNull(initialState, "initialState");
         this.currentState = initialState;
         this.confirmedBounds = Objects.requireNonNull(initialBounds, "initialBounds");
@@ -195,6 +203,7 @@ public final class InputSessionController<S> {
     public void finish() {
         stopAccepting();
         currentState = neutralState;
+        unreported.clear();
         confirmedBounds = EditorBounds.unknown();
         workingBounds = EditorBounds.unknown();
         capabilities = EditorCapabilities.unsupported();
@@ -241,14 +250,14 @@ public final class InputSessionController<S> {
             case ADOPT_PROPOSED_SYNCED:
                 currentState = plan.proposedState();
                 if (plan.expectedBounds().hasSelection()) {
-                    workingBounds = plan.expectedBounds();
+                    expect(plan.expectedBounds());
                 }
                 syncState = stateAfterNoEditorMutation();
                 break;
             case ADOPT_PROPOSED_AWAITING_CONFIRMATION:
                 // Optimistically cache the predicted cursor; the editor's next report is the truth.
                 currentState = plan.proposedState();
-                workingBounds = plan.expectedBounds();
+                expect(plan.expectedBounds());
                 syncState = stateAfterNoEditorMutation();
                 break;
             case KEEP_CURRENT:
@@ -261,6 +270,29 @@ public final class InputSessionController<S> {
             default:
                 throw new IllegalStateException("unsupported execution state effect");
         }
+    }
+
+    private void expect(EditorBounds expected) {
+        if (!expected.hasSelection()) {
+            unreported.clear();
+        } else if (!expected.equals(workingBounds)) {
+            if (unreported.size() >= MOST_UNREPORTED) {
+                unreported.removeFirst();
+            }
+            unreported.addLast(expected);
+        }
+        workingBounds = expected;
+    }
+
+    /** Whether this is an earlier position of ours, reported after we have already moved on. */
+    private boolean isLateReport(EditorBounds observed) {
+        if (observed.equals(workingBounds) || !unreported.contains(observed)) {
+            return false;
+        }
+        while (!unreported.removeFirst().equals(observed)) {
+            // The editor may report only some of the positions it passed through.
+        }
+        return true;
     }
 
     private void drainDeferredSelections() {
@@ -283,16 +315,23 @@ public final class InputSessionController<S> {
         if (!observedBounds.hasSelection()) {
             // An unknown selection (routine in terminals and some webviews) is a waiting condition,
             // never a contradiction: keep the cursor unknown and keep accepting input.
+            unreported.clear();
             workingBounds = EditorBounds.unknown();
             syncState = SynchronizationState.WAITING_FOR_BOUNDS;
             return SelectionReconcileResult.WAITING_FOR_BOUNDS;
         }
         if (syncState == SynchronizationState.WAITING_FOR_BOUNDS) {
+            unreported.clear();
             confirmedBounds = observedBounds;
             workingBounds = observedBounds;
             syncState = SynchronizationState.SYNCED;
             return SelectionReconcileResult.EXTERNAL_MOVEMENT;
         }
+        if (isLateReport(observedBounds)) {
+            confirmedBounds = observedBounds;
+            return SelectionReconcileResult.DUPLICATE_OR_DELAYED;
+        }
+        unreported.clear();
         if (observedBounds.equals(confirmedBounds)) {
             workingBounds = confirmedBounds;
             return SelectionReconcileResult.DUPLICATE_OR_DELAYED;
@@ -308,6 +347,7 @@ public final class InputSessionController<S> {
     /** Drops the cached cursor to unknown and keeps accepting input; never a latched failure. */
     private void dropToWaiting() {
         currentState = neutralState;
+        unreported.clear();
         workingBounds = EditorBounds.unknown();
         syncState = SynchronizationState.WAITING_FOR_BOUNDS;
     }

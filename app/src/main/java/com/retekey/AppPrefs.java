@@ -23,6 +23,14 @@ final class AppPrefs {
         return context.getSharedPreferences(VIEW, Context.MODE_PRIVATE);
     }
 
+    static NumberRowHolds numberRowHolds(SharedPreferences view) {
+        String[] own = new String[NumberRowHolds.COUNT];
+        for (int i = 0; i < own.length; i++) {
+            own[i] = view.getString(NumberRowSettings.holdKey(i), null);
+        }
+        return NumberRowHolds.parse(view.getString(NumberRowSettings.KEY_HOLD, null), own);
+    }
+
     static SharedPreferences clips(Context context) {
         return context.getSharedPreferences(CLIPS, Context.MODE_PRIVATE);
     }

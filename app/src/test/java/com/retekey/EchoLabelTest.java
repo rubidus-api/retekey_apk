@@ -47,7 +47,7 @@ public final class EchoLabelTest {
 
     @Test
     public void aRawKeyEchoesNothing() {
-        SoftwareKeySpec escape = KeyboardLayouts
+        SoftwareKeySpec escape = PageLayouts
             .specialKeys(NumpadMode.NUMBERS)
             .findById("touch.key.esc");
 

@@ -12,6 +12,14 @@ final class NumberRowSettings {
     static final String PREF_KEY = "number_row";
     static final boolean DEFAULT_ENABLED = false;
 
+    /** What holding a number does, for the row: one setting for both ways of holding the screen. */
+    static final String KEY_HOLD = "number_row_hold";
+
+    /** One number's own hold, {@code index} counting along the row (1–9, 0); absent, the row's. */
+    static String holdKey(int index) {
+        return KEY_HOLD + "." + "1234567890".charAt(index);
+    }
+
     private NumberRowSettings() {
     }
 }

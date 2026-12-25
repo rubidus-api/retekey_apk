@@ -13,13 +13,13 @@ import org.junit.Test;
  * across a keyboard's worth of grid.
  */
 public final class UnicodePadTest {
-    private static final KeyboardLayout pad = KeyboardLayouts.unicodeEntry();
+    private static final KeyboardLayout pad = PageLayouts.unicodeEntry();
 
     @Test
     public void aReadoutAndTwoRowsOfKeys() {
         assertEquals(3, pad.rows().size());
         assertEquals(1, pad.rows().get(0).size());
-        assertEquals(KeyboardLayouts.UNICODE_DISPLAY_ID, pad.rows().get(0).get(0).stableKeyId());
+        assertEquals(PageLayouts.UNICODE_DISPLAY_ID, pad.rows().get(0).get(0).stableKeyId());
     }
 
     @Test

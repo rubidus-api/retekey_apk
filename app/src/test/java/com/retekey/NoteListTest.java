@@ -199,4 +199,27 @@ public final class NoteListTest {
         }
         return out;
     }
+
+    /** RFC-0018 H2: what was written before the first unlock joins the real notes, never replaces them. */
+    @Test
+    public void notesWrittenBeforeTheUnlockJoinTheRealOnes() {
+        NoteList real = NoteList.of(Arrays.asList(ALPHA, BETA));
+        Note early = new Note("early", "20260715-0800", "", "written while locked");
+        Note blank = new Note("blank", "20260715-0801", "", "");
+        NoteList before = NoteList.of(Arrays.asList(early, blank));
+
+        NoteList joined = real.withNotesFrom(before);
+        assertEquals(3, joined.size());
+        assertEquals(ALPHA, joined.byId(ALPHA.id()));
+        assertEquals(BETA, joined.byId(BETA.id()));
+        assertEquals(early, joined.byId("early"));
+
+        // The pad saves more than once: a second save changes the note, and adds nothing.
+        Note longer = early.withBody("written while locked, and after");
+        NoteList again = joined.withNotesFrom(NoteList.of(Arrays.asList(longer)));
+        assertEquals(3, again.size());
+        assertEquals(longer, again.byId("early"));
+
+        assertEquals(2, real.withNotesFrom(NoteList.empty()).size());
+    }
 }
