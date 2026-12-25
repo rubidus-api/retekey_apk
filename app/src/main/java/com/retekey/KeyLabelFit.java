@@ -26,8 +26,9 @@ final class KeyLabelFit {
      * @param measuredWidth width the label paints at {@code capSize} (as reported by the text engine)
      * @param capSize       the height-derived upper bound on text size
      * @param allowedWidth  the usable width the label must fit within
-     * @param minSize       the legibility floor
-     * @return a size in the same unit as {@code capSize}, clamped to {@code [minSize, capSize]}
+     * @param minSize       the legibility floor (capped at {@code capSize} on very short cells)
+     * @return a size in the same unit as {@code capSize}, never above {@code capSize} and never
+     *     below {@code min(minSize, capSize)}
      */
     static float fitSize(float measuredWidth, float capSize, float allowedWidth, float minSize) {
         float size = capSize;
@@ -35,6 +36,9 @@ final class KeyLabelFit {
             // The label is too wide at the cap, so scale the size down in proportion to the overflow.
             size = capSize * allowedWidth / measuredWidth;
         }
-        return Math.max(minSize, size);
+        // On very short rows (e.g., six rows at a low landscape height), the height cap can sit
+        // below the usual floor; clamping the floor keeps labels inside their cells.
+        float floor = Math.min(minSize, capSize);
+        return Math.max(floor, size);
     }
 }

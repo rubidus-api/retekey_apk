@@ -187,6 +187,9 @@ public final class SettingsActivity extends Activity {
                     KeyGapSettings.KEY_CELL_PERCENT, KeyGapSettings.LEGACY_KEY_PERCENT,
                     KeyGapSettings.MIN_PERCENT, KeyGapSettings.MAX_PERCENT, usualGapPercent());
                 break;
+            case NUMBER_ROW:
+                addNumberRowControls(root);
+                break;
             case FLOATING:
                 addFloatingControls(root);
                 break;
@@ -375,6 +378,20 @@ public final class SettingsActivity extends Activity {
         above.setEnabled(current != ActionBarPosition.ABOVE);
         below.setText(current == ActionBarPosition.BELOW ? "● " + belowTitle : belowTitle);
         below.setEnabled(current != ActionBarPosition.BELOW);
+    }
+
+    /** Whether a row of digits (1–0) sits above the letter keys in this orientation. */
+    private void addNumberRowControls(LinearLayout root) {
+        root.addView(sectionHeader(R.string.settings_number_row_label));
+        root.addView(sectionHint(R.string.settings_number_row_hint));
+
+        CheckBox toggle = new CheckBox(this);
+        toggle.setText(R.string.settings_number_row_enabled);
+        toggle.setChecked(OrientedPrefs.getBoolean(
+            prefs(), NumberRowSettings.PREF_KEY, editing, NumberRowSettings.DEFAULT_ENABLED));
+        toggle.setOnCheckedChangeListener((b, checked) ->
+            OrientedPrefs.putBoolean(prefs(), NumberRowSettings.PREF_KEY, editing, checked));
+        root.addView(toggle);
     }
 
     /** What a key press does besides typing: a flash, a buzz, a click. */

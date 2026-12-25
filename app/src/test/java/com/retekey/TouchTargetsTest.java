@@ -238,4 +238,153 @@ public final class TouchTargetsTest {
         assertTrue(TouchTargets.isStructural(rd.findById("touch.rd.space")));
         assertTrue(TouchTargets.isStructural(rd.findById("touch.rd.enter")));
     }
+
+    @Test
+    public void noPixelOfAnyLayoutWithNumberRowIsUnanswered() {
+        for (KeyboardLayoutId id : KeyboardLayoutId.values()) {
+            for (boolean shifted : new boolean[] {false, true}) {
+                KeyboardLayout layout = KeyboardLayouts.of(id, shifted, true);
+                for (int x = 0; x < W; x += 3) {
+                    for (int y = 0; y < H; y += 3) {
+                        assertTrue(id + " shifted=" + shifted + " at " + x + "," + y,
+                            TouchTargets.resolve(layout, W, H, x, y) != null);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void fiveRowEnglishResolvesDigitRowAndShiftedDownYields() {
+        KeyboardLayout en = KeyboardLayouts.of(KeyboardLayoutId.EN_QWERTY, false, true);
+        assertEquals(5, en.rows().size());
+        float rowHeight = en.rowEdge(1, H) - en.rowEdge(0, H);
+        // Digits keep their exact cell edges across row 0.
+        float col1 = colEdge(en, 1);
+        assertEquals("touch.sym.row.1", at(en, col1 - 1, rowHeight * 0.5f));
+        assertEquals("touch.sym.row.2", at(en, col1 + 1, rowHeight * 0.5f));
+        assertEquals("touch.en.q", at(en, colEdge(en, 0) + 10, en.rowEdge(1, H) + 1));
+        assertEquals("touch.sym.row.1", at(en, colEdge(en, 0) + 10, en.rowEdge(1, H) - 1));
+
+        // Backspace shifted to row 2 yields top to p (row 1) and left to l, keeping its center.
+        float bsLeft = colEdge(en, 9);
+        float bsWidth = colEdge(en, 10) - bsLeft;
+        float bsTop = en.rowEdge(2, H);
+        float bsHeight = en.rowEdge(3, H) - bsTop;
+        assertEquals("touch.en.p", at(en, bsLeft + bsWidth * 0.5f, bsTop + bsHeight * 0.1f));
+        assertEquals("touch.en.l", at(en, bsLeft + bsWidth * 0.1f, bsTop + bsHeight * 0.5f));
+        assertEquals("touch.edit.backspace",
+            at(en, bsLeft + bsWidth * 0.6f, bsTop + bsHeight * 0.6f));
+
+        // Shift shifted to row 3 yields right to z and top to a, keeping its center.
+        float shiftEdge = colEdge(en, 1);
+        float shiftWidth = shiftEdge - colEdge(en, 0);
+        float shiftTop = en.rowEdge(3, H);
+        float shiftHeight = en.rowEdge(4, H) - shiftTop;
+        assertEquals("touch.en.z",
+            at(en, shiftEdge - shiftWidth * 0.1f, shiftTop + shiftHeight * 0.5f));
+        assertEquals("touch.en.a",
+            at(en, shiftWidth * 0.5f, shiftTop + shiftHeight * 0.1f));
+        assertEquals("touch.modifier.shift",
+            at(en, shiftWidth * 0.5f, shiftTop + shiftHeight * 0.5f));
+    }
+
+    @Test
+    public void sixRowThaiAndRussianResolveDigitRowAndShiftedDownYields() {
+        KeyboardLayout th = KeyboardLayouts.of(KeyboardLayoutId.TH_KEDMANEE, false, true);
+        assertEquals(6, th.rows().size());
+        float thRow0Bottom = th.rowEdge(1, H);
+        assertEquals("touch.sym.row.1", at(th, colEdge(th, 1) - 1, thRow0Bottom * 0.5f));
+        assertEquals("touch.sym.row.2", at(th, colEdge(th, 1) + 1, thRow0Bottom * 0.5f));
+        assertEquals("touch.en.บ", at(th, colEdge(th, 0) + 10, thRow0Bottom + 1));
+
+        // Thai backspace (row 4, col 8) yields top to ส (row 3) and left to ม.
+        float thBsLeft = colEdge(th, 8);
+        float thBsWidth = colEdge(th, 9) - thBsLeft;
+        float thRow4Top = th.rowEdge(4, H);
+        float thRow4Height = th.rowEdge(5, H) - thRow4Top;
+        assertEquals("touch.en.ส",
+            at(th, thBsLeft + thBsWidth * 0.5f, thRow4Top + thRow4Height * 0.1f));
+        assertEquals("touch.en.ม",
+            at(th, thBsLeft + thBsWidth * 0.1f, thRow4Top + thRow4Height * 0.5f));
+        assertEquals("touch.edit.backspace",
+            at(th, thBsLeft + thBsWidth * 0.6f, thRow4Top + thRow4Height * 0.6f));
+
+        // Thai enter (row 4, col 9) yields top to ว (row 3) and keeps its center.
+        float thEnterLeft = colEdge(th, 9);
+        float thEnterWidth = colEdge(th, 10) - thEnterLeft;
+        assertEquals("touch.en.ว",
+            at(th, thEnterLeft + thEnterWidth * 0.5f, thRow4Top + thRow4Height * 0.1f));
+        assertEquals("touch.edit.enter",
+            at(th, thEnterLeft + thEnterWidth * 0.5f, thRow4Top + thRow4Height * 0.6f));
+
+        KeyboardLayout ru = KeyboardLayouts.of(KeyboardLayoutId.RU_JCUKEN, false, true);
+        assertEquals(6, ru.rows().size());
+        float ruRow0Bottom = ru.rowEdge(1, H);
+        assertEquals("touch.sym.row.1", at(ru, colEdge(ru, 1) - 1, ruRow0Bottom * 0.5f));
+        assertEquals("touch.en.й", at(ru, colEdge(ru, 0) + 10, ruRow0Bottom + 1));
+
+        // Russian backspace (row 2, col 9) yields top to з (row 1) and left to д.
+        float ruBsLeft = colEdge(ru, 9);
+        float ruBsWidth = colEdge(ru, 10) - ruBsLeft;
+        float ruRow2Top = ru.rowEdge(2, H);
+        float ruRow2Height = ru.rowEdge(3, H) - ruRow2Top;
+        assertEquals("touch.en.з",
+            at(ru, ruBsLeft + ruBsWidth * 0.5f, ruRow2Top + ruRow2Height * 0.1f));
+        assertEquals("touch.en.д",
+            at(ru, ruBsLeft + ruBsWidth * 0.1f, ruRow2Top + ruRow2Height * 0.5f));
+        assertEquals("touch.edit.backspace",
+            at(ru, ruBsLeft + ruBsWidth * 0.6f, ruRow2Top + ruRow2Height * 0.6f));
+
+        // Russian shift (row 3, col 0) yields top to ф and right to я.
+        float ruRow3Top = ru.rowEdge(3, H);
+        float ruRow3Height = ru.rowEdge(4, H) - ruRow3Top;
+        float ruShiftRight = colEdge(ru, 1);
+        float ruShiftWidth = ruShiftRight - colEdge(ru, 0);
+        assertEquals("touch.en.ф",
+            at(ru, ruShiftWidth * 0.5f, ruRow3Top + ruRow3Height * 0.1f));
+        assertEquals("touch.en.я",
+            at(ru, ruShiftRight - ruShiftWidth * 0.1f, ruRow3Top + ruRow3Height * 0.5f));
+        assertEquals("touch.modifier.shift",
+            at(ru, ruShiftWidth * 0.5f, ruRow3Top + ruRow3Height * 0.5f));
+
+        // Russian enter (row 3, col 9) yields bottom to — (row 4) and left to .
+        float ruEnterLeft = colEdge(ru, 9);
+        float ruEnterWidth = colEdge(ru, 10) - ruEnterLeft;
+        float ruRow3Bottom = ru.rowEdge(4, H);
+        assertEquals("touch.en.—",
+            at(ru, ruEnterLeft + ruEnterWidth * 0.5f, ruRow3Bottom - ruRow3Height * 0.1f));
+        assertEquals("touch.text.period",
+            at(ru, ruEnterLeft + ruEnterWidth * 0.1f, ruRow3Top + ruRow3Height * 0.5f));
+        assertEquals("touch.edit.enter",
+            at(ru, ruEnterLeft + ruEnterWidth * 0.6f, ruRow3Top + ruRow3Height * 0.5f));
+    }
+
+    @Test
+    public void everyPixelOfAGapBelongsToTheNearerKeyWithNumberRow() {
+        int checked = 0;
+        for (KeyboardLayoutId id : new KeyboardLayoutId[] {
+                KeyboardLayoutId.EN_QWERTY, KeyboardLayoutId.TH_KEDMANEE,
+                KeyboardLayoutId.RU_JCUKEN}) {
+            KeyboardLayout layout = KeyboardLayouts.of(id, false, true);
+            for (int gap : new int[] {6, 10}) {
+                for (int x = 0; x < W; x += 2) {
+                    for (int y = 0; y < H; y += 2) {
+                        int[] owner = TouchTargets.resolve(layout, W, H, x, y);
+                        int[] cell = nearestFace(layout, x, y, gap);
+                        float near = distance(layout, cell[0], cell[1], x, y, gap);
+                        if (costlyWithin(layout, x, y, gap, near + 1.0f)
+                                || offBothWays(layout, owner[0], owner[1], x, y, gap)) {
+                            continue;
+                        }
+                        float far = distance(layout, owner[0], owner[1], x, y, gap);
+                        checked++;
+                        assertTrue(id + " gap " + gap + " at " + x + "," + y + ": " + far + " > " + near,
+                            far <= near + 1.0f);
+                    }
+                }
+            }
+        }
+        assertTrue("too few points were checked: " + checked, checked > 3 * W * H / 4);
+    }
 }
