@@ -87,6 +87,7 @@
     <string name="settings_band_never">Never</string>
     <string name="settings_theme_label">Colour scheme</string>
     <string name="settings_panels_follow">Hanja and code-point panels follow the keyboard: above it when it is docked, in its place when it floats</string>
+    <string name="settings_tall_panels">Tall notepad and clipboard: they take most of the screen. Off, the clipboard scrolls in the place of the keys and the notepad is a strip above them, so the app behind stays readable</string>
     <string name="settings_monochrome">Monochrome: black and white keys with an outline, for E-Ink screens</string>
     <string name="settings_theme_hint">Light or dark, for the keyboard and for these screens. On Android 12 and later the colours are taken from the system\'s own palette, so the keyboard matches the wallpaper theme you have set.</string>
     <string name="settings_theme_system">System</string>

@@ -25,7 +25,24 @@ final class PanelHeight {
      */
     static final int MOST_OF_THE_SCREEN_PERCENT = 80;
 
+    /**
+     * The height of a panel that is a strip above the keys: the notepad's two rows of buttons, its
+     * title and three lines of the note.
+     */
+    static final int STRIP_DP = 200;
+
+    /** The least a scrolling list can be read in: its header and two rows. */
+    static final int LIST_LEAST_DP = 120;
+
     private PanelHeight() {
+    }
+
+    /**
+     * Whether a list can take the keys' own place. The keyboard can be set very low, and a list
+     * one row tall is no list; it then stands above the keys as a strip.
+     */
+    static boolean fitsOverKeys(int keysHeight, float density) {
+        return keysHeight >= Math.round(LIST_LEAST_DP * density);
     }
 
     /**

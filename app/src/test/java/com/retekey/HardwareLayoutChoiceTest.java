@@ -51,14 +51,12 @@ public final class HardwareLayoutChoiceTest {
     }
 
     @Test
-    public void russianOffersNoChoiceBecauseItsPhoneticLayoutIsForTheScreenOnly() {
-        // Windows reaches five of that layout's letters through dead keys, which this keyboard
-        // has no composer for, so a physical keyboard keeps ЙЦУКЕН.
-        assertEquals(Arrays.asList(KeyboardLayoutId.RU_JCUKEN),
-            HardwareLayoutChoice.candidates(KeyboardLayoutId.RU_PHONETIC));
-        assertFalse(HardwareLayoutChoice.isChoosable(KeyboardLayoutId.RU_PHONETIC));
-        assertEquals(KeyboardLayoutId.RU_JCUKEN,
-            HardwareLayoutChoice.defaultFor(KeyboardLayoutId.RU_PHONETIC));
+    public void russianOffersItsTwoNowThatDeadKeysAreTyped() {
+        assertEquals(Arrays.asList(KeyboardLayoutId.RU_JCUKEN, KeyboardLayoutId.RU_PHONETIC),
+            HardwareLayoutChoice.candidates(KeyboardLayoutId.RU_JCUKEN));
+        for (KeyboardLayoutId screen : HardwareLayoutChoice.candidates(KeyboardLayoutId.RU_JCUKEN)) {
+            assertEquals(screen, HardwareLayoutChoice.defaultFor(screen));
+        }
     }
 
     @Test
@@ -87,6 +85,7 @@ public final class HardwareLayoutChoiceTest {
             Arrays.asList(KeyboardLayoutId.EN_QWERTY, KeyboardLayoutId.EN_DVORAK,
                 KeyboardLayoutId.EN_COLEMAK, KeyboardLayoutId.TR_QWERTY, KeyboardLayoutId.TR_F,
                 KeyboardLayoutId.TH_KEDMANEE, KeyboardLayoutId.TH_PATTACHOTE,
+                KeyboardLayoutId.RU_JCUKEN, KeyboardLayoutId.RU_PHONETIC,
                 KeyboardLayoutId.BG_PHONETIC, KeyboardLayoutId.BG_BDS),
             HardwareLayoutChoice.choosableLayouts());
     }

@@ -1,4 +1,4 @@
-[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.18** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18-legacy.apk)<br>
+[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.19** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)<br>
 Is your phone's web browser too old to download files from GitHub? Try [ReteGet](https://github.com/rubidus-api/reteget_apk), a file and APK downloader for old Android phones.
 
 # ReteKey IME
@@ -6,7 +6,7 @@ Is your phone's web browser too old to download files from GitHub? Try [ReteGet]
 **An Android Hangul keyboard for developers and power users** — for anyone who needs Esc, Tab, Ctrl
 chords, function and arrow keys on a phone, and a keyboard that behaves itself in a terminal.
 
-It is small and asks for almost nothing. The release APK is about 760 KB, most of that the Hanja
+It is small and asks for almost nothing. The release APK is about 765 KB, most of that the Hanja
 tables; it is plain Java with no third-party runtime dependencies, and the Hanja tables are read
 straight out of the APK rather than loaded into memory. It declares **one permission, `VIBRATE`** —
 an ordinary permission that is never requested at runtime and does nothing but the buzz under your
@@ -42,7 +42,7 @@ and the special keys most keyboards leave out.
 - [The name](#the-name)
 - [License](#license)
 
-The same text, with screenshots, is on the [product homepage](https://rubidus-api.github.io/retekey_apk/) as a user manual: [on the web](https://rubidus-api.github.io/retekey_apk/en/index.html) or as a [PDF](https://rubidus-api.github.io/retekey_apk/manual/retekey-manual-en.pdf).
+The same text, with screenshots, is on the [product homepage](https://rubidus-api.github.io/retekey_apk/) as a user manual: [on the web](https://rubidus-api.github.io/retekey_apk/en/index.html) or as a [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-manual-0.2.19-en.pdf).
 
 ## Download
 
@@ -56,13 +56,13 @@ published here before shipping it, so what you install is what this repository b
 
 Or take an APK directly:
 
-**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk)**
+**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk)**
 &nbsp;·&nbsp;
-**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18-legacy.apk)**
+**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)**
 &nbsp;·&nbsp; [all releases](https://github.com/rubidus-api/retekey_apk/releases)
 
-Current release: **v0.2.18** —
-[retekey-0.2.18.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk) (760 KB; the Android 4.0 build is 597 KB)
+Current release: **v0.2.19** —
+[retekey-0.2.19.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) (765 KB; the Android 4.0 build is 600 KB)
 
 Take the first link unless your phone is older than Android 9; the two are the same app and one
 replaces the other. [More about the two builds](#android-version-support). F-Droid carries the
@@ -164,7 +164,7 @@ never open the keypad page you will never see the parts you do not need.
 - **Hanja conversion** in both directions, with 훈음 glosses, paging, and number-key selection, in
   a window of its own that appears whichever keyboard you are using — or, if you choose, docked
   above the keyboard or in the floating keyboard's own place.
-- **Notepad** on a key: a full-screen panel above the keyboard, with a list that sorts
+- **Notepad** on a key: a panel above the keyboard, with a list that sorts
   and selects like a file manager and notes stamped the moment they are made.
 - **Floating keyboard** for a tablet in landscape: a translucent panel confined to one half of the
   screen, draggable, resizable, and mirrored to the other half with one key.
@@ -299,7 +299,16 @@ number-row letters and Thai digits on Shift included) and Hindi InScript remap w
 ü ö ä ß on its right-hand keys; French puts é è ç à ù on the digit row as AZERTY does; Turkish types
 ı from the i key; Spanish adds ñ, Portuguese ç, Italian its accented vowels; Persian and Korean have
 mappers of their own, and Vietnamese and Japanese type through their composers. Keys whose output is
-plain ASCII, and dead keys, stay with the editor for now.
+plain ASCII stay with the editor.
+
+**Dead keys work too.** An accent key shows its accent and waits; the next letter takes it. They sit
+where each Windows layout has them, given here by the US cap: French `[` is ^ and Shift+`[` is ¨; German
+`=` is ´, Shift+`=` is \` and the key left of 1 is ^; Spanish `[` is \` and ^, `'` is ´ and ¨; Portuguese `]` is
+´ and \`, `\` is ~ and ^; Turkish has ^ on Shift+3; Greek `;` is the tonos, Shift+`;` the dialytika and
+Shift+W both. **Polish** types its nine letters after `~` (~a is ą, ~l is ł, ~z is ż and ~x is ź), and
+**Russian Phonetic** follows Windows' Mnemonic: c then h is ч, s then h is ш, s then c is щ, and y or j
+before a, o, u, e is я, ё, ю, э. An accent followed by a space, or by a letter it does not fit, is
+typed as itself. The accents Windows puts on AltGr are not here yet.
 
 **Languages whose own letters are too frequent for flicks got a fourth letter row** — German (ü ö ä ß
 with the German quotes and €), Turkish (ü ı ö ş ğ ç), Polish (ą ć ę ł ń ó ś ź ż), Portuguese
@@ -400,7 +409,7 @@ keyboard itself.
 | RDsk | remote desktop | turn the [remote-desktop keyboard](#remote-desktop-keyboard) on or off |
 | Theme | theme | walk the colour scheme: system → light → dark |
 | Uni | unicode | open the `U+` Unicode code-point entry pad |
-| Memo | notepad | raise the translucent [notepad](#notepad) |
+| Memo | notepad | raise the [notepad](#notepad) |
 | Set | settings | open ReteKey's own settings |
 | ← ↑ → ↓ | arrows | move the cursor; they repeat when held |
 | Home / End | line ends | jump to the start or end |
@@ -501,9 +510,10 @@ panel is, is yours to set — the opacity slider in settings runs from barely-th
 
 ## Notepad
 
-The menu page's **Memo** key opens a notepad above the keyboard. The window takes the whole screen
-while it is open, and everything above the keys is the note — translucent, so the app you are
-copying from is still readable behind it. What you type goes into the note rather than into that
+The menu page's **Memo** key opens a notepad above the keyboard: a strip that scrolls,
+so the app you are copying from keeps most of its room and stays readable. For more of the note at
+once, turn on *Tall notepad and clipboard* beside the floating-keyboard settings (one choice per
+screen orientation), and it takes most of the screen. What you type goes into the note rather than into that
 app, Hangul included: the notepad composes syllables itself.
 
 The editing keys work on the note too, not on the app behind it: a soft **Ctrl** with A, C, X, V,
@@ -713,7 +723,11 @@ the button does nothing rather than selecting the wrong thing.
 
 ### The clipboard list
 
-![The clipboard list over the keyboard](assets/keyboard-clipboard.png)
+![The clipboard list in the place of the keys](assets/keyboard-clipboard.png)
+
+The list opens in the place of the keys and scrolls there, so the app behind does not change size;
+✕ brings the keys back. (*Tall notepad and clipboard* in settings puts it above the keys instead,
+over most of the screen, and a keyboard set too low to hold a list gets a strip above it.)
 
 **Clip** opens what the keyboard remembers of what was cut and copied — through its own bar and in
 any other app, since it follows Android's clipboard. It does not only wait to be told: **every time

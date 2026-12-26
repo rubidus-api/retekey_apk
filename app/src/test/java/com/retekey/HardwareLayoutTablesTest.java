@@ -59,14 +59,15 @@ public final class HardwareLayoutTablesTest {
     }
 
     @Test
-    public void asciiAndDeadKeysAreLeftToTheEditor() {
-        // Greek Q types ; / : while OEM_1 is the tonos dead key (delegated).
+    public void asciiIsLeftToTheEditorAndDeadKeysAreNot() {
+        // Greek Q types ; / : while OEM_1 is the tonos dead key.
         assertEquals(";", type(KeyboardLayoutId.EL_QWERTY, "hardware.key.q", false));
         assertEquals(":", type(KeyboardLayoutId.EL_QWERTY, "hardware.key.q", true));
-        assertNull(type(KeyboardLayoutId.EL_QWERTY, "hardware.keycode.74", false));
+        assertEquals(com.retekey.core.DeadKey.TONOS.marker(),
+            type(KeyboardLayoutId.EL_QWERTY, "hardware.keycode.74", false));
         assertNull(type(KeyboardLayoutId.DE_QWERTZ, "hardware.key.q", false));
         assertNull(HardwareLayoutTables.of(KeyboardLayoutId.EN_QWERTY));
-        assertNull(HardwareLayoutTables.of(KeyboardLayoutId.PL_QWERTY));
+        assertNull(type(KeyboardLayoutId.PL_QWERTY, "hardware.keycode.68", false));
     }
 
     @Test

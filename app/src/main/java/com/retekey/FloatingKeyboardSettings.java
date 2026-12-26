@@ -58,6 +58,18 @@ public final class FloatingKeyboardSettings {
         OrientedPrefs.putBoolean(prefs, KEY_PANELS_FOLLOW, orientation, follow);
     }
 
+    /** Whether the notepad and the clipboard take most of the screen here (issue #8). */
+    static final String KEY_TALL_PANELS = "tall_panels";
+
+    public static boolean tallPanels(SharedPreferences prefs, ScreenOrientation orientation) {
+        return OrientedPrefs.getBoolean(prefs, KEY_TALL_PANELS, orientation, false);
+    }
+
+    public static void setTallPanels(
+            SharedPreferences prefs, ScreenOrientation orientation, boolean tall) {
+        OrientedPrefs.putBoolean(prefs, KEY_TALL_PANELS, orientation, tall);
+    }
+
     public static int clampOpacity(int percent) {
         return Math.max(MIN_OPACITY_PERCENT, Math.min(MAX_OPACITY_PERCENT, percent));
     }

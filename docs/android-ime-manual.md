@@ -1160,9 +1160,10 @@ Rules:
 
 **Host docked panels in one frame (`PanelFrame`).** Rather than each overlay racing to replace the
 keyboard or reinvent max-height arithmetic, wrap docked panels (`Hanja`, `Clipboard`, `IPA`,
-`Notepad`) and the keyboard inside a shared `PanelFrame`: use `compact` mode when a bar needs only
-a compact band and full `PanelHeight.forPanel` + `PanelHeight.clampToSpec` (at most 4/5 of
-available height after subtracting top status inset and bottom reserved band) when it takes the area.
+`Notepad`) and the keyboard inside a shared `PanelFrame`, which has one `Fit` per need: `CONTENT`
+for a band of candidates, `OVER_KEYS` for a list nothing is typed into, `STRIP` for a panel the keys
+type into, and `TALL` for the area `PanelHeight.forPanel` + `PanelHeight.clampToSpec` allow (at most
+4/5 of available height after subtracting top status inset and bottom reserved band).
 An IME window is anchored to the bottom, so an unclamped full-height panel reaches up behind the
 status bar — and an app whose own area is squeezed to nothing can dismiss the keyboard as fast as
 it opens (§15.52). Keep `PanelHeight` pure Java so unit tests verify every screen height.
@@ -3288,6 +3289,33 @@ booking anything (`PressRepeat`). Cancelling a timer does not stop the callback 
   letters back. When one start of a field sets a thing twice, test the state after the whole start.
 - A cursor report of our own earlier key can arrive after the next key. It is not a move of the
   cursor (`InputSessionController.isLateReport`).
+
+### 15.87 A limit nobody had checked
+
+- A panel was made tall because "ordinary scrolling is not available in an IME window". It is: a
+  `ScrollView` scrolls there as anywhere, and the clipboard had been using one all along. The list
+  now stands in the place of the keys (`PanelFrame.Fit.OVER_KEYS`) and the app is not resized. Try a
+  stated limit before designing around it.
+- Keys under such a panel are made `INVISIBLE`, not only covered: covered keys still answer a screen
+  reader. They are not `GONE`, because their height is what the panel stands in.
+
+### 15.88 A dead key is a composition
+
+- An accent that waits for its letter is one more `LatinComposer`, not a flag in the key handler, so
+  backspace, focus changes, terminals and the notepad already know what to do with it.
+- The key-to-text table can only say text, so a dead key crosses it as a private-use marker. Every
+  way out turns a stray marker back into the accent (`DeadKey.plain`).
+- Read the pairs from the layout's own table. Combining marks alone give neither Polish ł from `~`
+  nor Turkish î from ı. One rule is not copied: on Windows' Russian Mnemonic a space after a waiting с is
+  swallowed, and here it is typed, because words end in с.
+
+### 15.89 Name every storage domain
+
+- From Android 12 a transfer to a new phone can ignore `allowBackup="false"`, so
+  `data_extraction_rules.xml` is the only word on it. It excluded `domain="root"` alone, and the
+  platform has separate domains for `sharedpref`, `file` and `database`, where the notes and clips
+  are. Name every one. Not measured: the API 33 emulator's local transport would not run a
+  device-to-device transfer, so neither the old leak nor the fix has been seen.
 
 ## 15a. Remote-desktop editors: a wire with no editor behind it
 

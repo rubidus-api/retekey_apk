@@ -247,26 +247,30 @@ public class ReteKeyImeService extends InputMethodService {
             // them, and there the panel is all there is to see.)
             floatingFrame = null;
             hanja.buildCandidatesView(phonetic::endIpaPanel);
-            return new PanelFrame(this, hanja.hanjaView, bar.withActionBar(keyboardView), true);
+            return new PanelFrame(this, hanja.hanjaView, bar.withActionBar(keyboardView),
+                keyboardView, PanelFrame.Fit.CONTENT);
         }
         if (panel == ActivePanel.HANJA_DOCKED) {
             // Following a docked keyboard: the list sits above it the way the phonetic search's
             // does, and the keyboard stays where it was, opaque, under the fingers (issue #14).
             floatingFrame = null;
             hanja.buildCandidatesView(hanja::hideHanjaCandidates);
-            return new PanelFrame(this, hanja.hanjaView, bar.withActionBar(keyboardView), true);
+            return new PanelFrame(this, hanja.hanjaView, bar.withActionBar(keyboardView),
+                keyboardView, PanelFrame.Fit.CONTENT);
         }
         if (panel == ActivePanel.CLIPBOARD) {
-            // The clipboard owns the window while it is open, the way the notepad does.
+            // Nothing is typed into the clipboard, so it scrolls where the keys are and the app
+            // behind keeps its size (issue #8).
             floatingFrame = null;
             return new PanelFrame(
-                this, clipboard.buildClipboardPanel(), bar.withActionBar(keyboardView), false);
+                this, clipboard.buildClipboardPanel(), bar.withActionBar(keyboardView), keyboardView,
+                tallPanels() ? PanelFrame.Fit.TALL : PanelFrame.Fit.OVER_KEYS);
         }
         if (panel == ActivePanel.NOTEPAD) {
-            // The notepad owns the window while it is open: the keyboard keeps its height at the
-            // bottom and the panel takes the rest of the screen.
+            // The notepad needs the keys: they keep their height and the notes are above them.
             floatingFrame = null;
-            return new PanelFrame(this, notes.buildNotepad(), bar.withActionBar(keyboardView), false);
+            return new PanelFrame(this, notes.buildNotepad(), bar.withActionBar(keyboardView),
+                keyboardView, tallPanels() ? PanelFrame.Fit.TALL : PanelFrame.Fit.STRIP);
         }
         if (!floatingMode) {
             floatingFrame = null;
@@ -327,6 +331,11 @@ public class ReteKeyImeService extends InputMethodService {
             floatingFrame.setBounds(floatingBounds);
         }
         return floatingFrame;
+    }
+
+    /** Whether the notepad and the clipboard take most of the screen here, as they used to. */
+    private boolean tallPanels() {
+        return FloatingKeyboardSettings.tallPanels(viewPrefs(), builtFor);
     }
 
     /** Where the Hanja list and the code-point pad go in this orientation (issue #14). */
@@ -1433,7 +1442,8 @@ public class ReteKeyImeService extends InputMethodService {
             case JA_ROMAJI:
                 return romaji;
             default:
-                return null;
+                // The physical layout's own, when it has dead keys.
+                return hardware.deadKeyComposer();
         }
     }
 

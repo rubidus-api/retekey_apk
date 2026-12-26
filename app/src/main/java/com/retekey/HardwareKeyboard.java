@@ -4,6 +4,7 @@ import android.content.SharedPreferences;
 import android.view.KeyEvent;
 import android.view.inputmethod.InputMethodSubtype;
 import java.util.List;
+import com.retekey.core.DeadKeyComposer;
 import com.retekey.core.DispatchResult;
 import com.retekey.core.DubeolsikHardwareMapper;
 import com.retekey.core.ExecutionResult;
@@ -23,6 +24,7 @@ import com.retekey.core.TerminalHardwareKeys;
  */
 final class HardwareKeyboard {
     private final ReteKeyImeService service;
+    private final DeadKeyComposer deadKeys = new DeadKeyComposer();
     HardwareSemanticMapper hardwareMapper = HardwareSemanticMapper.none();
 
     // Whether physical-keyboard letter keys compose Hangul; toggled by a user-bound 한/영 key and
@@ -137,6 +139,13 @@ final class HardwareKeyboard {
         applyHardwareMode();
     }
 
+    /** The composer the physical layout's dead keys need, or null while it has none. */
+    LatinComposer deadKeyComposer() {
+        return !hardwareKoreanMode && service.keyboardView != null
+            && HardwareLayoutTables.hasDeadKeys(
+                physicalLayoutFor(service.keyboardView.letterLayoutId())) ? deadKeys : null;
+    }
+
     /** Selects the physical-key mapper for the current Hangul mode and editor kind. */
     void applyHardwareMode() {
         // A terminal gets the same mapper as any editor: its mapped keys are typed through the
@@ -144,7 +153,9 @@ final class HardwareKeyboard {
         // (TerminalHardwareKeys). It used to get none, so Korean did nothing there (issue #7).
         if (hardwareKoreanMode) {
             hardwareMapper = DubeolsikHardwareMapper.INSTANCE;
-        } else if (service.wantedLatinComposer() != null) {
+        } else if (service.keyboardView != null
+                && (service.keyboardView.letterLayoutId() == KeyboardLayoutId.VI_TELEX
+                    || service.keyboardView.letterLayoutId() == KeyboardLayoutId.JA_ROMAJI)) {
             hardwareMapper = LatinHardwareMapper.INSTANCE;
         } else if (service.keyboardView != null
                 && service.keyboardView.letterLayoutId() == KeyboardLayoutId.FA_ISIRI) {

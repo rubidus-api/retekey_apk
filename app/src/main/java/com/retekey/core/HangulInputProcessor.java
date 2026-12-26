@@ -200,7 +200,7 @@ public final class HangulInputProcessor implements StatelessInputProcessor {
                 if (latin != null && latin.accepts(input.text())) {
                     return latinLetter(input.text());
                 }
-                return flushThen(KeyAction.commitText(input.text()));
+                return flushThen(KeyAction.commitText(DeadKey.plain(input.text())));
             case DELETE_BACKWARD:
                 return delete(input.isCorrection());
             case FLUSH:
@@ -242,7 +242,10 @@ public final class HangulInputProcessor implements StatelessInputProcessor {
         if (!result.commit.isEmpty()) {
             actions.add(KeyAction.commitText(result.commit));
         }
-        actions.add(KeyAction.setComposingText(result.preedit));
+        // A commit has already taken the composition's place; clearing an empty one is a wasted call.
+        if (result.commit.isEmpty() || !result.preedit.isEmpty()) {
+            actions.add(KeyAction.setComposingText(result.preedit));
+        }
         return DispatchResult.handled(actions);
     }
 

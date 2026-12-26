@@ -1,4 +1,4 @@
-**한국어** | [English](README.md) — **ReteKey IME v0.2.18** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18-legacy.apk)<br>
+**한국어** | [English](README.md) — **ReteKey IME v0.2.19** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)<br>
 웹 브라우저가 오래되어 GitHub 에서 파일을 받을 수 없나요? 옛 안드로이드 폰용 파일·APK 다운로더 [ReteGet](https://github.com/rubidus-api/reteget_apk/blob/main/README.ko.md) 을 이용해 보세요!
 
 # ReteKey IME
@@ -6,7 +6,7 @@
 **개발자와 전문 사용자를 위한 안드로이드 한글 키보드입니다.** 폰에서도 Esc와 Tab, Ctrl 조합, 함수키와
 방향키가 필요하고, 터미널에서 얌전히 동작하는 키보드가 필요한 분들을 위해 만들었습니다.
 
-작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 760 KB이고 그중 대부분이 한자 표입니다.
+작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 765 KB이고 그중 대부분이 한자 표입니다.
 서드파티 런타임 의존성 없는 순수 자바로 작성했으며, 한자 표는 메모리에 올리지 않고 APK에서 곧바로
 읽어 씁니다. 선언한 권한은 **`VIBRATE` 하나뿐**인데, 실행 중에 따로 요청하지 않는 일반 권한이고
 손끝에 오는 진동 말고는 아무 일도 하지 않습니다. 그 진동조차 0까지 줄이실 수 있습니다. 네트워크도,
@@ -42,7 +42,7 @@
 - [이름에 대하여](#이름에-대하여)
 - [라이선스](#라이선스)
 
-같은 내용을 화면과 함께 [제품 홈페이지](https://rubidus-api.github.io/retekey_apk/ko.html)의 사용 설명서로도 보실 수 있습니다: [웹](https://rubidus-api.github.io/retekey_apk/ko/index.html), [PDF](https://rubidus-api.github.io/retekey_apk/manual/retekey-manual-ko.pdf).
+같은 내용을 화면과 함께 [제품 홈페이지](https://rubidus-api.github.io/retekey_apk/ko.html)의 사용 설명서로도 보실 수 있습니다: [웹](https://rubidus-api.github.io/retekey_apk/ko/index.html), [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-manual-0.2.19-ko.pdf).
 
 ## 내려받기
 
@@ -56,13 +56,13 @@ F-Droid는 이 저장소의 소스를 자기 서버에서 직접 빌드한 뒤 �
 
 APK를 바로 받으실 수도 있습니다.
 
-**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk)**
+**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk)**
 &nbsp;·&nbsp;
-**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18-legacy.apk)**
+**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)**
 &nbsp;·&nbsp; [모든 릴리즈](https://github.com/rubidus-api/retekey_apk/releases)
 
-현재 릴리즈: **v0.2.18** —
-[retekey-0.2.18.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.18/retekey-0.2.18.apk) (760 KB; 안드로이드 4.0 빌드는 597 KB)
+현재 릴리즈: **v0.2.19** —
+[retekey-0.2.19.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) (765 KB; 안드로이드 4.0 빌드는 600 KB)
 
 폰이 안드로이드 9보다 오래되지 않았다면 첫 번째 링크를 받으시면 됩니다. 두 파일은 같은 앱이고 하나가
 다른 하나를 대체합니다. [두 빌드에 대한 설명](#안드로이드-버전-지원-범위)도 아래에 있습니다. F-Droid에는
@@ -160,7 +160,7 @@ Home/End, PgUp/PgDn, Ins, 앞쪽 삭제(Del), PrtSc(`Prt`)** — 비슷하게 �
 - **양방향 한자 변환** — 훈음 풀이와 페이지 넘김, 숫자키 선택을 갖췄고, 어떤 키보드를 쓰고 계시든
   나타나는 별도의 창에서 고르십니다. 원하시면 키보드 위에 붙이거나 플로팅 키보드 자리에 띄울 수도
   있습니다.
-- **메모장** — 키 하나로 열리는 전체화면 패널입니다. 목록은 파일 관리자처럼 정렬·선택되고,
+- **메모장** — 키 하나로 키보드 위에 열리는 패널입니다. 목록은 파일 관리자처럼 정렬·선택되고,
   각 글에는 만든 순간의 일시가 찍힙니다.
 - **플로팅 키보드** — 태블릿을 눕혔을 때를 위한 기능입니다. 화면 절반 안에 머무는 반투명 패널로,
   옮기고 크기를 바꿀 수 있으며 키 하나로 반대쪽 절반에 대칭으로 보낼 수 있습니다.
@@ -285,7 +285,16 @@ QWERTY의 줄 모양이자 Dvorak의 7/10/9를 다른 순서로 읽은 것이라
 Windows 배열을 따릅니다: 그리스어·히브리어·태국어(Kedmanee의 숫자행 글자와 Shift의 태국 숫자까지)·힌디
 InScript는 전면 재매핑, 독일어는 오른쪽 키들에 ü ö ä ß, 프랑스어는 AZERTY처럼 숫자행에 é è ç à ù,
 터키어는 i 키가 ı, 스페인어 ñ·포르투갈어 ç·이탈리아어 악센트 모음이 제자리에 옵니다. 페르시아어와
-한국어는 전용 매퍼, 베트남어·일본어는 조합기로 칩니다. 출력이 ASCII뿐인 키와 데드키는 아직 편집기 몫입니다.
+한국어는 전용 매퍼, 베트남어·일본어는 조합기로 칩니다. 출력이 ASCII뿐인 키는 편집기 몫입니다.
+
+**데드키도 됩니다.** 악센트 키를 누르면 악센트가 보이며 기다리고, 다음 글자가 그것을 받습니다. 자리는 각
+언어의 Windows 배열과 같고, 여기서는 US 키 각인으로 적습니다. 프랑스어는 `[` 가 ^, Shift+`[` 가 ¨ 입니다. 독일어는
+`=` 가 ´, Shift+`=` 가 \`, 1 왼쪽 키가 ^ 입니다. 스페인어는 `[` 가 \` 와 ^, `'` 가 ´ 와 ¨ 이고, 포르투갈어는
+`]` 가 ´ 와 \`, `\` 가 ~ 와 ^ 입니다. 터키어는 Shift+3 이 ^ 입니다. 그리스어는 `;` 가 토노스, Shift+`;` 가
+디아리티카, Shift+W 가 둘을 합친 것입니다. **폴란드어**는 `~` 다음 글자로 아홉 글자를 칩니다(~a 는 ą, ~l 은
+ł, ~z 는 ż, ~x 는 ź). **러시아어 음성 자판**은 Windows Mnemonic 을 따릅니다. c 다음 h 는 ч, s 다음 h 는 ш,
+s 다음 c 는 щ 이고, y 나 j 다음의 a·o·u·e 는 я·ё·ю·э 입니다. 악센트 다음에 스페이스나 맞지 않는 글자가
+오면 악센트가 그대로 들어갑니다. Windows 가 AltGr 에 둔 악센트는 아직 없습니다.
 
 **자기 글자가 끌기에 두기엔 너무 잦은 언어들은 4번째 글자 행을 받았습니다** — 독일어(ü ö ä ß와 독일
 인용부호·€), 터키어(ü ı ö ş ğ ç), 폴란드어(ą ć ę ł ń ó ś ź ż), 포르투갈어(ç ã õ와 악센트 모음),
@@ -382,7 +391,7 @@ Tab 옆의 두 칸은 열두 개 한글 키를 폰 키패드의 숫자로, 또�
 | RDsk | 원격 데스크톱 | [원격 데스크톱 자판](#원격-데스크톱-자판)을 켜고 끕니다 |
 | Theme | 테마 | 색 테마를 차례로 바꿉니다: 시스템 → 라이트 → 다크 |
 | Uni | 유니코드 | `U+` 유니코드 직접 입력 패드를 엽니다 |
-| Memo | 메모장 | 반투명 [메모장](#메모장)을 엽니다 |
+| Memo | 메모장 | [메모장](#메모장)을 엽니다 |
 | Set | 설정 | ReteKey의 설정을 엽니다 |
 | ← ↑ → ↓ | 방향키 | 커서를 옮깁니다. 누르고 있으면 반복됩니다 |
 | Home / End | 줄 끝 | 줄의 처음이나 끝으로 갑니다 |
@@ -478,9 +487,10 @@ layouts** 안의 *Layout (portrait)* / *Layout (landscape)* 에서 *etc* 묶음�
 
 ## 메모장
 
-메뉴 페이지의 **Memo** 키를 누르면 키보드 위로 메모장이 열립니다. 열려 있는 동안 창이 화면 전체를
-차지하고, 키 위쪽은 모두 메모가 됩니다. 반투명이라 옮겨 적고 있는 앱이 뒤로 계속 보입니다. 이때
-치는 글자는 그 앱이 아니라 메모로 들어가며, 한글도 메모장이 직접 조합합니다.
+메뉴 페이지의 **Memo** 키를 누르면 키보드 위로 메모장이 열립니다. 스크롤되는 짧은 띠라서, 옮겨 적고
+있는 앱은 자리를 대부분 지키고 계속 읽을 수 있습니다. 메모를 한 번에 더 많이 보시려면 설정의 플로팅
+키보드 항목 옆에 있는 *Tall notepad and clipboard* 를 켜십시오(화면 방향마다 따로입니다). 그러면 화면
+대부분을 차지합니다. 이때 치는 글자는 그 앱이 아니라 메모로 들어가며, 한글도 메모장이 직접 조합합니다.
 
 편집 키도 뒤의 앱이 아니라 메모에 적용됩니다. 화면의 **Ctrl** 과 A·C·X·V·Z·Y(한글 자판에서는 그 글자
 자리의 키 — Ctrl+ㅊ 이 Ctrl+C 입니다), 그리고 액션바의 방향키·Home/End·페이지 키·단어 선택·모두 선택·
@@ -697,7 +707,11 @@ Meta·Shift, 그리고 물리 키보드의 수정자까지입니다. 물리 키�
 
 ### 클립보드 목록
 
-![키보드 위의 클립보드 목록](assets/keyboard-clipboard.png)
+![키가 있던 자리에 열린 클립보드 목록](assets/keyboard-clipboard.png)
+
+목록은 키가 있던 자리에 열리고 그 안에서 스크롤되므로 뒤의 앱은 크기가 바뀌지 않습니다. ✕ 를 누르면
+키가 돌아옵니다. (설정의 *Tall notepad and clipboard* 를 켜면 키 위쪽에 화면 대부분을 차지하며 열립니다.
+키보드를 목록이 들어가지 않을 만큼 낮게 두셨다면 키 위에 짧은 띠로 열립니다.)
 
 **Clip**을 누르면 잘라내거나 복사한 것들이 나옵니다. 안드로이드 클립보드를 따라가므로 이 키보드의 바에서
 한 것뿐 아니라 다른 앱에서 복사한 것도 들어옵니다. 알려 주기만 기다리지 않고 **키보드가 올라올 때마다

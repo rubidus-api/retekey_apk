@@ -2,6 +2,7 @@ package com.retekey;
 
 import java.util.HashMap;
 import java.util.Map;
+import com.retekey.core.DeadKey;
 import com.retekey.core.HardwareSemanticMapper;
 import com.retekey.core.SemanticInput;
 
@@ -9,8 +10,8 @@ import com.retekey.core.SemanticInput;
  * A US physical keyboard typing each layout's language, from the Windows layout of that language
  * (kbdlayout.info's KLC files, read exactly): entries are registered where the layout differs from
  * US QWERTY (non-ASCII characters, moved Latin letters/punctuation, and shifted digits/symbols),
- * while identical US positions are left to delegate and dead keys are left alone until there is a
- * composer to serve them (RFC-0011 G2-b). Greek, Hebrew, Thai and Devanagari remap wholesale;
+ * while identical US positions are left to delegate. A dead key is a name in braces and goes to
+ * DeadKeyComposer (RFC-0011 G2-b); the ones Windows puts on AltGr are not here. Greek, Hebrew, Thai and Devanagari remap wholesale;
  * German adds its umlauts, ß and QWERTZ y/z swaps; French puts é è ç à ù on the digit row with
  * digits on Shift plus its AZERTY letter/punctuation swaps; Turkish types ı from the i key and i
  * from hardware.keycode.75. Persian has a hand-written mapper of its own for the ZWNJ; Korean,
@@ -149,6 +150,7 @@ final class HardwareLayoutTables {
             "hardware.keycode.56|.|:",
             "hardware.keycode.76|,|;",
             // the two keys either side of the digits
+            "hardware.keycode.10||{CIRCUMFLEX}",
             "hardware.keycode.69|/|?",
             "hardware.keycode.70|-|_",
         });
@@ -265,7 +267,8 @@ final class HardwareLayoutTables {
             "hardware.key.t|τ|Τ",
             "hardware.key.u|θ|Θ",
             "hardware.key.v|ω|Ω",
-            "hardware.key.w|ς|",
+            "hardware.key.w|ς|{DIALYTIKA_TONOS}",
+            "hardware.keycode.74|{TONOS}|{DIALYTIKA}",
             "hardware.key.x|χ|Χ",
             "hardware.key.y|υ|Υ",
             "hardware.key.z|ζ|Ζ",
@@ -321,6 +324,7 @@ final class HardwareLayoutTables {
             "hardware.keycode.56|:|/",
             "hardware.keycode.68|²|",
             "hardware.keycode.69||°",
+            "hardware.keycode.71|{CIRCUMFLEX}|{DIAERESIS}",
             "hardware.keycode.72||£",
             "hardware.keycode.73||µ",
             "hardware.keycode.74|m|M",
@@ -332,14 +336,16 @@ final class HardwareLayoutTables {
             "hardware.key.z|y|Y",
             "hardware.keycode.10||§",
             "hardware.keycode.56|.|:",
-            "hardware.keycode.68||°",
+            "hardware.keycode.68|{CIRCUMFLEX}|°",
             "hardware.keycode.69|ß|",
+            "hardware.keycode.70|{ACUTE}|{GRAVE}",
             "hardware.keycode.71|ü|Ü",
             "hardware.keycode.74|ö|Ö",
             "hardware.keycode.75|ä|Ä",
         });
         register(KeyboardLayoutId.TR_QWERTY, new String[] {  // KBDTUQ, by scan code = US position
             "hardware.key.i|ı|I",
+            "hardware.keycode.10||{CIRCUMFLEX}",
             "hardware.keycode.55|ö|Ö",
             "hardware.keycode.56|ç|Ç",
             "hardware.keycode.68||é",
@@ -352,11 +358,54 @@ final class HardwareLayoutTables {
             "hardware.keycode.10||·",
             "hardware.keycode.68|º|ª",
             "hardware.keycode.70|¡|¿",
+            "hardware.keycode.71|{GRAVE}|{CIRCUMFLEX}",
+            "hardware.keycode.75|{ACUTE}|{DIAERESIS}",
             "hardware.keycode.73|ç|Ç",
             "hardware.keycode.74|ñ|Ñ",
         });
+        register(KeyboardLayoutId.PL_QWERTY, new String[] {  // KBDPL1: US but for its dead tilde
+            "hardware.keycode.68||{POLISH}",
+        });
+        register(KeyboardLayoutId.RU_PHONETIC, new String[] {  // KBDRUM, by scan code = US position
+            "hardware.key.q|я|Я",
+            "hardware.key.w|ш|Ш",
+            "hardware.key.e|е|Е",
+            "hardware.key.r|р|Р",
+            "hardware.key.t|т|Т",
+            "hardware.key.y|{RU_YERU}|{RU_YERU_CAPITAL}",
+            "hardware.key.u|у|У",
+            "hardware.key.i|и|И",
+            "hardware.key.o|о|О",
+            "hardware.key.p|п|П",
+            "hardware.key.a|а|А",
+            "hardware.key.s|{RU_ES}|{RU_ES_CAPITAL}",
+            "hardware.key.d|д|Д",
+            "hardware.key.f|ф|Ф",
+            "hardware.key.g|г|Г",
+            "hardware.key.h|х|Х",
+            "hardware.key.j|{RU_SHORT_I}|{RU_SHORT_I_CAPITAL}",
+            "hardware.key.k|к|К",
+            "hardware.key.l|л|Л",
+            "hardware.keycode.75|ь|Ь",
+            "hardware.keycode.68|ъ|Ъ",
+            "hardware.key.z|з|З",
+            "hardware.key.x|ж|Ж",
+            "hardware.key.c|{RU_TSE}|{RU_TSE_CAPITAL}",
+            "hardware.key.v|в|В",
+            "hardware.key.b|б|Б",
+            "hardware.key.n|н|Н",
+            "hardware.key.m|м|М",
+            "hardware.keycode.9||\"",
+            "hardware.keycode.10||№",
+            "hardware.keycode.11||;",
+            "hardware.keycode.13||:",
+            "hardware.keycode.14||?",
+            "hardware.keycode.73||/",
+        });
         register(KeyboardLayoutId.PT_QWERTY, new String[] {  // KBDPO, by scan code = US position
             "hardware.keycode.70|«|»",
+            "hardware.keycode.72|{ACUTE}|{GRAVE}",
+            "hardware.keycode.73|{TILDE}|{CIRCUMFLEX}",
             "hardware.keycode.74|ç|Ç",
             "hardware.keycode.75|º|ª",
         });
@@ -826,11 +875,34 @@ final class HardwareLayoutTables {
         for (String entry : entries) {
             String[] parts = entry.split("\\|", -1);
             table.put(parts[0], new String[] {
-                parts[1].isEmpty() ? null : parts[1],
-                parts[2].isEmpty() ? null : parts[2]
+                typed(parts[1]),
+                typed(parts[2])
             });
         }
         TABLES.put(id, table);
+    }
+
+    /** One half of an entry: nothing, text, or a dead key by name in braces. */
+    private static String typed(String half) {
+        if (half.isEmpty()) {
+            return null;
+        }
+        return half.length() > 2 && half.startsWith("{") && half.endsWith("}")
+            ? DeadKey.valueOf(half.substring(1, half.length() - 1)).marker() : half;
+    }
+
+    /** Whether this layout has a dead key, and so needs {@code DeadKeyComposer} behind it. */
+    static boolean hasDeadKeys(KeyboardLayoutId id) {
+        Map<String, String[]> table = TABLES.get(id);
+        if (table == null) {
+            return false;
+        }
+        for (String[] pair : table.values()) {
+            if (DeadKey.of(pair[0]) != null || DeadKey.of(pair[1]) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The mapper for a layout, or null when the layout has no hardware table here. */
@@ -859,8 +931,8 @@ final class HardwareLayoutTables {
     }
 
     private static boolean isCasedLetterPair(String[] pair) {
-        String lower = pair[0];
-        String upper = pair[1];
+        String lower = DeadKey.plain(pair[0]);
+        String upper = DeadKey.plain(pair[1]);
         if (lower == null || upper == null || lower.equals(upper)) {
             return false;
         }

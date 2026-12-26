@@ -42,7 +42,7 @@ public enum KeyboardLayoutId {
     HI_INSCRIPT,
     /** Russian ЙЦУКЕН, its three rows plus a fourth for the letters ten columns squeeze out. */
     RU_JCUKEN,
-    /** Russian phonetic, after Windows' own Mnemonic layout. Screen only for now. */
+    /** Russian phonetic, after Windows' own Mnemonic layout. */
     RU_PHONETIC,
     /** Ukrainian: the ЙЦУКЕН frame with і ї є ґ. */
     UK_JCUKEN,

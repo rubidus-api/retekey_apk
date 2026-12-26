@@ -1,6 +1,8 @@
 package com.retekey;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -35,6 +37,15 @@ public class PanelHeightTest {
         // nothing rather than a negative height the measure spec would refuse.
         assertEquals(CAP, PanelHeight.forPanel(1920, 4000, 0));
         assertEquals(0, PanelHeight.forPanel(1920, 72, 5000));
+    }
+
+    @Test
+    public void aListTakesTheKeysPlaceOnlyWhereItCanBeRead() {
+        assertTrue(PanelHeight.fitsOverKeys(600, 2f));
+        // A 480x800 screen's keyboard as it comes: 200 px at density 1.5.
+        assertTrue(PanelHeight.fitsOverKeys(200, 1.5f));
+        // A keyboard set very low would leave one row of the list.
+        assertFalse(PanelHeight.fitsOverKeys(120, 2f));
     }
 
     @Test

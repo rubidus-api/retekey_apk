@@ -50,6 +50,10 @@ public final class HardwareLayoutChoice {
     private static final List<KeyboardLayoutId> BULGARIAN = Collections.unmodifiableList(
         Arrays.asList(KeyboardLayoutId.BG_PHONETIC, KeyboardLayoutId.BG_BDS));
 
+    /** Russian: ЙЦУКЕН, and Windows' Mnemonic, whose missing letters come from dead keys. */
+    private static final List<KeyboardLayoutId> RUSSIAN = Collections.unmodifiableList(
+        Arrays.asList(KeyboardLayoutId.RU_JCUKEN, KeyboardLayoutId.RU_PHONETIC));
+
     private HardwareLayoutChoice() {
     }
 
@@ -83,10 +87,7 @@ public final class HardwareLayoutChoice {
             return THAI;
         }
         if ("ru".equals(language)) {
-            // Russian's phonetic layout is a screen layout only: Windows reaches five of its
-            // letters through dead keys, which this keyboard has no composer for, so a physical
-            // keyboard keeps ЙЦУКЕН and there is nothing to choose.
-            return Collections.singletonList(KeyboardLayoutId.RU_JCUKEN);
+            return RUSSIAN;
         }
         return Collections.singletonList(screenLayout);
     }

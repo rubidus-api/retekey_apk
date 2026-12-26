@@ -358,10 +358,8 @@ final class ScriptLayouts {
      * layout (learn.microsoft.com/globalization/keyboards/kbdrum.html). It is the second way
      * Russian is typed outside Russia, on a keyboard whose caps say QWERTY.
      *
-     * <p>On glass every letter can have a key, so it does. Windows reaches ч щ э ё ю through dead
-     * keys — a first key that waits for a second — which this keyboard has no composer for yet
-     * (RFC-0011 G2-b); they sit on the fourth row here instead. That is also why there is no
-     * physical table for this layout: a keyboard that cannot type ч is not one to offer.
+     * <p>On glass every letter can have a key, so it does: ч щ э ё ю sit on the fourth row. A
+     * physical keyboard reaches them the way Windows does, through dead keys (DeadKey).
      */
     static KeyboardLayout russianPhonetic(boolean shifted) {
         return scriptPage(KeyboardLayoutId.RU_PHONETIC, shifted, new java.util.Locale("ru"),

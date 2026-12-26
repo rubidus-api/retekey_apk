@@ -699,6 +699,13 @@ public final class SettingsActivity extends Activity {
             FloatingKeyboardSettings.setPanelsFollow(prefs(), editing, checked));
         root.addView(follow);
 
+        CheckBox tall = new CheckBox(this);
+        tall.setText(R.string.settings_tall_panels);
+        tall.setChecked(FloatingKeyboardSettings.tallPanels(prefs(), editing));
+        tall.setOnCheckedChangeListener((b, checked) ->
+            FloatingKeyboardSettings.setTallPanels(prefs(), editing, checked));
+        root.addView(tall);
+
         TextView label = new TextView(this);
         Compat.setTextAppearance(label, android.R.style.TextAppearance_DeviceDefault_Medium);
         root.addView(label);

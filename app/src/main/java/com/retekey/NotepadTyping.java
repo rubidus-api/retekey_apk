@@ -1,5 +1,6 @@
 package com.retekey;
 
+import com.retekey.core.DeadKeyComposer;
 import com.retekey.core.HangulComposer;
 import com.retekey.core.LatinComposer;
 import com.retekey.core.RomajiKanaComposer;
@@ -7,7 +8,7 @@ import com.retekey.core.SemanticJamo;
 import com.retekey.core.TelexComposer;
 
 /**
- * The notepad's own composers: the Hangul one and the two Latin ones, Telex and romaji kana.
+ * The notepad's own composers: Hangul, Telex, romaji kana and a physical keyboard's dead keys.
  *
  * <p>Only one composition is open at a time, and a letter for another composer settles the open
  * one first, in the order it was typed (RFC-0014 F8). A jamo typed after a Telex word used to land
@@ -32,6 +33,8 @@ final class NotepadTyping {
     private final HangulComposer hangul = new HangulComposer();
     private final TelexComposer telex = new TelexComposer();
     private final RomajiKanaComposer romaji = new RomajiKanaComposer();
+    /** A physical keyboard's dead keys, whatever layout is on screen. */
+    private final DeadKeyComposer deadKeys = new DeadKeyComposer();
 
     void jamo(Sink note, SemanticJamo jamo) {
         settleLatin(note, null);
@@ -40,7 +43,7 @@ final class NotepadTyping {
     }
 
     void text(Sink note, Latin wanted, String text) {
-        LatinComposer latin = composer(wanted);
+        LatinComposer latin = deadKeys.accepts(text) ? deadKeys : composer(wanted);
         if (latin != null && latin.accepts(text)) {
             settleLatin(note, latin);
             settleHangul(note);
@@ -54,7 +57,8 @@ final class NotepadTyping {
 
     /** Backspace inside a Latin composition; false when none is open. */
     boolean backspaceLatin(Sink note) {
-        LatinComposer open = telex.isComposing() ? telex : romaji.isComposing() ? romaji : null;
+        LatinComposer open = telex.isComposing() ? telex
+            : romaji.isComposing() ? romaji : deadKeys.isComposing() ? deadKeys : null;
         if (open == null) {
             return false;
         }
@@ -71,7 +75,7 @@ final class NotepadTyping {
 
     /** Settles every composition into the note. */
     void flush(Sink note) {
-        String flushed = hangul.flush() + telex.flush() + romaji.flush();
+        String flushed = hangul.flush() + telex.flush() + romaji.flush() + deadKeys.flush();
         if (note == null) {
             return;
         }
@@ -93,11 +97,13 @@ final class NotepadTyping {
         hangul.reset();
         telex.reset();
         romaji.reset();
+        deadKeys.reset();
     }
 
     /** Settles the Latin compositions other than {@code keep}. */
     private void settleLatin(Sink note, LatinComposer keep) {
-        String flushed = (keep == telex ? "" : telex.flush()) + (keep == romaji ? "" : romaji.flush());
+        String flushed = (keep == telex ? "" : telex.flush()) + (keep == romaji ? "" : romaji.flush())
+            + (keep == deadKeys ? "" : deadKeys.flush());
         if (note != null && !flushed.isEmpty()) {
             note.typeComposed(flushed, "");
         }
