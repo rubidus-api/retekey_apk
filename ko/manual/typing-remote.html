@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7 원격 데스크톱 자판 — ReteKey 사용 설명서</title><link rel="alternate" hreflang="en" href="../../en/manual/typing-remote.html"><link rel="icon" href="../../assets/icon.png" type="image/png"><style>@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-italic.woff2") format("woff2");
+  font-weight:400; font-style:italic; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+</style><link rel="stylesheet" href="/kit/v1/doc.css" onerror="this.onerror=null;this.href='../../assets/kit/v1/doc.css'">
+<script>(function(){try{var L=localStorage,o='retekey-read';if(o&&o!=='doc-read'&&L.getItem(o)!==null&&L.getItem('doc-read')===null){var v=JSON.parse(L.getItem(o)||'{}');delete v.width;L.setItem('doc-read',JSON.stringify(v));L.removeItem(o);}var s=JSON.parse(L.getItem('doc-read')||'{}');var r=document.documentElement;if(s.theme&&s.theme!=='auto')r.setAttribute('data-theme',s.theme);if(s.fg)r.style.setProperty('--fg',s.fg);if(s.bg)r.style.setProperty('--bg',s.bg);if(s.link)r.style.setProperty('--link',s.link);if(s.width==='fit')r.setAttribute('data-measure','fit');if(s.layout==='desktop'||s.layout==='mobile')r.setAttribute('data-layout',s.layout);if(s.layout==='desktop'){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100');}}catch(e){}})();</script></head>
+<body>
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<div class="bar"><button class="menu-btn" id="set-open" type="button" aria-expanded="false" aria-controls="here-panel" aria-label="메뉴" title="메뉴">☰</button><a class="home-btn" href="https://rubidus-api.github.io/" aria-label="전체 사이트" title="전체 사이트"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></svg></a><a class="back" href="index.html" aria-label="뒤로" title="뒤로">←</a><span class="place"><strong><a href="index.html">ReteKey 사용 설명서</a></strong><span class="cur"> › 7장</span></span><span class="bar-nav"><a class="nb prev" href="typing-layouts.html">‹ <span class="lbl">이전</span></a><a class="nb toc" href="index.html"><span class="lbl">목차</span></a><a class="nb next" href="typing-user-layouts.html"><span class="lbl">다음</span> ›</a></span></div><div id="here-panel" class="here-panel" hidden></div>
+<main id="content"><div class="wrap">
+<h2>7 원격 데스크톱 자판</h2><p>원격 데스크톱(SPICE, RDP 같은 것)은 저쪽 컴퓨터에 자기 입력기를 따로 갖고 있습니다. 이 키보드가 조합한 글자는 다 만들어진 글자로 도착하기 때문에 저쪽 입력기는 그것을 보지 못합니다. 그래서 저쪽 입력기<em>로</em> 치려면 글자가 아니라 키를 보내야 합니다. 메뉴 페이지의 <strong>RDsk</strong> 키를 누르면 글자 페이지가 바로 그렇게 동작하는 페이지로 바뀝니다. 키 위에는 물리 자판의 글자가 보이지만, 모든 키는 그 자리에 있는 미국식 키를 보냅니다. 물리 키보드를 꽂았을 때와 같습니다. 저쪽이 한국어로 되어 있으면 ㅂ이라고 쓰인 키는 <code>q</code> 를 보내고, 저쪽 입력기가 그것으로 ㅂ을 만듭니다.</p><figure class="fig"><img src="img/keyboard-remote-korean.png" alt="2벌식을 입은 원격 데스크톱 페이지" loading="lazy"><p class="float-caption">그림 7.1 — 2벌식을 입은 원격 데스크톱 페이지</p></figure><p>자판은 <strong>Layout (portrait)</strong> 와 <strong>Layout (landscape)</strong> 페이지의 <strong>Remote desktop</strong> 에서 체크합니다. 화면 방향마다 목록을 따로 두고, 몇 개든 체크할 수 있습니다. 목록은 이 키보드가 물리 키보드용으로 이미 갖고 있는 자판들입니다. 2벌식이 맨 위에 있고, QWERTY, Dvorak, Colemak, QWERTZ, AZERTY, 러시아어, 아랍어 등이 뒤따릅니다. 처음에는 2벌식과 QWERTY가 체크되어 있습니다. Shift는 진짜 Shift로 나가고, 스페이스·백스페이스·엔터·마침표도 키로 나갑니다. Ctrl, Alt, Meta는 평소처럼 조합 키를 만듭니다. 2벌식 페이지에서는 스페이스 양옆이 <strong>漢</strong>(오른쪽 Ctrl)과 <strong>한/영</strong>(오른쪽 Alt)입니다. 한국어 입력기가 한자 키와 한/영 키로 읽는 키이고, 한국어 키보드와 같은 자리에 있습니다. 다른 자판에서 그 자리에 있는 Tab과 Esc는 <strong>!#</strong> 페이지에 있습니다. 맨 윗줄을 길게 누르면 숫자가, 나머지 줄에서는 평소의 기호가 나옵니다. 지구본 키는 체크한 자판 사이를 오가고, 모드는 그대로 둡니다. 키 위에는 다음 자판 이름이 보이고, 모드가 켜져 있는 동안 강조색으로 칠해집니다. 길게 누르면 메뉴가 열리고, 메뉴의 <strong>RDsk</strong> 로 모드를 끕니다. 그때까지 모드는 켜진 채로 남습니다.</p><p>모드가 켜져 있는 동안 키보드 전체는 키캡만 바꿔 끼운 미국식 영어 키보드입니다. 이쪽에서는 아무것도 조합하지 않습니다. 길게 누르거나 <strong>!#</strong> 페이지에서 친 숫자와 기호(<code>[ ] ; ' , /</code>, <code>!</code>, <code>?</code> 등)는 미국식 키보드에서 그 글자를 치는 키로 나가고, Shift가 필요한 글자는 Shift와 함께 나갑니다. 그 페이지의 백스페이스·엔터·Esc도 키로 나갑니다. 저쪽은 키를 자리로 읽기 때문에, 저쪽이 러시아어일 때 <code>[</code> 를 치면 그 키보드에서처럼 х 가 나옵니다. 미국식 키로 칠 수 없는 글자(÷ 같은 것)만 글자로 나갑니다. 모드가 켜져 있을 때 꽂은 물리 키보드는 평소처럼 입력됩니다.</p>
+<div class="nav"><a href="typing-layouts.html">← 이전</a><span class="sp"></span><a href="index.html">목차로</a><span class="sp"></span><a href="typing-user-layouts.html">다음 →</a></div>
+</div></main>
+<script type="application/json" id="doc-data">{"lang": "ko", "other": "../../en/manual/typing-remote.html", "ver": "v0.2.19", "toc_full": "toc.html", "pdf": "https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-manual-0.2.19-ko.pdf", "repo": "https://github.com/rubidus-api/retekey_apk", "home": "https://rubidus-api.github.io/", "repos": "https://github.com/rubidus-api", "t_repo": "retekey 의 GitHub 저장소", "t_home": "rubidus-api.github.io - 공개된 모든 프로젝트", "t_repos": "github.com/rubidus-api - 모든 저장소", "links": [], "colors": true, "search_none": "찾은 것이 없다"}</script><script src="/kit/v1/doc.js" onerror="var s=document.createElement('script');s.src='../../assets/kit/v1/doc.js';document.body.appendChild(s)"></script></body></html>
