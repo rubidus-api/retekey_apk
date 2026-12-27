@@ -1,4 +1,4 @@
-**한국어** | [English](README.md) — **ReteKey IME v0.2.19** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)<br>
+**한국어** | [English](README.md) — **ReteKey IME v0.2.20** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)<br>
 웹 브라우저가 오래되어 GitHub 에서 파일을 받을 수 없나요? 옛 안드로이드 폰용 파일·APK 다운로더 [ReteGet](https://github.com/rubidus-api/reteget_apk/blob/main/README.ko.md) 을 이용해 보세요!
 
 # ReteKey IME
@@ -6,7 +6,7 @@
 **개발자와 전문 사용자를 위한 안드로이드 한글 키보드입니다.** 폰에서도 Esc와 Tab, Ctrl 조합, 함수키와
 방향키가 필요하고, 터미널에서 얌전히 동작하는 키보드가 필요한 분들을 위해 만들었습니다.
 
-작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 765 KB이고 그중 대부분이 한자 표입니다.
+작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 774 KB이고 그중 대부분이 한자 표입니다.
 서드파티 런타임 의존성 없는 순수 자바로 작성했으며, 한자 표는 메모리에 올리지 않고 APK에서 곧바로
 읽어 씁니다. 선언한 권한은 **`VIBRATE` 하나뿐**인데, 실행 중에 따로 요청하지 않는 일반 권한이고
 손끝에 오는 진동 말고는 아무 일도 하지 않습니다. 그 진동조차 0까지 줄이실 수 있습니다. 네트워크도,
@@ -42,7 +42,7 @@
 - [이름에 대하여](#이름에-대하여)
 - [라이선스](#라이선스)
 
-같은 내용을 화면과 함께 [제품 홈페이지](https://rubidus-api.github.io/retekey_apk/ko.html)의 사용 설명서로도 보실 수 있습니다: [웹](https://rubidus-api.github.io/retekey_apk/ko/index.html), [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-manual-0.2.19-ko.pdf).
+같은 내용을 화면과 함께 [제품 홈페이지](https://rubidus-api.github.io/retekey_apk/ko.html)의 사용 설명서로도 보실 수 있습니다: [웹](https://rubidus-api.github.io/retekey_apk/ko/index.html), [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-manual-0.2.20-ko.pdf).
 
 ## 내려받기
 
@@ -56,13 +56,13 @@ F-Droid는 이 저장소의 소스를 자기 서버에서 직접 빌드한 뒤 �
 
 APK를 바로 받으실 수도 있습니다.
 
-**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk)**
+**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk)**
 &nbsp;·&nbsp;
-**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)**
+**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)**
 &nbsp;·&nbsp; [모든 릴리즈](https://github.com/rubidus-api/retekey_apk/releases)
 
-현재 릴리즈: **v0.2.19** —
-[retekey-0.2.19.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) (765 KB; 안드로이드 4.0 빌드는 600 KB)
+현재 릴리즈: **v0.2.20** —
+[retekey-0.2.20.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) (774 KB; 안드로이드 4.0 빌드는 605 KB)
 
 폰이 안드로이드 9보다 오래되지 않았다면 첫 번째 링크를 받으시면 됩니다. 두 파일은 같은 앱이고 하나가
 다른 하나를 대체합니다. [두 빌드에 대한 설명](#안드로이드-버전-지원-범위)도 아래에 있습니다. F-Droid에는
@@ -294,7 +294,16 @@ InScript는 전면 재매핑, 독일어는 오른쪽 키들에 ü ö ä ß, 프�
 디아리티카, Shift+W 가 둘을 합친 것입니다. **폴란드어**는 `~` 다음 글자로 아홉 글자를 칩니다(~a 는 ą, ~l 은
 ł, ~z 는 ż, ~x 는 ź). **러시아어 음성 자판**은 Windows Mnemonic 을 따릅니다. c 다음 h 는 ч, s 다음 h 는 ш,
 s 다음 c 는 щ 이고, y 나 j 다음의 a·o·u·e 는 я·ё·ю·э 입니다. 악센트 다음에 스페이스나 맞지 않는 글자가
-오면 악센트가 그대로 들어갑니다. Windows 가 AltGr 에 둔 악센트는 아직 없습니다.
+오면 악센트가 그대로 들어갑니다. Windows 가 AltGr 에 둔 악센트는 없습니다. BÉPO 에는 AltGr 층이 있습니다.
+
+**프랑스어 BÉPO 1.1.** BÉPO 는 자주 쓰는 글자를 가운데 줄에 모은 프랑스어 자판이고, 1.1 은 프랑스 표준
+NF Z71-300 에 실린 판입니다. 레이아웃 설정의 물리 키보드 선택에서 프랑스어에 *bep-BÉPO 1.1* 을 고르면 화면은
+AZERTY 그대로이고 물리 키만 BÉPO 가 됩니다. 이때 오른쪽 Alt 는 **AltGr** 입니다. AltGr+o 는 œ, +a 는 æ, +u 는 ù,
++e 는 €, +y 와 +x 는 { 와 } 입니다(BÉPO 글자 기준). 왼쪽 Alt 는 그대로 Alt 이고, 다른 자판에서는 오른쪽 Alt 도
+Alt 입니다. 악센트는 그것을 가질 수 있는 모든 글자에 붙고 겹쳐집니다. ^ 다음 ´ 다음 e 는 ế 입니다. ISO 키보드에서는 왼쪽
+Shift 옆 키가 ê 이고, 그 키가 없으면 ^ 다음 e 로 칩니다. 곧은 작은따옴표는 BÉPO 대로 AltGr+쉼표입니다. AltGr 데드키 가운데
+추가 라틴 글자(AltGr+s)와 수학 기호(AltGr+d)는 자주 쓰는 것만 있습니다. Shift+스페이스는 한/영 단축키라서,
+BÉPO 의 좁은 공백을 쓰려면 그 단축키를 지워야 합니다.
 
 **자기 글자가 끌기에 두기엔 너무 잦은 언어들은 4번째 글자 행을 받았습니다** — 독일어(ü ö ä ß와 독일
 인용부호·€), 터키어(ü ı ö ş ğ ç), 폴란드어(ą ć ę ł ń ó ś ź ż), 포르투갈어(ç ã õ와 악센트 모음),

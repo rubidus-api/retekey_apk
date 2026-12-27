@@ -9,6 +9,13 @@ import com.retekey.core.RawHardwareKeyEvent;
 import com.retekey.core.SemanticInput;
 
 public final class KeyEventNormalizer {
+    /**
+     * The key an ISO keyboard has between the left Shift and Z. Android gives it the backslash's
+     * key code, so only the scan code tells the two apart.
+     */
+    static final String ISO_102 = "hardware.iso102";
+    private static final int SCAN_102ND = 86;
+
     private KeyEventNormalizer() {
     }
 
@@ -27,9 +34,11 @@ public final class KeyEventNormalizer {
 
         InputAction action = actionFromAndroid(event.getAction());
         int rawMetaState = event.getMetaState();
-        String stableKeyId = stableKeyId(keyCode);
+        String stableKeyId = stableKeyId(keyCode, event, mapper);
+        boolean altGr = isAltGr(event, mapper);
         SemanticInput mappedInput = keyCode == KeyEvent.KEYCODE_DEL
             ? SemanticInput.deleteBackward()
+            : altGr ? mapper.mapAltGr(stableKeyId, event.isShiftPressed(), event.isCapsLockOn())
             : mapper.map(stableKeyId, event.isShiftPressed(), event.isCapsLockOn());
 
         RawHardwareKeyEvent raw = RawHardwareKeyEvent.builder(action, keyCode)
@@ -41,7 +50,8 @@ public final class KeyEventNormalizer {
             .characters(multipleCharacters(event, action))
             .shift(event.isShiftPressed())
             .ctrl(event.isCtrlPressed())
-            .alt(event.isAltPressed())
+            // AltGr chose the character; it is not a chord with Alt.
+            .alt(event.isAltPressed() && !(altGr && mapper.claims(stableKeyId)))
             .meta(event.isMetaPressed())
             .capsLock(event.isCapsLockOn())
             .function(event.isFunctionPressed())
@@ -75,6 +85,21 @@ public final class KeyEventNormalizer {
         }
         String characters = event.getCharacters();
         return characters == null ? "" : characters;
+    }
+
+    /** Whether this event is typed on the AltGr layer: the right Alt alone, in a layout with one. */
+    static boolean isAltGr(KeyEvent event, HardwareSemanticMapper mapper) {
+        int meta = event.getMetaState();
+        return mapper.hasAltGr()
+            && (meta & KeyEvent.META_ALT_RIGHT_ON) != 0
+            && (meta & KeyEvent.META_ALT_LEFT_ON) == 0
+            && !event.isCtrlPressed()
+            && !event.isMetaPressed();
+    }
+
+    static String stableKeyId(int keyCode, KeyEvent event, HardwareSemanticMapper mapper) {
+        return event.getScanCode() == SCAN_102ND && mapper.claims(ISO_102)
+            ? ISO_102 : stableKeyId(keyCode);
     }
 
     private static String stableKeyId(int keyCode) {

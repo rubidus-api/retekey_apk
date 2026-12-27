@@ -24,6 +24,8 @@ public enum KeyboardLayoutId {
     TR_F,
     /** French AZERTY, 10/10/6: the accents held under the vowels and ç under c. */
     FR_AZERTY,
+    /** French BÉPO 1.1 (NF Z71-300). A physical keyboard only: there is no page of it on screen. */
+    FR_BEPO,
     /** Greek, on the PC layout's positions: ; ς up top, the tone vowels held. */
     EL_QWERTY,
     /** Hebrew, on the standard layout's positions; no case, so no Shift and a single page. */

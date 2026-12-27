@@ -624,7 +624,7 @@ public class ReteKeyImeService extends InputMethodService {
         if (hardware.settingsIsCapturingAShortcut()) {
             return super.onKeyDown(keyCode, event);
         }
-        if (!event.isCanceled()) {
+        if (!event.isCanceled() && !hardware.isAltGrKey(keyCode)) {
             heldHardware.onKey(event.getDeviceId(), keyCode, true);
             heldHardware.reconcile(event.getDeviceId(), keyCode, event.getMetaState());
         }
@@ -638,6 +638,11 @@ public class ReteKeyImeService extends InputMethodService {
                 consumedServiceKeys.add(keyCode);
                 return true;
             }
+        }
+        if (hardware.isAltGrKey(keyCode) || hardware.isEmptyAltGr(keyCode, event)) {
+            // AltGr is not Alt: the app must not open a menu for it.
+            consumedServiceKeys.add(keyCode);
+            return true;
         }
         if (codePoint.unicodeEntry != null && codePoint.handleUnicodeKey(keyCode, event)) {
             consumedServiceKeys.add(keyCode);
@@ -672,7 +677,7 @@ public class ReteKeyImeService extends InputMethodService {
             consumedServiceKeys.add(keyCode);
             return true;
         }
-        if (HardwareKeyboard.passThroughChord(event)) {
+        if (HardwareKeyboard.passThroughChord(event) && !hardware.isAltGrTyping(keyCode, event)) {
             hardware.endSyllableBeforeDelegating(event);
             return super.onKeyDown(keyCode, event);
         }
@@ -697,7 +702,7 @@ public class ReteKeyImeService extends InputMethodService {
                 && hardware.isBoundFunctionKey(keyCode, event)) {
             return true;
         }
-        if (HardwareKeyboard.passThroughChord(event)) {
+        if (HardwareKeyboard.passThroughChord(event) && !hardware.isAltGrTyping(keyCode, event)) {
             return super.onKeyUp(keyCode, event);
         }
         if (!hardware.hardwareThroughComposer()) {
@@ -722,7 +727,7 @@ public class ReteKeyImeService extends InputMethodService {
             }
             return true;
         }
-        if (HardwareKeyboard.passThroughChord(event)) {
+        if (HardwareKeyboard.passThroughChord(event) && !hardware.isAltGrTyping(keyCode, event)) {
             return super.onKeyMultiple(keyCode, count, event);
         }
         if (!hardware.hardwareThroughComposer()) {

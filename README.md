@@ -1,4 +1,4 @@
-[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.19** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)<br>
+[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.20** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)<br>
 Is your phone's web browser too old to download files from GitHub? Try [ReteGet](https://github.com/rubidus-api/reteget_apk), a file and APK downloader for old Android phones.
 
 # ReteKey IME
@@ -6,7 +6,7 @@ Is your phone's web browser too old to download files from GitHub? Try [ReteGet]
 **An Android Hangul keyboard for developers and power users** — for anyone who needs Esc, Tab, Ctrl
 chords, function and arrow keys on a phone, and a keyboard that behaves itself in a terminal.
 
-It is small and asks for almost nothing. The release APK is about 765 KB, most of that the Hanja
+It is small and asks for almost nothing. The release APK is about 774 KB, most of that the Hanja
 tables; it is plain Java with no third-party runtime dependencies, and the Hanja tables are read
 straight out of the APK rather than loaded into memory. It declares **one permission, `VIBRATE`** —
 an ordinary permission that is never requested at runtime and does nothing but the buzz under your
@@ -42,7 +42,7 @@ and the special keys most keyboards leave out.
 - [The name](#the-name)
 - [License](#license)
 
-The same text, with screenshots, is on the [product homepage](https://rubidus-api.github.io/retekey_apk/) as a user manual: [on the web](https://rubidus-api.github.io/retekey_apk/en/index.html) or as a [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-manual-0.2.19-en.pdf).
+The same text, with screenshots, is on the [product homepage](https://rubidus-api.github.io/retekey_apk/) as a user manual: [on the web](https://rubidus-api.github.io/retekey_apk/en/index.html) or as a [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-manual-0.2.20-en.pdf).
 
 ## Download
 
@@ -56,13 +56,13 @@ published here before shipping it, so what you install is what this repository b
 
 Or take an APK directly:
 
-**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk)**
+**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk)**
 &nbsp;·&nbsp;
-**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19-legacy.apk)**
+**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)**
 &nbsp;·&nbsp; [all releases](https://github.com/rubidus-api/retekey_apk/releases)
 
-Current release: **v0.2.19** —
-[retekey-0.2.19.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.19/retekey-0.2.19.apk) (765 KB; the Android 4.0 build is 600 KB)
+Current release: **v0.2.20** —
+[retekey-0.2.20.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) (774 KB; the Android 4.0 build is 605 KB)
 
 Take the first link unless your phone is older than Android 9; the two are the same app and one
 replaces the other. [More about the two builds](#android-version-support). F-Droid carries the
@@ -308,7 +308,17 @@ where each Windows layout has them, given here by the US cap: French `[` is ^ an
 Shift+W both. **Polish** types its nine letters after `~` (~a is ą, ~l is ł, ~z is ż and ~x is ź), and
 **Russian Phonetic** follows Windows' Mnemonic: c then h is ч, s then h is ш, s then c is щ, and y or j
 before a, o, u, e is я, ё, ю, э. An accent followed by a space, or by a letter it does not fit, is
-typed as itself. The accents Windows puts on AltGr are not here yet.
+typed as itself. The accents Windows puts on AltGr are not here; BÉPO has its AltGr layer.
+
+**BÉPO 1.1 for French.** BÉPO is a French layout with the commonest letters on the home row; version 1.1
+is the one in the French standard NF Z71-300. Choose *bep-BÉPO 1.1* for the French layout under the
+physical-keyboard choices in the layout settings: the screen stays AZERTY and the keys become BÉPO.
+The right Alt is then **AltGr**: AltGr+o is œ, +a æ, +u ù, +e €, +y and +x { and }. The left Alt stays Alt, and
+the right one does too in every other layout. Accents go on any letter that has them, and stack: ^ then ´ then e is ế.
+On an ISO keyboard the key beside the left Shift is ê; without it, type ^ then e. The straight apostrophe is on
+AltGr+comma, as BÉPO has it. Two AltGr dead keys, the extra Latin letters (AltGr+s) and mathematics (AltGr+d), carry the
+common characters only. Shift+Space switches Korean and English unless you remove that shortcut, so
+BÉPO's narrow space there needs it removed.
 
 **Languages whose own letters are too frequent for flicks got a fourth letter row** — German (ü ö ä ß
 with the German quotes and €), Turkish (ü ı ö ş ğ ç), Polish (ą ć ę ł ń ó ś ź ż), Portuguese

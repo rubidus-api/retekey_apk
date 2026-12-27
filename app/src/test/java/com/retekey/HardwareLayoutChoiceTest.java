@@ -60,6 +60,20 @@ public final class HardwareLayoutChoiceTest {
     }
 
     @Test
+    public void frenchOffersBepoOnTheKeysAndKeepsAzertyUntilItIsChosen() {
+        assertEquals(Arrays.asList(KeyboardLayoutId.FR_AZERTY, KeyboardLayoutId.FR_BEPO),
+            HardwareLayoutChoice.candidates(KeyboardLayoutId.FR_AZERTY));
+        assertEquals(KeyboardLayoutId.FR_AZERTY,
+            HardwareLayoutChoice.resolve(null, KeyboardLayoutId.FR_AZERTY));
+        assertEquals(KeyboardLayoutId.FR_BEPO,
+            HardwareLayoutChoice.resolve("FR_BEPO", KeyboardLayoutId.FR_AZERTY));
+        assertEquals("bep-BÉPO 1.1(Français)",
+            LetterLayouts.hardwareName(KeyboardLayoutId.FR_BEPO));
+        // It is no page on the screen.
+        assertFalse(LetterLayouts.ALL.contains(KeyboardLayoutId.FR_BEPO));
+    }
+
+    @Test
     public void thaiOffersItsTwo() {
         assertEquals(Arrays.asList(KeyboardLayoutId.TH_KEDMANEE, KeyboardLayoutId.TH_PATTACHOTE),
             HardwareLayoutChoice.candidates(KeyboardLayoutId.TH_PATTACHOTE));
@@ -84,6 +98,7 @@ public final class HardwareLayoutChoiceTest {
         assertEquals(
             Arrays.asList(KeyboardLayoutId.EN_QWERTY, KeyboardLayoutId.EN_DVORAK,
                 KeyboardLayoutId.EN_COLEMAK, KeyboardLayoutId.TR_QWERTY, KeyboardLayoutId.TR_F,
+                KeyboardLayoutId.FR_AZERTY,
                 KeyboardLayoutId.TH_KEDMANEE, KeyboardLayoutId.TH_PATTACHOTE,
                 KeyboardLayoutId.RU_JCUKEN, KeyboardLayoutId.RU_PHONETIC,
                 KeyboardLayoutId.BG_PHONETIC, KeyboardLayoutId.BG_BDS),

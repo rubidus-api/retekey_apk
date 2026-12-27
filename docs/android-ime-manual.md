@@ -3317,6 +3317,19 @@ booking anything (`PressRepeat`). Cancelling a timer does not stop the callback 
   are. Name every one. Not measured: the API 33 emulator's local transport would not run a
   device-to-device transfer, so neither the old leak nor the fix has been seen.
 
+### 15.90 AltGr is a layer, and Android reports it as Alt
+
+- The right Alt arrives as `META_ALT_ON`, so every "is this a chord" test throws the AltGr character
+  to the app. Decide first, from `META_ALT_RIGHT_ON` and the layout, then clear Alt for the rest.
+- Take the Alt key itself too, and keep it out of the held modifiers, or the app opens a menu and
+  the action bar's arrows become Alt+arrow. An empty place on the layer is consumed, not sent as Alt+key.
+- The ISO key beside the left Shift shares `KEYCODE_BACKSLASH` with another key. Only the scan code
+  (86) tells them apart.
+- Accents on Latin letters need no table: normalise letter plus mark to NFC and accept one character.
+  Try the mark at every place, since Ṡ with ´ composes only with the acute first.
+- Check a layout's licence before copying its driver. BÉPO's is CC-BY-SA; the table here is from
+  xkeyboard-config, and the driver served only to compare: 196 levels, no difference.
+
 ## 15a. Remote-desktop editors: a wire with no editor behind it
 
 A remote-desktop client (Microsoft Remote Desktop, Chrome Remote Desktop) gives the IME an

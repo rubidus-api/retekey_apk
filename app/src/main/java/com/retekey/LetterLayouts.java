@@ -105,6 +105,8 @@ public final class LetterLayouts {
                 return "trf";
             case FR_AZERTY:
                 return "fra";
+            case FR_BEPO:
+                return "bep";
             case EL_QWERTY:
                 return "gre";
             case HE_STANDARD:
@@ -226,6 +228,8 @@ public final class LetterLayouts {
                 return "Turkish F(Türkçe F)";
             case FR_AZERTY:
                 return "French AZERTY(Français)";
+            case FR_BEPO:
+                return "BÉPO 1.1(Français)";
             case EL_QWERTY:
                 return "Greek(Ελληνικά)";
             case HE_STANDARD:

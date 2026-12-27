@@ -66,6 +66,16 @@ carries the full provenance and the required copyright notice.
 The Unicode® word mark and the Unihan database name are trademarks of Unicode,
 Inc. Use here is nominative, for attribution only.
 
+## BÉPO layout (`BepoHardwareLayout`)
+
+Which character each key of BÉPO 1.1 (NF Z71-300) types is transcribed from the
+`bepo_afnor` section of `symbols/fr` in **xkeyboard-config**
+(https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config), distributed
+under permissive MIT/X11-style terms (its `COPYING`). The code, and the accent
+composition through Unicode normalisation, are ReteKey's own. The BÉPO
+project's own drivers (CC-BY-SA / GFDL) were used to check the result and are
+not included. BÉPO is the work of the BÉPO community (https://bepo.fr).
+
 ## Jamotong
 
 ReteKey's Hangul 2-beolsik composition automaton (`HangulComposer` and

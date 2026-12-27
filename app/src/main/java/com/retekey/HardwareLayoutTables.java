@@ -893,6 +893,9 @@ final class HardwareLayoutTables {
 
     /** Whether this layout has a dead key, and so needs {@code DeadKeyComposer} behind it. */
     static boolean hasDeadKeys(KeyboardLayoutId id) {
+        if (id == KeyboardLayoutId.FR_BEPO) {
+            return true;
+        }
         Map<String, String[]> table = TABLES.get(id);
         if (table == null) {
             return false;
@@ -907,6 +910,9 @@ final class HardwareLayoutTables {
 
     /** The mapper for a layout, or null when the layout has no hardware table here. */
     static HardwareSemanticMapper of(KeyboardLayoutId id) {
+        if (id == KeyboardLayoutId.FR_BEPO) {
+            return BepoHardwareLayout.MAPPER;
+        }
         final Map<String, String[]> table = TABLES.get(id);
         if (table == null) {
             return null;

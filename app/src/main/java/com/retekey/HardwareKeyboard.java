@@ -229,6 +229,24 @@ final class HardwareKeyboard {
             (meta & KeyEvent.META_META_ON) != 0);
     }
 
+    /** Whether the right Alt itself is AltGr under this layout, and so no key for the app. */
+    boolean isAltGrKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_ALT_RIGHT && hardwareMapper.hasAltGr();
+    }
+
+    /** Whether AltGr is held on a key the layout has, which types rather than being a chord. */
+    boolean isAltGrTyping(int keyCode, KeyEvent event) {
+        return KeyEventNormalizer.isAltGr(event, hardwareMapper)
+            && hardwareMapper.claims(KeyEventNormalizer.stableKeyId(keyCode, event, hardwareMapper));
+    }
+
+    /** Whether the AltGr layer has nothing on this key: it types nothing, and is not Alt+key. */
+    boolean isEmptyAltGr(int keyCode, KeyEvent event) {
+        return isAltGrTyping(keyCode, event) && hardwareMapper.mapAltGr(
+            KeyEventNormalizer.stableKeyId(keyCode, event, hardwareMapper),
+            event.isShiftPressed(), event.isCapsLockOn()) == null;
+    }
+
     boolean isPersianShiftSpaceOverride(int keyCode, KeyEvent event) {
         return !hardwareKoreanMode
             && hardwareMapper == PersianHardwareMapper.INSTANCE
