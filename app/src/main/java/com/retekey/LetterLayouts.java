@@ -34,6 +34,7 @@ public final class LetterLayouts {
         KeyboardLayoutId.TR_QWERTY,
         KeyboardLayoutId.TR_F,
         KeyboardLayoutId.FR_AZERTY,
+        KeyboardLayoutId.FR_BEPO,
         KeyboardLayoutId.EL_QWERTY,
         KeyboardLayoutId.HE_STANDARD,
         KeyboardLayoutId.JA_ROMAJI,

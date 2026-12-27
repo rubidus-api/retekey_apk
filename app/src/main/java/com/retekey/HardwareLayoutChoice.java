@@ -54,7 +54,7 @@ public final class HardwareLayoutChoice {
     private static final List<KeyboardLayoutId> RUSSIAN = Collections.unmodifiableList(
         Arrays.asList(KeyboardLayoutId.RU_JCUKEN, KeyboardLayoutId.RU_PHONETIC));
 
-    /** French: AZERTY, and BÉPO, which only a physical keyboard has. */
+    /** French: AZERTY, and BÉPO. */
     private static final List<KeyboardLayoutId> FRENCH = Collections.unmodifiableList(
         Arrays.asList(KeyboardLayoutId.FR_AZERTY, KeyboardLayoutId.FR_BEPO));
 

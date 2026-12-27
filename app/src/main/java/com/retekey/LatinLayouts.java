@@ -1,6 +1,7 @@
 package com.retekey;
 
 import static com.retekey.LayoutKeys.HOLDS_10_10_6;
+import static com.retekey.LayoutKeys.HOLDS_10_10_8;
 import static com.retekey.LayoutKeys.HOLDS_10_9_7;
 import static com.retekey.LayoutKeys.HOLDS_7_10_9;
 import static com.retekey.LayoutKeys.HOLDS_9_10_7;
@@ -277,6 +278,45 @@ final class LatinLayouts {
         return scriptPage(KeyboardLayoutId.TR_F, shifted, new java.util.Locale("tr"),
             new String[] {"fgğıodrnhp", "uieaütkml\b", "\u0001jövcçzs.\n", "yşbqwx«»—,"},
             LatinAccents.TURKISH);
+    }
+
+    /**
+     * BÉPO on ten columns. Each hand keeps its letters in their order; what a twelve-column row has
+     * too many of — the dead ^, w, ç, the comma — goes to a fourth row with ê, and ù and œ join
+     * them there, since the screen has no AltGr. The other accents are flicks, as on AZERTY.
+     */
+    static KeyboardLayout bepo(boolean shifted) {
+        java.util.Locale french = java.util.Locale.FRENCH;
+        List<List<SoftwareKeySpec>> rows = new ArrayList<>(4);
+        for (String letters : new String[] {"bépoèvdljz", "auiectsrnm", "àyxkqghf"}) {
+            List<SoftwareKeySpec> row = new ArrayList<>(10);
+            for (char c : letters.toCharArray()) {
+                row.add(letter(String.valueOf(c), shifted, french));
+            }
+            if (row.size() < 10) {
+                row.add(0, shiftKey(shifted));
+                row.add(backspaceKey());
+            }
+            rows.add(KeyboardLayout.row(row.toArray(new SoftwareKeySpec[0])));
+        }
+        rows.add(KeyboardLayout.row(
+            letter("ê", shifted, french), letter("w", shifted), letter("ç", shifted, french),
+            letter("ù", shifted, french), letter("œ", shifted, french),
+            bepoMark("apostrophe", shifted ? "'" : "’", shifted ? "’" : "'"),
+            bepoMark("comma", shifted ? ";" : ",", shifted ? "," : ";"),
+            shifted ? bepoMark("period", ":", ".") : frenchPeriodKey(),
+            bepoMark("question", shifted ? "!" : "?", shifted ? "?" : "!"),
+            enterKey()
+        ));
+        return letterPage(KeyboardLayoutId.FR_BEPO, shifted,
+            withAccents(withHolds(rows, HOLDS_10_10_8), LatinAccents.FRENCH, shifted, french), null);
+    }
+
+    /** A mark on BÉPO's fourth row; Shift and a hold both give the one it is paired with. */
+    private static SoftwareKeySpec bepoMark(String name, String text, String held) {
+        return SoftwareKeySpec
+            .enabled("touch.text." + name, text, SemanticInput.text(text))
+            .withLongPress(held);
     }
 
     /** The French period: the comma below the finger's ways, the guillemets left and right. */

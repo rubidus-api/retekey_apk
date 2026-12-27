@@ -1,4 +1,4 @@
-[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.20** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)<br>
+[한국어](README.ko.md) | **English** — **ReteKey IME v0.2.21** — [Pages](https://rubidus-api.github.io/retekey_apk/) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21-legacy.apk)<br>
 Is your phone's web browser too old to download files from GitHub? Try [ReteGet](https://github.com/rubidus-api/reteget_apk), a file and APK downloader for old Android phones.
 
 # ReteKey IME
@@ -6,7 +6,7 @@ Is your phone's web browser too old to download files from GitHub? Try [ReteGet]
 **An Android Hangul keyboard for developers and power users** — for anyone who needs Esc, Tab, Ctrl
 chords, function and arrow keys on a phone, and a keyboard that behaves itself in a terminal.
 
-It is small and asks for almost nothing. The release APK is about 774 KB, most of that the Hanja
+It is small and asks for almost nothing. The release APK is about 776 KB, most of that the Hanja
 tables; it is plain Java with no third-party runtime dependencies, and the Hanja tables are read
 straight out of the APK rather than loaded into memory. It declares **one permission, `VIBRATE`** —
 an ordinary permission that is never requested at runtime and does nothing but the buzz under your
@@ -42,7 +42,7 @@ and the special keys most keyboards leave out.
 - [The name](#the-name)
 - [License](#license)
 
-The same text, with screenshots, is on the [product homepage](https://rubidus-api.github.io/retekey_apk/) as a user manual: [on the web](https://rubidus-api.github.io/retekey_apk/en/index.html) or as a [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-manual-0.2.20-en.pdf).
+The same text, with screenshots, is on the [product homepage](https://rubidus-api.github.io/retekey_apk/) as a user manual: [on the web](https://rubidus-api.github.io/retekey_apk/en/index.html) or as a [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-manual-0.2.21-en.pdf).
 
 ## Download
 
@@ -56,13 +56,13 @@ published here before shipping it, so what you install is what this repository b
 
 Or take an APK directly:
 
-**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk)**
+**[⬇ Android 9+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21.apk)**
 &nbsp;·&nbsp;
-**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)**
+**[⬇ Android 4.0+](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21-legacy.apk)**
 &nbsp;·&nbsp; [all releases](https://github.com/rubidus-api/retekey_apk/releases)
 
-Current release: **v0.2.20** —
-[retekey-0.2.20.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) (774 KB; the Android 4.0 build is 605 KB)
+Current release: **v0.2.21** —
+[retekey-0.2.21.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21.apk) (776 KB; the Android 4.0 build is 606 KB)
 
 Take the first link unless your phone is older than Android 9; the two are the same app and one
 replaces the other. [More about the two builds](#android-version-support). F-Droid carries the
@@ -132,8 +132,8 @@ never open the keypad page you will never see the parts you do not need.
 
 ## Features
 
-- **Thirty-four language and script layouts** — 2beolsik(2벌식), QWERTY, Dvorak, Colemak, Spanish, Portuguese, Italian,
-  Polish, Vietnamese (Telex), German, Turkish (QWERTY and F), French AZERTY, Greek, Hebrew, Persian,
+- **Thirty-five language and script layouts** — 2beolsik(2벌식), QWERTY, Dvorak, Colemak, Spanish, Portuguese, Italian,
+  Polish, Vietnamese (Telex), German, Turkish (QWERTY and F), French (AZERTY and BÉPO), Greek, Hebrew, Persian,
   Arabic, Urdu, Thai (Kedmanee and Pattachote), Hindi, Russian (ЙЦУКЕН and phonetic), Ukrainian,
   Bulgarian (phonetic and БДС), Macedonian, Serbian, Georgian, Armenian, Japanese Romaji and the
   12-key Japanese Flick, and the 12-key Cheonjiin(천지인) and Naratgeul(나랏글) phone modes — plus
@@ -216,7 +216,7 @@ right, which works the way the Hangul keys around it do: tapping moves through t
 face, and dragging left or right picks the one written on that side. The full stop and comma are on
 the key beside Enter.
 
-Thirty-four language and script layouts share that grid:
+Thirty-five language and script layouts share that grid:
 
 | Layout | Shape |
 |---|---|
@@ -240,6 +240,7 @@ Thirty-four language and script layouts share that grid:
 | **Japanese Romaji(ローマ字)** | QWERTY as it is; what you type becomes hiragana as you go — `ka` か, `sha`/`sya` しゃ, a doubled consonant っ (`gakkou` → がっこう), `nn` ん and a lone `n` before most consonants too, `-` ー, `x`/`l` for the small kana. The word composes under the cursor and commits on space or punctuation; backspace takes back one keystroke; a physical keyboard types the same way. Kana-to-kanji conversion is a dictionary's job and not in yet |
 | **Hebrew** | the standard layout's positions, reading from the right (ק ר א ט ו ן ם פ across the top). Hebrew has no capitals, so there is no Shift and one page; backspace is two columns wide in the corner the letters leave free, and the period sits beside space — the comma held, geresh gershayim maqaf on its flicks. The text direction is the editor's own — the keyboard needs nothing special |
 | **French (AZERTY)** | AZERTY as phones draw it, 10/10/6: `azertyuiop` / `qsdfghjklm` / `⇧ w x c v b n ⌫ . ⏎`. The fifteen accented letters ride flicks the mark's own way — è left, ê up, é right, ë down, and so on for every vowel, æ œ to the right, ç ÿ down; the period flicks to « , » and a still hold anywhere is still the digit or symbol |
+| **French (BÉPO)** | BÉPO on ten columns: `bépoèvdljz` / `auiectsrnm` / `⇧ à y x k q g h f ⌫` / `ê w ç ù œ ’ , . ? ⏎`. Each hand keeps its letters in BÉPO's order; the row ends a phone has no room for are the fourth row. Shift turns `’ , . ?` into `' ; : !`, and the vowels flick to the other accents as on AZERTY |
 | **German** | QWERTZ in ten columns — y and z swapped, ü ö ä a flick up on u o a, ß a flick down on s (ẞ with Shift) |
 | **Turkish** | Two: **Q** in ten columns — ü ö ğ a flick up, ş ç ı a flick down — and **F**, the Turkish Standards Institution's own 1955 arrangement, built around the letter frequencies of Turkish and still what Turkish typists are trained on. Shift follows Turkish casing in both, so i → İ and ı → I |
 | **Vietnamese (Telex)** | QWERTY as it is; the **Telex** rules make the letters as you type — `aa→â ee→ê oo→ô aw→ă ow→ơ uw→ư dd→đ`, a lone `w` is `ư`, tones `s f r x j` (sắc huyền hỏi ngã nặng), `z` takes a tone off, and a mark or tone key pressed again gives the letter itself. The word composes under the cursor and commits on space or punctuation; backspace takes back one keystroke. A physical keyboard types Telex too. â ă ê ô ơ ư đ also ride flicks on their letters for anyone who does not know Telex |
@@ -311,14 +312,13 @@ before a, o, u, e is я, ё, ю, э. An accent followed by a space, or by a lett
 typed as itself. The accents Windows puts on AltGr are not here; BÉPO has its AltGr layer.
 
 **BÉPO 1.1 for French.** BÉPO is a French layout with the commonest letters on the home row; version 1.1
-is the one in the French standard NF Z71-300. Choose *bep-BÉPO 1.1* for the French layout under the
-physical-keyboard choices in the layout settings: the screen stays AZERTY and the keys become BÉPO.
+is the one in the French standard NF Z71-300. The BÉPO page on the screen gives it to the keys too; to keep
+AZERTY on the screen, choose *bep-BÉPO 1.1* for it under the physical-keyboard choices in the layout settings.
 The right Alt is then **AltGr**: AltGr+o is œ, +a æ, +u ù, +e €, +y and +x { and }. The left Alt stays Alt, and
 the right one does too in every other layout. Accents go on any letter that has them, and stack: ^ then ´ then e is ế.
 On an ISO keyboard the key beside the left Shift is ê; without it, type ^ then e. The straight apostrophe is on
-AltGr+comma, as BÉPO has it. Two AltGr dead keys, the extra Latin letters (AltGr+s) and mathematics (AltGr+d), carry the
-common characters only. Shift+Space switches Korean and English unless you remove that shortcut, so
-BÉPO's narrow space there needs it removed.
+AltGr+comma and the narrow no-break space on Shift+Space, as BÉPO has them. Two AltGr dead keys, the extra Latin
+letters (AltGr+s) and mathematics (AltGr+d), carry the common characters rather than every one.
 
 **Languages whose own letters are too frequent for flicks got a fourth letter row** — German (ü ö ä ß
 with the German quotes and €), Turkish (ü ı ö ş ğ ç), Polish (ą ć ę ł ń ó ś ź ż), Portuguese
@@ -344,6 +344,10 @@ outnumber the four directions.)
 ![French layout](assets/keyboard-french.png)
 
 ![French hold strip](assets/keyboard-french-hold.png)
+
+**French BÉPO** — the letters in BÉPO's order, the overflow and the marks on a fourth row:
+
+![BÉPO layout](assets/keyboard-bepo.png)
 
 **Cheonjiin(천지인)** — Shift beside Meta, 漢 beside Tab, and Next and `!?` either side of ㅇㅁ:
 
@@ -615,9 +619,9 @@ key can be bound to the entry itself in settings — none, one, or several, as w
 With a Bluetooth or wired keyboard, letter keys are mapped to 2-beolsik jamo while Korean mode is
 on. In settings you can assign **several physical keys per function**:
 
-- **KO/EN toggle** — `Shift+Space` and the keyboard's own **한/영** key are registered from the
-  start, along with the `LANGUAGE_SWITCH` code some makers send instead. Add your own — `Right
-  Ctrl`, say — or remove any of them.
+- **KO/EN toggle** — the keyboard's own **한/영** key is registered from the start, along with the
+  `LANGUAGE_SWITCH` code some makers send instead. Add your own — `Shift+Space` or `Right Ctrl`,
+  say — or remove any of them. (`Shift+Space` was there from the start until v0.2.21.)
 - **Hanja** — the keyboard's own **한자** key is registered from the start; `F9` or `Right Alt` are
   a tap away if you would rather have those.
 - **Unicode entry** — `Ctrl+Shift+U` from the start, the combination Linux input methods have used

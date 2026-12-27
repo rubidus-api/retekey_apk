@@ -1,4 +1,4 @@
-**한국어** | [English](README.md) — **ReteKey IME v0.2.20** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)<br>
+**한국어** | [English](README.md) — **ReteKey IME v0.2.21** — [Pages](https://rubidus-api.github.io/retekey_apk/ko.html) — [APK(Android 9.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21.apk) · [legacy APK(Android 4.0+)](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21-legacy.apk)<br>
 웹 브라우저가 오래되어 GitHub 에서 파일을 받을 수 없나요? 옛 안드로이드 폰용 파일·APK 다운로더 [ReteGet](https://github.com/rubidus-api/reteget_apk/blob/main/README.ko.md) 을 이용해 보세요!
 
 # ReteKey IME
@@ -6,7 +6,7 @@
 **개발자와 전문 사용자를 위한 안드로이드 한글 키보드입니다.** 폰에서도 Esc와 Tab, Ctrl 조합, 함수키와
 방향키가 필요하고, 터미널에서 얌전히 동작하는 키보드가 필요한 분들을 위해 만들었습니다.
 
-작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 774 KB이고 그중 대부분이 한자 표입니다.
+작고, 요구하는 것이 거의 없습니다. 릴리즈 APK는 약 776 KB이고 그중 대부분이 한자 표입니다.
 서드파티 런타임 의존성 없는 순수 자바로 작성했으며, 한자 표는 메모리에 올리지 않고 APK에서 곧바로
 읽어 씁니다. 선언한 권한은 **`VIBRATE` 하나뿐**인데, 실행 중에 따로 요청하지 않는 일반 권한이고
 손끝에 오는 진동 말고는 아무 일도 하지 않습니다. 그 진동조차 0까지 줄이실 수 있습니다. 네트워크도,
@@ -42,7 +42,7 @@
 - [이름에 대하여](#이름에-대하여)
 - [라이선스](#라이선스)
 
-같은 내용을 화면과 함께 [제품 홈페이지](https://rubidus-api.github.io/retekey_apk/ko.html)의 사용 설명서로도 보실 수 있습니다: [웹](https://rubidus-api.github.io/retekey_apk/ko/index.html), [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-manual-0.2.20-ko.pdf).
+같은 내용을 화면과 함께 [제품 홈페이지](https://rubidus-api.github.io/retekey_apk/ko.html)의 사용 설명서로도 보실 수 있습니다: [웹](https://rubidus-api.github.io/retekey_apk/ko/index.html), [PDF](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-manual-0.2.21-ko.pdf).
 
 ## 내려받기
 
@@ -56,13 +56,13 @@ F-Droid는 이 저장소의 소스를 자기 서버에서 직접 빌드한 뒤 �
 
 APK를 바로 받으실 수도 있습니다.
 
-**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk)**
+**[⬇ 안드로이드 9 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21.apk)**
 &nbsp;·&nbsp;
-**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20-legacy.apk)**
+**[⬇ 안드로이드 4.0 이상](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21-legacy.apk)**
 &nbsp;·&nbsp; [모든 릴리즈](https://github.com/rubidus-api/retekey_apk/releases)
 
-현재 릴리즈: **v0.2.20** —
-[retekey-0.2.20.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.20/retekey-0.2.20.apk) (774 KB; 안드로이드 4.0 빌드는 605 KB)
+현재 릴리즈: **v0.2.21** —
+[retekey-0.2.21.apk](https://github.com/rubidus-api/retekey_apk/releases/download/v0.2.21/retekey-0.2.21.apk) (776 KB; 안드로이드 4.0 빌드는 606 KB)
 
 폰이 안드로이드 9보다 오래되지 않았다면 첫 번째 링크를 받으시면 됩니다. 두 파일은 같은 앱이고 하나가
 다른 하나를 대체합니다. [두 빌드에 대한 설명](#안드로이드-버전-지원-범위)도 아래에 있습니다. F-Droid에는
@@ -129,7 +129,7 @@ Home/End, PgUp/PgDn, Ins, 앞쪽 삭제(Del), PrtSc(`Prt`)** — 비슷하게 �
 
 ## 기능
 
-- **서른네 가지 언어·문자 자판** — 2beolsik(2벌식), QWERTY, Dvorak, Colemak, 스페인어, 포르투갈어,
+- **서른다섯 가지 언어·문자 자판** — 2beolsik(2벌식), QWERTY, Dvorak, Colemak, 스페인어, 포르투갈어,
   이탈리아어, 폴란드어, 베트남어(Telex), 독일어, 터키어(QWERTY·F), 프랑스어 AZERTY, 그리스어,
   히브리어, 페르시아어, 아랍어, 우르두어, 태국어(Kedmanee·파타초트), 힌디어, 러시아어(ЙЦУКЕН·음성),
   우크라이나어, 불가리아어(음성·БДС), 마케도니아어, 세르비아어, 조지아어, 아르메니아어, 일본어
@@ -206,7 +206,7 @@ vi를 쓰실 때를 위한 진짜 `KEYCODE_ESCAPE`입니다), 나머지에는 �
 주변 한글 키와 같은 방식이어서, 누를 때마다 적힌 글자를 차례로 옮겨 가고 좌우로 끌면 그쪽 글자가
 입력됩니다. 마침표와 쉼표는 엔터 옆 키에 있습니다.
 
-서른네 가지 언어·문자 자판이 이 틀을 함께 씁니다:
+서른다섯 가지 언어·문자 자판이 이 틀을 함께 씁니다:
 
 | 자판 | 생김새 |
 |---|---|
@@ -230,6 +230,7 @@ vi를 쓰실 때를 위한 진짜 `KEYCODE_ESCAPE`입니다), 나머지에는 �
 | **일본어 로마자(ローマ字)** | QWERTY 그대로 두고 치는 대로 히라가나가 됩니다 — `ka` か, `sha`/`sya` しゃ, 자음 두 번 っ(`gakkou` → がっこう), `nn` ん에 자음 앞의 홑 `n`도 ん, `-` ー, `x`/`l`로 작은 가나. 낱말은 커서 아래에서 조합되다 스페이스·문장부호에서 확정되고, 백스페이스는 키 하나를 되돌리며, 물리 키보드도 같은 방식입니다. 가나→한자 변환은 사전의 일이라 아직 없습니다 |
 | **히브리어** | 표준 배열의 제자리에, 오른쪽부터 읽는 순서로(윗줄이 오른쪽에서 ק ר א ט ו ן ם פ). 히브리어에는 대문자가 없어 Shift 없이 한 페이지이고, 글자가 비워 준 모서리에서 백스페이스가 두 칸 폭이며, 마침표는 스페이스 옆 — 쉼표는 홀드, ׳ ״ ־는 끌기입니다. 글 방향은 편집기 몫이라 키보드는 손댈 것이 없습니다 |
 | **프랑스어(AZERTY)** | 폰이 그리는 AZERTY 그대로 10/10/6: `azertyuiop` / `qsdfghjklm` / `⇧ w x c v b n ⌫ . ⏎`. 악센트 글자 열다섯이 부호 방향의 끌기에 있습니다 — è 왼쪽, ê 위, é 오른쪽, ë 아래, 모든 모음이 같은 규칙이고 æ œ는 오른쪽, ç ÿ는 아래. 마침표는 « , »로 끌고, 어디서든 가만히 홀드는 여전히 숫자·기호입니다 |
+| **프랑스어(BÉPO)** | BÉPO 를 10열에: `bépoèvdljz` / `auiectsrnm` / `⇧ à y x k q g h f ⌫` / `ê w ç ù œ ’ , . ? ⏎`. 양손의 글자 순서는 BÉPO 그대로이고, 폭이 모자란 줄 끝 글자는 4번째 줄에 있습니다. Shift 를 누르면 `’ , . ?` 가 `' ; : !` 가 되고, 모음의 다른 악센트는 AZERTY 처럼 끌기입니다 |
 | **독일어** | 10열 QWERTZ — y와 z가 바뀌고, ü ö ä는 u o a에서 위로 끌기, ß는 s에서 아래로(Shift면 ẞ) |
 | **터키어** | 둘입니다. **Q**는 10열 자판 — ü ö ğ는 위로, ş ç ı는 아래로 끌기. **F**는 터키 표준협회가 1955년에 터키어 글자 빈도에 맞춰 만든 국가 표준으로, 지금도 터키 타자수들이 배우는 배열입니다. Shift는 둘 다 터키어 규칙을 따라 i → İ, ı → I |
 | **베트남어(Telex)** | QWERTY 그대로이고 **Telex** 규칙이 치는 대로 글자를 만듭니다 — `aa→â ee→ê oo→ô aw→ă ow→ơ uw→ư dd→đ`, `w` 혼자는 `ư`, 성조 `s f r x j`(sắc huyền hỏi ngã nặng), `z`는 성조 제거, 부호·성조 키를 한 번 더 누르면 그 글자 자체가 들어갑니다. 낱말은 커서 아래에서 조합되다가 스페이스·문장부호에서 확정되고, 백스페이스는 키 입력 하나를 되돌립니다. 물리 키보드도 Telex로 칩니다. Telex를 모르는 분을 위해 â ă ê ô ơ ư đ도 각 글자의 끌기에 있습니다 |
@@ -297,13 +298,13 @@ s 다음 c 는 щ 이고, y 나 j 다음의 a·o·u·e 는 я·ё·ю·э 입니
 오면 악센트가 그대로 들어갑니다. Windows 가 AltGr 에 둔 악센트는 없습니다. BÉPO 에는 AltGr 층이 있습니다.
 
 **프랑스어 BÉPO 1.1.** BÉPO 는 자주 쓰는 글자를 가운데 줄에 모은 프랑스어 자판이고, 1.1 은 프랑스 표준
-NF Z71-300 에 실린 판입니다. 레이아웃 설정의 물리 키보드 선택에서 프랑스어에 *bep-BÉPO 1.1* 을 고르면 화면은
-AZERTY 그대로이고 물리 키만 BÉPO 가 됩니다. 이때 오른쪽 Alt 는 **AltGr** 입니다. AltGr+o 는 œ, +a 는 æ, +u 는 ù,
-+e 는 €, +y 와 +x 는 { 와 } 입니다(BÉPO 글자 기준). 왼쪽 Alt 는 그대로 Alt 이고, 다른 자판에서는 오른쪽 Alt 도
+NF Z71-300 에 실린 판입니다. 화면에서 BÉPO 자판을 쓰면 물리 키도 BÉPO 가 됩니다. 화면은 AZERTY 로 두고 싶으면 레이아웃
+설정의 물리 키보드 선택에서 *bep-BÉPO 1.1* 을 고릅니다. 이때 오른쪽 Alt 는 **AltGr** 입니다. AltGr+o 는 œ, +a 는 æ,
++u 는 ù, +e 는 €, +y 와 +x 는 { 와 } 입니다(BÉPO 글자 기준). 왼쪽 Alt 는 그대로 Alt 이고, 다른 자판에서는 오른쪽 Alt 도
 Alt 입니다. 악센트는 그것을 가질 수 있는 모든 글자에 붙고 겹쳐집니다. ^ 다음 ´ 다음 e 는 ế 입니다. ISO 키보드에서는 왼쪽
-Shift 옆 키가 ê 이고, 그 키가 없으면 ^ 다음 e 로 칩니다. 곧은 작은따옴표는 BÉPO 대로 AltGr+쉼표입니다. AltGr 데드키 가운데
-추가 라틴 글자(AltGr+s)와 수학 기호(AltGr+d)는 자주 쓰는 것만 있습니다. Shift+스페이스는 한/영 단축키라서,
-BÉPO 의 좁은 공백을 쓰려면 그 단축키를 지워야 합니다.
+Shift 옆 키가 ê 이고, 그 키가 없으면 ^ 다음 e 로 칩니다. BÉPO 대로 곧은 작은따옴표는 AltGr+쉼표, 좁은 줄바꿈 없는 공백은
+Shift+스페이스입니다. AltGr 데드키 가운데 추가 라틴 글자(AltGr+s)와 수학 기호(AltGr+d)는 전부가 아니라 자주 쓰는 것이
+있습니다.
 
 **자기 글자가 끌기에 두기엔 너무 잦은 언어들은 4번째 글자 행을 받았습니다** — 독일어(ü ö ä ß와 독일
 인용부호·€), 터키어(ü ı ö ş ğ ç), 폴란드어(ą ć ę ł ń ó ś ź ż), 포르투갈어(ç ã õ와 악센트 모음),
@@ -325,6 +326,10 @@ BÉPO 의 좁은 공백을 쓰려면 그 단축키를 지워야 합니다.
 ![프랑스어 자판](assets/keyboard-french.png)
 
 ![프랑스어 길게 누르기 띠](assets/keyboard-french-hold.png)
+
+**프랑스어 BÉPO** — BÉPO 순서의 글자, 넘치는 글자와 부호는 4번째 줄:
+
+![BÉPO 자판](assets/keyboard-bepo.png)
 
 **Cheonjiin(천지인)** — Meta 옆에 Shift, Tab 옆에 漢, ㅇㅁ 양옆에 Next 와 `!?`가 있습니다:
 
@@ -586,9 +591,9 @@ layouts** 안의 *Layout (portrait)* / *Layout (landscape)* 에서 *etc* 묶음�
 블루투스나 유선 키보드를 연결하시면 한글 모드일 때 글자 키가 두벌식 자모로 매핑됩니다. 설정에서는
 **기능마다 물리 키를 여러 개** 지정하실 수 있습니다.
 
-- **한/영 전환** — `Shift+Space` 와 키보드의 **한/영** 키가 처음부터 등록되어 있습니다(일부 제조사가
-  대신 보내는 `LANGUAGE_SWITCH` 도 함께). `오른쪽 Ctrl` 처럼 원하시는 키를 더하거나, 있는 것을 빼셔도
-  됩니다.
+- **한/영 전환** — 키보드의 **한/영** 키가 처음부터 등록되어 있습니다(일부 제조사가 대신 보내는
+  `LANGUAGE_SWITCH` 도 함께). `Shift+Space` 나 `오른쪽 Ctrl` 처럼 원하시는 키를 더하거나, 있는 것을 빼셔도
+  됩니다. (`Shift+Space` 는 v0.2.21 전까지 처음부터 등록되어 있었습니다.)
 - **한자** — 키보드의 **한자** 키가 처음부터 등록되어 있습니다. `F9` 나 `오른쪽 Alt` 를 쓰고 싶으면
   버튼 한 번으로 더할 수 있습니다.
 - **유니코드 입력** — `Ctrl+Shift+U` 가 처음부터 등록되어 있습니다. 리눅스 입력기들이 오래 써 온
@@ -798,7 +803,7 @@ layout** 으로 설치합니다. 자세한 형식과 설명은 [내가 만드는
 | 테마 | 화면들이 Material 대신 플랫폼의 DeviceDefault를 씁니다 | API 21 미만 |
 | 패널 막대 | 플로팅 패널 막대가 ☰ ‹ › ✕ ⇲ 대신 `Menu` `<` `>` `X` `Size`라는 낱말로 표시됩니다. 그 글리프를 담은 글꼴이 API 21부터 들어오기 때문입니다 | API 21 미만 |
 
-그 밖의 것 — 서른네 가지 언어·문자 자판과 네 가지 별도 자판, 두벌식과 12키 조합기, 한자 변환, 플로팅 키보드, 물리 키보드, 자동 반복,
+그 밖의 것 — 서른다섯 가지 언어·문자 자판과 네 가지 별도 자판, 두벌식과 12키 조합기, 한자 변환, 플로팅 키보드, 물리 키보드, 자동 반복,
 테마 — 은 둘 다 같은 코드입니다. `java.time`도, `java.util.function`도, 라이브러리 디슈가링도 쓰지
 않기 때문에 구형 APK가 최신 APK보다 오히려 *작습니다*.
 

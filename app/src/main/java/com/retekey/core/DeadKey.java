@@ -50,7 +50,7 @@ public enum DeadKey {
     BEPO_BREVE("˘", 0x306, ""),
     BEPO_INVERTED_BREVE("˘˘", 0x311, "HḪhḫ"),
     BEPO_TILDE("~", 0x303, "-≃>≳<≲"),
-    BEPO_TILDE_BELOW("~~", 0x330, ""),
+    BEPO_TILDE_BELOW("~~", 0x330, "LⱢlɫ"),
     BEPO_MACRON("¯", 0x304, ""),
     BEPO_MACRON_BELOW("_", 0x331, ""),
     BEPO_RING("°", 0x30A, ""),
@@ -58,20 +58,25 @@ public enum DeadKey {
     BEPO_CEDILLA("¸", 0x327, ""),
     BEPO_COMMA_BELOW(",", 0x326, ""),
     BEPO_OGONEK("˛", 0x328, ""),
-    BEPO_HOOK("\u0309", 0x309, ""),
+    // On a consonant the hook is the letter's own; where Unicode has two, the second is on twice.
+    BEPO_HOOK("\u0309", 0x309, "BƁbɓCƇcƈDƉdɖFƑfƒGƓgɠHꜦhꜧKƘkƙMⱮmɱNƝnɲPƤpƥQɊqɋRⱤrɽsʂTƮtʈVƲvʋZȤzȥ"),
+    BEPO_HOOK_TWICE("\u0309\u0309", 0, "BƁbɓCƇcƈDƊdɗGƓgɠHꞪhɦKƘkƙPƤpƥTƬtƭVƲvʋWⱲwⱳYƳyƴ"),
     BEPO_HORN("\u031B", 0x31B, ""),
-    BEPO_STROKE("/", 0x338, "AȺaⱥCȻcȼEɆeɇLŁlłOØoøTȾtⱦ"),
-    BEPO_BAR("–", 0, "2ƻBɃbƀDĐdđGǤgǥHĦhħIƗiɨJɈjɉKꝀkꝁLȽlƚPⱣpᵽRɌrɍTŦtŧUɄuʉYɎyɏZƵzƶ"),
-    BEPO_SUPERSCRIPT("ᵉ", 0, "0⁰1¹2²3³4⁴5⁵6⁶7⁷8⁸9⁹+⁺-⁻=⁼(⁽)⁾AᴬBᴮDᴰEᴱGᴳHᴴIᴵJᴶKᴷLᴸMᴹNᴺOᴼPᴾRᴿ"
-        + "TᵀUᵁVⱽWᵂaᵃbᵇcᶜdᵈeᵉfᶠgᵍhʰiⁱjʲkᵏlˡmᵐnⁿoᵒpᵖrʳsˢtᵗuᵘvᵛwʷxˣyʸzᶻ"),
+    BEPO_STROKE("/", 0x338, "AȺaⱥCȻcȼEɆeɇGꞠgꞡKꞢkꞣLŁlłNꞤnꞥOØoøQꝘqꝙRꞦrꞧSꞨsꞩTȾtⱦVꝞvꝟ"),
+    BEPO_BAR("–", 0, "2ƻBɃbƀCꞒcꞓDĐdđFꞘfꞙGǤgǥHĦhħIƗiɨJɈjɉKꝀkꝁLȽlƚ"
+        + "OꝊoꝋPⱣpᵽQꝖqꝗRɌrɍTŦtŧUɄuʉYɎyɏZƵzƶ"),
+    BEPO_SUPERSCRIPT("ᵉ", 0, "0⁰1¹2²3³4⁴5⁵6⁶7⁷8⁸9⁹+⁺-⁻=⁼(⁽)⁾AᴬÆᴭBᴮDᴰEᴱGᴳHᴴIᴵJᴶKᴷLᴸMᴹNᴺOᴼPᴾRᴿ"
+        + "TᵀUᵁVⱽWᵂaᵃbᵇcᶜdᵈeᵉfᶠgᵍhʰiⁱjʲkᵏlˡmᵐnⁿoᵒœꟹpᵖrʳsˢtᵗuᵘvᵛwʷxˣyʸzᶻ"),
     BEPO_SUBSCRIPT("ₑ", 0, "0₀1₁2₂3₃4₄5₅6₆7₇8₈9₉+₊-₋=₌(₍)₎aₐeₑhₕiᵢjⱼkₖlₗmₘnₙoₒpₚrᵣsₛtₜuᵤvᵥxₓ"),
     BEPO_GREEK("µ", 0, "AΑaαBΒbβCΨcψDΔdδEΕeεFΦfφGΓgγHΗhηIΙiιJΞjξKΚkκLΛlλMΜmμNΝnνOΟoοPΠpπ"
         + "QΧqχRΡrρSΣsσTΤtτUΘuθVΩvωWςwςXΧxχYΥyυZΖzζ"),
     BEPO_CURRENCY("¤", 0, "A₳a؋B฿b₿C₡c¢D₯d₫e₠F₣fƒg₳h₴I៛i﷼k₭L₤l₺Mℳm₥n₦O૱o௹P₧p₱R₹r₽S₷s₪T₮t₸U圓u元w₩Y円y¥"),
     /** Letters French has no key for. The common ones only, not the driver's whole page. */
-    BEPO_LATIN("ß", 0, "sßSẞnŋNŊdðDÐtþTÞjĳJĲzʒZƷeəEƏoɔOƆéɛÉƐaɑmºfª«‹»›"),
+    BEPO_LATIN("ß", 0, "sßSẞnŋNŊdðDÐtþTÞjĳJĲzʒZƷeəEƏoɔOƆéɛÉƐaɑmºfª«‹»›"
+        + "èǝÈƎgɣGƔiɩIƖuʊUƱvʌVɅyȝYȜçʃÇƩkĸ−‐–‒#♯$♭!‽?⸮¼⅓¾⅔"),
     /** Mathematics: again the common ones only. */
-    BEPO_SCIENCE("∞", 0, "a∀e∈E∃O∅o∘u∪U∩s∫S∑P∏v∨V√d∂D∆t⊥T⊤C∁NℵlℓhℎW∿w≈(⌊)⌋@⟶=↔°⇔8∝-∞.∙<≺>≻");
+    BEPO_SCIENCE("∞", 0, "a∀e∈E∃O∅o∘u∪U∩s∫S∑P∏v∨V√d∂D∆t⊥T⊤C∁NℵlℓhℎW∿w≈(⌊)⌋@⟶=↔°⇔8∝-∞.∙<≺>≻"
+        + "≠≡⩽≤⩾≥+⊕*⊗é∧è←È⇐^→!⇒j↑J↓€⊂'⊃2≪3≫|∣\\∖");
 
     private static final char MARK = '\uF8F0';
 
@@ -101,7 +106,25 @@ public enum DeadKey {
     /** What this key makes of {@code base}, or null when the layout has no such pair. */
     public String joined(String base) {
         String pair = pairs.get(base);
-        return pair != null || mark == 0 ? pair : marked(base);
+        if (pair == null && mark != 0) {
+            pair = marked(base);
+        }
+        return pair != null ? pair : underItsAccents(base);
+    }
+
+    /** A pair for the bare letter, its accents put back: ó and / is ǿ, as ø and ´ is. */
+    private String underItsAccents(String base) {
+        String parts = Normalizer.normalize(base, Normalizer.Form.NFD);
+        if (parts.equals(base) || parts.isEmpty()) {
+            return null;
+        }
+        int letter = Character.charCount(parts.codePointAt(0));
+        String pair = pairs.get(parts.substring(0, letter));
+        if (pair == null) {
+            return null;
+        }
+        String one = Normalizer.normalize(pair + parts.substring(letter), Normalizer.Form.NFC);
+        return one.codePointCount(0, one.length()) == 1 ? one : null;
     }
 
     /**
@@ -142,6 +165,7 @@ public enum DeadKey {
             case BEPO_BREVE: return BEPO_INVERTED_BREVE;
             case BEPO_TILDE: return BEPO_TILDE_BELOW;
             case BEPO_MACRON: return BEPO_MACRON_BELOW;
+            case BEPO_HOOK: return BEPO_HOOK_TWICE;
             case BEPO_RING: return BEPO_RING_BELOW;
             case BEPO_SUPERSCRIPT: return BEPO_SUBSCRIPT;
             default: return null;

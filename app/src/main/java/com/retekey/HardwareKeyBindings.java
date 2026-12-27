@@ -49,15 +49,15 @@ public final class HardwareKeyBindings {
      * <p>Android's own key layout is what decides the codes: a Korean keyboard's 한/영 key arrives
      * as {@code KEYCODE_KANA} (218) and its 한자 key as {@code KEYCODE_EISU} (212) — the generic
      * layout maps the Linux HANGEUL and HANJA keys onto the Japanese ones — and some makers send
-     * {@code KEYCODE_LANGUAGE_SWITCH} (204) for 한/영 instead. **Shift+Space** is there because it
-     * is how Korea has switched scripts on a PC for thirty years, and it works on a keyboard that
-     * has no Korean keys at all. Unicode entry takes **Ctrl+Shift+U**, the combination Linux input
+     * {@code KEYCODE_LANGUAGE_SWITCH} (204) for 한/영 instead. Shift+Space was a default until v0.2.21;
+     * the owner took it off, since it is a character in some layouts (BÉPO's narrow space) and is
+     * one press to add. Unicode entry takes **Ctrl+Shift+U**, the combination Linux input
      * methods have used for code-point entry since IBus.
      *
      * <p>These are defaults, not fixtures: settings lists them like any other binding and the
      * Remove button takes them off for good — a list emptied on purpose stays empty.
      */
-    static final String DEFAULT_HANYEONG = "1:62,0:218,0:204";
+    static final String DEFAULT_HANYEONG = "0:218,0:204";
     static final String DEFAULT_HANJA = "0:212";
     static final String DEFAULT_UNICODE = "3:49";
 

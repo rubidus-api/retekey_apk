@@ -69,8 +69,8 @@ public final class HardwareLayoutChoiceTest {
             HardwareLayoutChoice.resolve("FR_BEPO", KeyboardLayoutId.FR_AZERTY));
         assertEquals("bep-BÉPO 1.1(Français)",
             LetterLayouts.hardwareName(KeyboardLayoutId.FR_BEPO));
-        // It is no page on the screen.
-        assertFalse(LetterLayouts.ALL.contains(KeyboardLayoutId.FR_BEPO));
+        assertEquals("its own page answers to itself", KeyboardLayoutId.FR_BEPO,
+            HardwareLayoutChoice.resolve(null, KeyboardLayoutId.FR_BEPO));
     }
 
     @Test
@@ -98,7 +98,7 @@ public final class HardwareLayoutChoiceTest {
         assertEquals(
             Arrays.asList(KeyboardLayoutId.EN_QWERTY, KeyboardLayoutId.EN_DVORAK,
                 KeyboardLayoutId.EN_COLEMAK, KeyboardLayoutId.TR_QWERTY, KeyboardLayoutId.TR_F,
-                KeyboardLayoutId.FR_AZERTY,
+                KeyboardLayoutId.FR_AZERTY, KeyboardLayoutId.FR_BEPO,
                 KeyboardLayoutId.TH_KEDMANEE, KeyboardLayoutId.TH_PATTACHOTE,
                 KeyboardLayoutId.RU_JCUKEN, KeyboardLayoutId.RU_PHONETIC,
                 KeyboardLayoutId.BG_PHONETIC, KeyboardLayoutId.BG_BDS),

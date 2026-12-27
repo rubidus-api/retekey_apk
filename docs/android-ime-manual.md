@@ -2575,7 +2575,7 @@ service reads on every physical key and answers by passing everything through. U
 than shared preferences ensures a force-kill mid-capture never leaves shortcuts disabled; the flag is
 cleared when the capture ends and again in `onPause`.
 
-**And the defaults.** 한/영 now comes bound to Shift+Space, `KEYCODE_KANA` (218) and
+**And the defaults.** 한/영 comes bound to `KEYCODE_KANA` (218) and
 `KEYCODE_LANGUAGE_SWITCH` (204); 한자 to `KEYCODE_EISU` (212); Unicode entry to Ctrl+Shift+U. The
 odd-looking codes are Android's: its generic key layout maps Linux's HANGEUL and HANJA keys onto the
 Japanese KANA and EISU codes, which is what a Korean keyboard's own two keys arrive as. Defaults
@@ -3329,6 +3329,13 @@ booking anything (`PressRepeat`). Cancelling a timer does not stop the callback 
   Try the mark at every place, since Ṡ with ´ composes only with the acute first.
 - Check a layout's licence before copying its driver. BÉPO's is CC-BY-SA; the table here is from
   xkeyboard-config, and the driver served only to compare: 196 levels, no difference.
+
+### 15.91 A default shortcut must not be a character
+
+- Shift+Space was 한/영 out of the box, and BÉPO types a narrow no-break space with it, so the layout
+  could not be complete until the user found the setting. A default takes only keys that type nothing.
+- A marker that stands for a dead key leaves by more roads than typing: the remote-desktop page drew it
+  on a cap. Whatever shows a mapped key's text takes `DeadKey.plain` too.
 
 ## 15a. Remote-desktop editors: a wire with no editor behind it
 

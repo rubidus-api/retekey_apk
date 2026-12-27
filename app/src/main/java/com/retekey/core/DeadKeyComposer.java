@@ -33,7 +33,10 @@ public final class DeadKeyComposer implements LatinComposer {
             return new Result("", preeditText());
         }
         DeadKey last = pending.get(pending.size() - 1);
-        if (dead != null && dead.stacks() && last.stacks() && pending.size() < MOST) {
+        // ∞ then ^ is an arrow: that key makes something of the accent itself.
+        boolean pair = dead != null && last == DeadKey.BEPO_SCIENCE
+            && last.joined(dead.spacing()) != null;
+        if (dead != null && !pair && dead.stacks() && last.stacks() && pending.size() < MOST) {
             if (dead == last && last.twice() != null) {
                 pending.set(pending.size() - 1, last.twice());
             } else {
@@ -47,7 +50,9 @@ public final class DeadKeyComposer implements LatinComposer {
         if (joined != null) {
             return new Result(joined, "");
         }
-        if (" ".equals(second) && !last.isLetter()) {
+        boolean space = " ".equals(second)
+            || (last.stacks() && ("\u00A0".equals(second) || "\u202F".equals(second)));
+        if (space && !last.isLetter()) {
             return new Result(waiting, "");
         }
         return new Result(waiting + second, "");

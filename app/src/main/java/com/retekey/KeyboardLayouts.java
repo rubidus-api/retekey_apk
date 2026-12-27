@@ -3,6 +3,7 @@ package com.retekey;
 import static com.retekey.LatinLayouts.colemak;
 import static com.retekey.LatinLayouts.dvorak;
 import static com.retekey.LatinLayouts.english;
+import static com.retekey.LatinLayouts.bepo;
 import static com.retekey.LatinLayouts.french;
 import static com.retekey.LatinLayouts.german;
 import static com.retekey.LatinLayouts.latinQwertyShape;
@@ -306,6 +307,8 @@ public final class KeyboardLayouts {
                 return turkish(shifted);
             case FR_AZERTY:
                 return french(shifted);
+            case FR_BEPO:
+                return bepo(shifted);
             case EL_QWERTY:
                 return greek(shifted);
             case HE_STANDARD:
@@ -574,6 +577,7 @@ public final class KeyboardLayouts {
             case RU_PHONETIC:
             case BG_BDS:
             case FR_AZERTY:
+            case FR_BEPO:
             case EL_QWERTY:
             case JA_ROMAJI:
             case RU_JCUKEN:

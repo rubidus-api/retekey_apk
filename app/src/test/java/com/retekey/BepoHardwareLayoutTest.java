@@ -132,11 +132,60 @@ public final class BepoHardwareLayoutTest {
         assertTrue(BEPO.claims(KeyEventNormalizer.ISO_102));
         assertFalse("Enter stays Enter under AltGr", BEPO.claims("hardware.keycode.66"));
         for (KeyboardLayoutId id : LetterLayouts.ALL) {
+            if (id == KeyboardLayoutId.FR_BEPO) {
+                continue;
+            }
             HardwareSemanticMapper other = HardwareLayoutTables.of(id);
             assertFalse(id.name(), other != null && (other.hasAltGr()
                 || other.claims(KeyEventNormalizer.ISO_102)));
         }
         assertFalse(HardwareSemanticMapper.none().hasAltGr());
+    }
+
+    @Test
+    public void lettersOfTheirOwnKeepTheirAccents() {
+        // / on ó, and ´ on ø, are the same letter; hooks on consonants, the second one on twice
+        assertEquals("ǿǿ", typed("~key.o", "~key.w", "key.r", "~key.w", "~key.o", "key.r"));
+        assertEquals("ɖɗɓ", typed("~+key.n", "key.i", "~+key.n", "~+key.n", "key.i",
+            "~+key.n", "key.q"));
+        assertEquals("≤→→‐", typed("~key.i", "~+keycode.11", "~key.i", "~keycode.13",
+            "~key.i", "key.y", "~key.k", "~keycode.15"));
+        assertEquals("a no-break space ends an accent too", "´",
+            typed("~key.w", "~+keycode.62"));
+    }
+
+    @Test
+    public void thePageHasTheLayoutsLettersInTheirOrder() {
+        KeyboardLayout page = KeyboardLayouts.of(KeyboardLayoutId.FR_BEPO, false);
+        assertEquals("bépoèvdljz", labels(page, 0));
+        assertEquals("auiectsrnm", labels(page, 1));
+        assertEquals("⇧àyxkqghf⌫", labels(page, 2));
+        assertEquals("êwçùœ’,.?⏎", labels(page, 3));
+        KeyboardLayout shifted = KeyboardLayouts.of(KeyboardLayoutId.FR_BEPO, true);
+        assertEquals("BÉPOÈVDLJZ", labels(shifted, 0));
+        assertEquals("ÊWÇÙŒ';:!⏎", labels(shifted, 3));
+        assertTrue(LetterLayouts.ALL.contains(KeyboardLayoutId.FR_BEPO));
+        // Every letter of the keyboard is on the page.
+        String all = labels(page, 0) + labels(page, 1) + labels(page, 2) + labels(page, 3);
+        for (String[] keys : new String[][] {TOP, HOME, BOTTOM}) {
+            for (String letter : row("", keys).split("")) {
+                assertTrue(letter, letter.equals("^") || all.contains(letter));
+            }
+        }
+    }
+
+    @Test
+    public void theRemotePageDrawsADeadKeyAsItsAccent() {
+        assertEquals("^", RemoteDesktopLayouts.letterCap(KeyboardLayoutId.FR_BEPO, 'y', false));
+        assertEquals("΅", RemoteDesktopLayouts.letterCap(KeyboardLayoutId.EL_QWERTY, 'w', true));
+    }
+
+    private static String labels(KeyboardLayout page, int row) {
+        StringBuilder out = new StringBuilder();
+        for (SoftwareKeySpec key : page.rows().get(row)) {
+            out.append(key.label());
+        }
+        return out.toString();
     }
 
     @Test

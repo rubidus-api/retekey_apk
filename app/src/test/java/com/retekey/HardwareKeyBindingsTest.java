@@ -20,18 +20,14 @@ public final class HardwareKeyBindingsTest {
 
     @Test
     public void theShortcutsAreThereBeforeAnyoneSetsThem() {
-        // Shift+Space is how Korea has switched scripts on a PC for thirty years, and it works on
-        // a keyboard with no Korean keys at all; 한/영 itself arrives as KANA (218) under Android's
+        // Shift+Space is not among them (owner's request, 2026-12-27). 한/영 itself arrives as KANA (218) under Android's
         // generic key layout, and 한자 as EISU (212), with LANGUAGE_SWITCH (204) for the makers who
         // send that instead (owner's request, 2026-09-16).
         List<Binding> hanyeong = HardwareKeyBindings.parse(
             HardwareKeyBindings.defaultsFor(HardwareKeyBindings.KEY_HANYEONG));
-        assertTrue(hanyeong.contains(new Binding(HardwareKeyBindings.MOD_SHIFT, SPACE)));
         assertTrue(hanyeong.contains(new Binding(0, KANA)));
         assertTrue(hanyeong.contains(new Binding(0, LANGUAGE_SWITCH)));
-        assertTrue(HardwareKeyBindings.matches(hanyeong, SPACE, HardwareKeyBindings.MOD_SHIFT));
-        assertFalse("a bare space still types a space",
-            HardwareKeyBindings.matches(hanyeong, SPACE, 0));
+        assertFalse(HardwareKeyBindings.matches(hanyeong, SPACE, HardwareKeyBindings.MOD_SHIFT));
 
         List<Binding> hanja = HardwareKeyBindings.parse(
             HardwareKeyBindings.defaultsFor(HardwareKeyBindings.KEY_HANJA));

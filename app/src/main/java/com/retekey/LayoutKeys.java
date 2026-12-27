@@ -50,6 +50,9 @@ final class LayoutKeys {
      */
     static final String[] HOLDS_10_10_6 = {HOLD_DIGITS, HOLD_SYMBOLS + "'", HOLD_MARKS};
 
+    /** Ten, ten, eight: BÉPO, whose third row has one letter more than there are marks. */
+    static final String[] HOLDS_10_10_8 = {HOLD_DIGITS, HOLD_SYMBOLS + "'", HOLD_MARKS + "/"};
+
     /**
      * Tab. A tap types one, chording with whatever modifier is armed; a hold latches it down and
      * leaves it there until the next hold lets it up, which is the only way to hold a key on a

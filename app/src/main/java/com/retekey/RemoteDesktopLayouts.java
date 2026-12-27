@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.retekey.core.DeadKey;
 import com.retekey.core.DubeolsikHardwareMapper;
 import com.retekey.core.HardwareSemanticMapper;
 import com.retekey.core.PersianHardwareMapper;
@@ -222,7 +223,7 @@ public final class RemoteDesktopLayouts {
     private static String glyph(SemanticInput input) {
         switch (input.kind()) {
             case TEXT:
-                return input.text();
+                return DeadKey.plain(input.text());
             case JAMO: {
                 SemanticJamo jamo = input.jamo();
                 return jamo.role() == SemanticJamo.Role.VOWEL
